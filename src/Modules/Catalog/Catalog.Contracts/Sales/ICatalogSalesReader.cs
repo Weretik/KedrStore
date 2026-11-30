@@ -1,6 +1,6 @@
 namespace Catalog.Contracts.Sales;
 
-/// <summary>Catalog data that order taking needs: product names, stock, categories, and prices.</summary>
+/// <summary>Catalog data that order taking needs: product names, stock, categories, prices, and their currencies.</summary>
 public interface ICatalogSalesReader
 {
     /// <summary>Products that exist among <paramref name="productIds"/>; unknown IDs are skipped.</summary>
@@ -11,13 +11,22 @@ public interface ICatalogSalesReader
     /// <summary>Every category with its parent, for walking up the category tree.</summary>
     Task<IReadOnlyDictionary<int, int?>> GetCategoryParentsAsync(CancellationToken cancellationToken);
 
-    /// <summary>Prices of the products in one currency, every price type.</summary>
+    /// <summary>
+    /// Prices of the products for every price type, each in its price type's currency (spec sales/010 R-02). Nothing is
+    /// converted between currencies.
+    /// </summary>
     Task<IReadOnlyList<SalesProductPrice>> GetPricesAsync(
         IReadOnlyCollection<int> productIds,
-        string currencyIso,
         CancellationToken cancellationToken);
+
+    /// <summary>The currency, «UAH» or «USD», of every price type by its code (about fifteen rows).</summary>
+    Task<IReadOnlyDictionary<int, string>> GetPriceTypeCurrenciesAsync(CancellationToken cancellationToken);
+
+    /// <summary>The currency of the site's retail price type; null while 1C has not sent the type.</summary>
+    Task<string?> GetRetailPriceCurrencyAsync(CancellationToken cancellationToken);
 }
 
 public sealed record SalesProduct(int Id, string Name, int CategoryId, decimal Stock);
 
-public sealed record SalesProductPrice(int ProductId, int PriceTypeId, decimal Amount);
+/// <param name="Currency">«UAH» or «USD»: the price type's currency.</param>
+public sealed record SalesProductPrice(int ProductId, int PriceTypeId, decimal Amount, string Currency);

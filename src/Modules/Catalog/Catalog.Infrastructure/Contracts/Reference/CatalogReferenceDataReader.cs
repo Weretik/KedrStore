@@ -60,18 +60,20 @@ internal sealed class CatalogReferenceDataReader(IReadCatalogDbContext catalogDb
             .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
     }
 
-    public async Task<IReadOnlyDictionary<int, string>> GetPriceTypeNamesAsync(
+    public async Task<IReadOnlyDictionary<int, CatalogPriceTypeReference>> GetPriceTypesAsync(
         IReadOnlyCollection<int> priceTypeIds,
         CancellationToken cancellationToken)
     {
         if (priceTypeIds.Count == 0)
-            return new Dictionary<int, string>();
+            return new Dictionary<int, CatalogPriceTypeReference>();
 
         var requestedIds = priceTypeIds.Distinct().Select(PriceTypeId.Create).ToArray();
-        return await catalogDbContext.PriceTypes
+        var rows = await catalogDbContext.PriceTypes
             .AsNoTracking()
             .Where(item => requestedIds.Contains(item.Id))
-            .Select(item => new { Id = item.Id.Value, Name = item.PriceTypeName })
-            .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
+            .Select(item => new { item.Id, item.PriceTypeName, item.Currency })
+            .ToListAsync(cancellationToken);
+        return rows.ToDictionary(item => item.Id.Value,
+            item => new CatalogPriceTypeReference(item.Id.Value, item.PriceTypeName, item.Currency.Value));
     }
 }
