@@ -1,6 +1,6 @@
 # 1C catalog import
 
-**Static code check:** 2026-10-30. **Module:** Catalog.
+**Static code check:** 2026-11-30. **Module:** Catalog.
 
 Background import of categories, product details, prices, price types, and stock.
 
@@ -14,6 +14,8 @@ The [category job](../../../../src/Modules/Catalog/Catalog.Application/Features/
 - a row missing from a non-empty 1C response is soft-deleted, unless that would delete more than 30% of the root's active rows ([MassDeletionGuard](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/MassDeletionGuard.cs));
 - a returning row is restored with its old slug;
 - a slug is created once, for new rows only, through [SlugService](../../../../src/Modules/Catalog/Catalog.Application/Features/Slugs/Shared/SlugService.cs), and is never rewritten by the import.
+
+The price type job updates only a type's name; a new type gets USD when its name holds `$`, otherwise UAH, and staff change it later in [price types](price-types.md). A price takes the currency of its price type (1C sends none); a price of a type not yet synced is skipped with a warning (spec [sales/010](../../specs/sales/010-price-type-currency-split-orders/README.md)).
 
 The price job leaves alone the prices the owner's Excel file locked (`ProductPrice.LockedFromOneCAt`, [retail prices from a file](retail-price-file.md)): it neither changes nor removes them and logs how many it kept.
 
