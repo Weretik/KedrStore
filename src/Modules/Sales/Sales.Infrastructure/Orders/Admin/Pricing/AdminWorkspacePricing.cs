@@ -22,7 +22,7 @@ internal sealed class AdminWorkspacePricing(ICatalogSalesReader catalog, Custome
         return lines.Select(x =>
         {
             products.TryGetValue(x.ProductId.Value, out var name);
-            return new WorkspaceDraftQuotedLine(x.ProductId.ToString(), name, x.Quantity, null, null, x.PriceAdjustment, null, null);
+            return new WorkspaceDraftQuotedLine(x.ProductId.ToString(), name, x.Quantity, null, null, x.PriceAdjustment, null, null, null, null, null);
         }).ToArray();
     }
 
@@ -62,7 +62,8 @@ internal sealed class AdminWorkspacePricing(ICatalogSalesReader catalog, Custome
                 return priced.Error!;
             var value = priced.Value;
             quoteLines.Add(new WorkspaceQuoteLine(line.ProductId, product.Name, line.Quantity, value.UnitPrice.Amount,
-                value.LineAmount.Amount, value.BaseUnitPrice.Amount, line.PriceAdjustment, value.LineAmount.Currency.Value));
+                value.LineAmount.Amount, value.BaseUnitPrice.Amount, line.PriceAdjustment, value.LineAmount.Currency.Value,
+                product.PriceTypeId, product.PriceTypeName, product.RuleCategoryId));
             amounts.Add(value.LineAmount);
             var adjustment = Money.Create(line.PriceAdjustment, value.LineAmount.Currency).Value.Multiply(line.Quantity);
             if (adjustment.IsFailure)

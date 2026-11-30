@@ -169,8 +169,9 @@ public sealed class WorkspaceCheckoutSplitPostgresTests(SalesPostgresFixture pos
             => Task.FromResult<IReadOnlyList<SalesProductPrice>>(
                 [new SalesProductPrice(101, HryvniaType, 100m, "UAH"), new SalesProductPrice(105, DollarType, 12.5m, "USD")]);
 
-        public Task<IReadOnlyDictionary<int, string>> GetPriceTypeCurrenciesAsync(CancellationToken cancellationToken)
-            => Task.FromResult<IReadOnlyDictionary<int, string>>(new Dictionary<int, string> { [HryvniaType] = "UAH", [DollarType] = "USD" });
+        public Task<IReadOnlyList<SalesPriceType>> GetPriceTypesAsync(CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyList<SalesPriceType>>(
+                [new SalesPriceType(HryvniaType, "ОПТ ГРН", "UAH"), new SalesPriceType(DollarType, "*ОПТ $", "USD")]);
 
         public Task<string?> GetRetailPriceCurrencyAsync(CancellationToken cancellationToken) => Task.FromResult<string?>("UAH");
     }

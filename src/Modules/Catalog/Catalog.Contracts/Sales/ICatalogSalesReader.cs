@@ -19,14 +19,17 @@ public interface ICatalogSalesReader
         IReadOnlyCollection<int> productIds,
         CancellationToken cancellationToken);
 
-    /// <summary>The currency, «UAH» or «USD», of every price type by its code (about fifteen rows).</summary>
-    Task<IReadOnlyDictionary<int, string>> GetPriceTypeCurrenciesAsync(CancellationToken cancellationToken);
+    /// <summary>Every price type with its name and currency, «UAH» or «USD» (about fifteen rows).</summary>
+    Task<IReadOnlyList<SalesPriceType>> GetPriceTypesAsync(CancellationToken cancellationToken);
 
     /// <summary>The currency of the site's retail price type; null while 1C has not sent the type.</summary>
     Task<string?> GetRetailPriceCurrencyAsync(CancellationToken cancellationToken);
 }
 
 public sealed record SalesProduct(int Id, string Name, int CategoryId, decimal Stock);
+
+/// <param name="Currency">«UAH» or «USD»: the price type's currency.</param>
+public sealed record SalesPriceType(int Id, string Name, string Currency);
 
 /// <param name="Currency">«UAH» or «USD»: the price type's currency.</param>
 public sealed record SalesProductPrice(int ProductId, int PriceTypeId, decimal Amount, string Currency);

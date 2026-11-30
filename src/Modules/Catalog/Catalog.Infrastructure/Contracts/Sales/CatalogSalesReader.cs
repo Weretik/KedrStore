@@ -46,11 +46,12 @@ internal sealed class CatalogSalesReader(IReadCatalogDbContext catalogDb, IOptio
             .ToArray();
     }
 
-    public async Task<IReadOnlyDictionary<int, string>> GetPriceTypeCurrenciesAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SalesPriceType>> GetPriceTypesAsync(CancellationToken cancellationToken)
         => (await catalogDb.PriceTypes.AsNoTracking()
-                .Select(x => new { x.Id, x.Currency })
+                .Select(x => new { x.Id, x.PriceTypeName, x.Currency })
                 .ToListAsync(cancellationToken))
-            .ToDictionary(x => x.Id.Value, x => x.Currency.Value);
+            .Select(x => new SalesPriceType(x.Id.Value, x.PriceTypeName, x.Currency.Value))
+            .ToArray();
 
     public async Task<string?> GetRetailPriceCurrencyAsync(CancellationToken cancellationToken)
     {

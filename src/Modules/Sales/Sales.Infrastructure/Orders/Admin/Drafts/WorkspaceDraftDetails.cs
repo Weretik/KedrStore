@@ -19,7 +19,7 @@ internal sealed class WorkspaceDraftDetails(SalesDbContext db, AdminWorkspacePri
                 draft.CounterpartyId.Value, customer, draft.CreatedAtUtc, draft.UpdatedAtUtc,
                 quote.Value.Lines.Select(x => new WorkspaceDraftQuotedLine(
                     x.ProductId, x.ProductName, x.Quantity, x.UnitPrice, x.LineAmount, x.PriceAdjustment, x.BaseUnitPrice,
-                    x.Currency)).ToArray(),
+                    x.Currency, x.PriceTypeId, x.PriceTypeName, x.PriceTypeRuleCategoryId)).ToArray(),
                 quote.Value.TotalAmount, "Available", null, quote.Value.Totals);
         }
 

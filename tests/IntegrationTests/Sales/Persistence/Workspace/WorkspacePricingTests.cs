@@ -201,6 +201,21 @@ public sealed class WorkspacePricingTests : IAsyncLifetime
             result.Prices.Select(x => (x.ProductId, x.UnitPrice, x.Currency)));
     }
 
+    [Fact]
+    public async Task QuoteAndCustomerPrices_NameEachLinesPriceType_AndTheRuleCategoryThatChoseIt()
+    {
+        // Spec sales/010 R-13: 101 sits two levels under the rule's category 10; 105 takes the default type.
+        var quote = (await Pricing.QuoteAsync(new WorkspaceQuoteRequest(MixedCustomerId,
+            [new WorkspaceInputLine("101", 1), new WorkspaceInputLine("105", 1)]), CancellationToken.None)).Value;
+        var prices = (await Pricing.GetCustomerPricesAsync(
+            new WorkspaceCustomerPricesRequest(MixedCustomerId, ["104", "999"]), CancellationToken.None)).Value;
+
+        Assert.Equal([("101", DefaultType, "Тип 2", (int?)10), ("105", DollarType, "*ОПТ $", null)],
+            quote.Lines.Select(x => (x.ProductId, x.PriceTypeId, x.PriceTypeName, x.PriceTypeRuleCategoryId)));
+        Assert.Equal([("104", (int?)DollarType, "*ОПТ $", (int?)null), ("999", null, null, null)],
+            prices.Prices.Select(x => (x.ProductId, x.PriceTypeId, x.PriceTypeName, x.PriceTypeRuleCategoryId)));
+    }
+
     private static void AddCategory(CatalogDbContext db, int id, int? parentId)
     {
         var path = parentId is null ? CategoryPath.Root(id.ToString()) : CategoryPath.Create($"n{parentId}.n{id}");
