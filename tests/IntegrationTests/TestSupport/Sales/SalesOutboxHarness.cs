@@ -1,4 +1,4 @@
-using Ardalis.Result;
+﻿using Ardalis.Result;
 using BuildingBlocks.Application.Outbox;
 using BuildingBlocks.Infrastructure.Outbox.Persistence;
 using Identity.Contracts.Users;
@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Sales.Application.Abstractions.Catalog;
 using Sales.Application.Abstractions.DeliveryFailure;
 using Sales.Application.Abstractions.Integrations.OneC;
 using Sales.Infrastructure.DependencyInjection;
@@ -65,6 +66,8 @@ internal sealed class SalesOutboxHarness : IAsyncDisposable
         services.Replace(ServiceDescriptor.Scoped<ISalesOneCWriteClient>(sp => sp.GetRequiredService<FakeOneCWriter>()));
         services.AddSingleton<FakeDeliveryFailureNotifier>();
         services.Replace(ServiceDescriptor.Scoped<IDeadLetterNotifier>(sp => sp.GetRequiredService<FakeDeliveryFailureNotifier>()));
+        // The Catalog module is not loaded here: the site retail price type is in hryvnias, as in production.
+        services.Replace(ServiceDescriptor.Scoped<ISitePriceCurrency, HryvniaSitePrices>());
         services.AddSingleton<FakeIdentityUsers>();
         services.Replace(ServiceDescriptor.Scoped<IImportedCounterpartyIdentityProvisioningService>(
             sp => sp.GetRequiredService<FakeIdentityUsers>()));
@@ -140,4 +143,9 @@ internal sealed class FakeIdentityUsers : IImportedCounterpartyIdentityProvision
         Deleted.Add(identityUserId);
         return Task.FromResult(Result.Success());
     }
+}
+
+internal sealed class HryvniaSitePrices : ISitePriceCurrency
+{
+    public Task<string?> GetAsync(CancellationToken cancellationToken) => Task.FromResult<string?>("UAH");
 }
