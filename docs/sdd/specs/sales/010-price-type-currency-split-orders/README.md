@@ -35,6 +35,7 @@ Rule numbers follow the agreed brief's decisions, as the code comments cite them
 - **R-10.** The old `POST /api/admin/orders` stays and makes UAH orders.
 - **R-11.** Order list and detail (`getAdminOrders`, `getAdminOrderById`, workspace order reads, overview `latestOrders`) return `currency` and `checkoutId`; the detail also returns `linkedOrders: [{ orderId, orderNumber, currency }]`, the other orders of its checkout. `getAdminCustomerById` returns the currency of the default and per-category price types.
 - **R-12.** The old mobile app keeps working: its catalog snapshot keeps its shape and sends only UAH prices, and the legacy `totalAmount` of a quote or draft covers UAH lines only.
+- **R-13.** (Added 30.11 for the checkout product list.) Customer prices, quote lines and draft lines also return `priceTypeId`, `priceTypeName` and `priceTypeRuleCategoryId`: the customer's price type that priced the product and the category of the customer rule that chose it (`null` = the default type). A customer price returns the type even when the product has no price in it, so the Admin can say «немає ціни в …». The fields are only added; old clients ignore them.
 
 ## Scenarios
 
@@ -48,6 +49,7 @@ Rule numbers follow the agreed brief's decisions, as the code comments cite them
 | **SC-06** (R-08, R-12) | A customer with a USD default type and a UAH category rule: the quote returns each line's currency and two totals, UAH first; `totalAmount` = the UAH total. | `WorkspacePricingTests` |
 | **SC-07** (R-04, R-05) | Checkout of that quote: two orders, UAH then USD, one `CheckoutId`, two outbox messages; comments «… · Гривнева заявка · пара: SO-…» and «… · Доларова заявка · пара: SO-…»; a replay returns both; other data with the key → 409; two parallel requests with one key make one checkout. A one-currency checkout makes one order without «пара». | `OrderCheckoutTests`, `WorkspaceCheckoutSplitPostgresTests` (Docker) |
 | **SC-08** (R-11) | Order list and detail show `currency` and `checkoutId`; the detail of the UAH order links the USD one. | `ManagerOrderReadApiTests`, `GetOrderByIdQueryHandlerTests`, `WorkspaceCheckoutSplitPostgresTests` (Docker) |
+| **SC-10** (R-13) | A product two levels under the rule's category gets the rule's type and `priceTypeRuleCategoryId` = the rule's category; a product elsewhere gets the default type and `null`; a product without a price still gets its type; an unknown product gets `null`s. | `WorkspacePricingTests` |
 | **SC-09** (R-09) | A site order while type 11 is USD fails the 1C attempt and adds nothing; otherwise the order is UAH without a checkout. | `CreateOneCOrderFromQuickOrderTests` |
 
 ## API
