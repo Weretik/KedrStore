@@ -11,7 +11,8 @@ internal static class CreateWorkspaceOrderEndpoint
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapPost("orders", Handle)
             .WithName("createAdminWorkspaceOrder")
-            .WithSummary("Create one priced order and pending 1C sync")
+            .WithSummary("Create the priced orders of a checkout, one per currency, each with a pending 1C sync")
+            .WithDescription("Spec sales/010 R-04. Policy CanManageOrders. Header `Idempotency-Key` (UUID). Lines priced in hryvnias and in dollars become two orders in one transaction, hryvnias first, each sent to 1C on its own; `orders` lists them and the top-level fields describe the first. The same key with the same data returns every order of the checkout (200); with other data 409 `idempotency_conflict`; a changed quote 409 `quote_changed` with the fresh `quote`.")
             .Produces<WorkspaceCreatedOrder>(StatusCodes.Status201Created)
             .Produces<WorkspaceCreatedOrder>();
 

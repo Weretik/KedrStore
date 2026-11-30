@@ -2269,6 +2269,125 @@
         }
       }
     },
+    "/api/admin/price-types": {
+      "get": {
+        "tags": [
+          "AdminPriceTypes"
+        ],
+        "summary": "List the 1C price types with their currencies",
+        "description": "Spec sales/010. Policy CanManageProducts (Manager, Seo, and Admin). Every price type by code with its currency, `UAH` or `USD`; about fifteen rows, no paging.",
+        "operationId": "getAdminPriceTypes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPriceTypeDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/price-types/{priceTypeId}/currency": {
+      "put": {
+        "tags": [
+          "AdminPriceTypes"
+        ],
+        "summary": "Set a price type's currency and re-stamp its prices",
+        "description": "Spec sales/010 R-02. Policy CanManageProducts (Manager, Seo, and Admin). Sets the currency (`UAH` or `USD`) and moves every price of the type to it in the same transaction; nothing is converted. The 1C sync never changes it. 409 for the site's retail price type (`Catalog:Pricing:RetailPriceTypeId`), which stays UAH. Setting the same currency again changes nothing.",
+        "operationId": "setAdminPriceTypeCurrency",
+        "parameters": [
+          {
+            "name": "priceTypeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdminPriceTypeCurrencyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPriceTypeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/products/{productId}/attributes": {
       "get": {
         "tags": [
@@ -10505,7 +10624,8 @@
         "tags": [
           "AdminOrderWorkspace"
         ],
-        "summary": "Create one priced order and pending 1C sync",
+        "summary": "Create the priced orders of a checkout, one per currency, each with a pending 1C sync",
+        "description": "Spec sales/010 R-04. Policy CanManageOrders. Header `Idempotency-Key` (UUID). Lines priced in hryvnias and in dollars become two orders in one transaction, hryvnias first, each sent to 1C on its own; `orders` lists them and the top-level fields describe the first. The same key with the same data returns every order of the checkout (200); with other data 409 `idempotency_conflict`; a changed quote 409 `quote_changed` with the fresh `quote`.",
         "operationId": "createAdminWorkspaceOrder",
         "parameters": [
           {
@@ -13049,6 +13169,26 @@
           }
         }
       },
+      "AdminPriceTypeDto": {
+        "required": [
+          "id",
+          "name",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
       "AdminProblemReasonDto": {
         "required": [
           "code",
@@ -15573,7 +15713,8 @@
           "categoryId",
           "priceTypeId",
           "categoryName",
-          "priceTypeName"
+          "priceTypeName",
+          "priceTypeCurrency"
         ],
         "type": "object",
         "properties": {
@@ -15596,6 +15737,12 @@
               "null",
               "string"
             ]
+          },
+          "priceTypeCurrency": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -15607,7 +15754,8 @@
           "email",
           "defaultPriceTypeId",
           "categoryPriceTypes",
-          "defaultPriceTypeName"
+          "defaultPriceTypeName",
+          "defaultPriceTypeCurrency"
         ],
         "type": "object",
         "properties": {
@@ -15641,6 +15789,12 @@
               "null",
               "string"
             ]
+          },
+          "defaultPriceTypeCurrency": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -15663,6 +15817,26 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "GetAdminLinkedOrderResponse": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
           }
         }
       },
@@ -15697,7 +15871,10 @@
           "comment",
           "lines",
           "totalAmount",
-          "sync"
+          "sync",
+          "currency",
+          "checkoutId",
+          "linkedOrders"
         ],
         "type": "object",
         "properties": {
@@ -15733,6 +15910,22 @@
           },
           "sync": {
             "$ref": "#/components/schemas/GetAdminOrderSyncResponse"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "linkedOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetAdminLinkedOrderResponse"
+            }
           }
         }
       },
@@ -15771,7 +15964,9 @@
           "lineCount",
           "totalAmount",
           "syncStatus",
-          "oneCDocumentNumber"
+          "oneCDocumentNumber",
+          "currency",
+          "checkoutId"
         ],
         "type": "object",
         "properties": {
@@ -15808,6 +16003,16 @@
               "null",
               "string"
             ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -18937,6 +19142,17 @@
           }
         }
       },
+      "SetAdminPriceTypeCurrencyRequest": {
+        "required": [
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
       "SetCategoryAttributeFilterRequest": {
         "required": [
           "attributeId",
@@ -20415,12 +20631,43 @@
           }
         }
       },
+      "WorkspaceCheckoutOrder": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "currency",
+          "totalAmount",
+          "syncStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "syncStatus": {
+            "type": "string"
+          }
+        }
+      },
       "WorkspaceCreatedOrder": {
         "required": [
           "orderId",
           "orderNumber",
           "totalAmount",
-          "syncStatus"
+          "syncStatus",
+          "checkoutId",
+          "orders"
         ],
         "type": "object",
         "properties": {
@@ -20437,6 +20684,19 @@
           },
           "syncStatus": {
             "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceCheckoutOrder"
+            }
           }
         }
       },
@@ -20469,10 +20729,32 @@
           }
         }
       },
+      "WorkspaceCurrencyTotal": {
+        "required": [
+          "currency",
+          "amount",
+          "adjustmentAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "adjustmentAmount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "WorkspaceCustomerPrice": {
         "required": [
           "productId",
-          "unitPrice"
+          "unitPrice",
+          "currency"
         ],
         "type": "object",
         "properties": {
@@ -20485,6 +20767,12 @@
               "number"
             ],
             "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -20537,7 +20825,8 @@
           "lines",
           "totalAmount",
           "pricingStatus",
-          "pricingErrorCode"
+          "pricingErrorCode",
+          "totals"
         ],
         "type": "object",
         "properties": {
@@ -20592,6 +20881,12 @@
               "null",
               "string"
             ]
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceCurrencyTotal"
+            }
           }
         }
       },
@@ -20666,7 +20961,8 @@
           "unitPrice",
           "lineAmount",
           "priceAdjustment",
-          "baseUnitPrice"
+          "baseUnitPrice",
+          "currency"
         ],
         "type": "object",
         "properties": {
@@ -20707,6 +21003,12 @@
               "number"
             ],
             "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -20731,6 +21033,26 @@
           }
         }
       },
+      "WorkspaceLinkedOrder": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
       "WorkspaceOrderDetail": {
         "required": [
           "orderId",
@@ -20748,7 +21070,10 @@
           "syncLastAttemptAtUtc",
           "syncNextAttemptAtUtc",
           "siteOrderId",
-          "siteOrderNumber"
+          "siteOrderNumber",
+          "currency",
+          "checkoutId",
+          "linkedOrders"
         ],
         "type": "object",
         "properties": {
@@ -20830,6 +21155,22 @@
               "null",
               "string"
             ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "linkedOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceLinkedOrder"
+            }
           }
         }
       },
@@ -20849,7 +21190,9 @@
           "syncLastAttemptAtUtc",
           "syncNextAttemptAtUtc",
           "siteOrderId",
-          "siteOrderNumber"
+          "siteOrderNumber",
+          "currency",
+          "checkoutId"
         ],
         "type": "object",
         "properties": {
@@ -20921,6 +21264,16 @@
               "null",
               "string"
             ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -21028,7 +21381,8 @@
           "counterpartyId",
           "lines",
           "totalAmount",
-          "quoteFingerprint"
+          "quoteFingerprint",
+          "totals"
         ],
         "type": "object",
         "properties": {
@@ -21047,6 +21401,12 @@
           },
           "quoteFingerprint": {
             "type": "string"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceCurrencyTotal"
+            }
           }
         }
       },
@@ -21058,7 +21418,8 @@
           "unitPrice",
           "lineAmount",
           "baseUnitPrice",
-          "priceAdjustment"
+          "priceAdjustment",
+          "currency"
         ],
         "type": "object",
         "properties": {
@@ -21087,6 +21448,9 @@
           "priceAdjustment": {
             "type": "number",
             "format": "double"
+          },
+          "currency": {
+            "type": "string"
           }
         }
       },
@@ -21354,6 +21718,9 @@
     },
     {
       "name": "AdminCatalogSeoReview"
+    },
+    {
+      "name": "AdminPriceTypes"
     },
     {
       "name": "AdminProductAttributes"

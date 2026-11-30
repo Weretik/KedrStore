@@ -19,7 +19,10 @@ public sealed class GetOrderByIdQueryHandlerTests
             "Note",
             [new OrderLineDto("p-1", "Product", 2, 25m)],
             25m,
-            new OrderSyncDto(OneCOrderSyncStatus.Pending, null, null));
+            new OrderSyncDto(OneCOrderSyncStatus.Pending, null, null),
+            "USD",
+            Guid.CreateVersion7(),
+            [new LinkedOrderDto(41, "SO-41", "UAH")]);
         var reader = new Reader { DetailResult = Result.Success(detail) };
         using var source = new CancellationTokenSource();
 

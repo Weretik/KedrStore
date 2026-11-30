@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Monetary;
 using Sales.Domain.Orders;
 using Sales.Domain.Orders.ValueObjects;
 
@@ -34,6 +35,18 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .HasMaxLength(64)
             .IsRequired();
         builder.Property(order => order.Comment).HasMaxLength(1_000);
+
+        // Spec sales/010 R-04: every amount of the order is in one currency; old orders were all in hryvnias.
+        builder.Property(order => order.Currency)
+            .HasConversion(currency => currency.Value, value => CurrencyCode.FromStorage(value))
+            .HasMaxLength(3)
+            .IsFixedLength()
+            .IsUnicode(false)
+            .IsRequired();
+        // The orders of one checkout are read together (replay, linked orders); most orders have none.
+        builder.HasIndex(order => order.CheckoutId)
+            .HasDatabaseName("IX_Orders_CheckoutId")
+            .HasFilter("\"CheckoutId\" IS NOT NULL");
 
         // Platform spec 006, R-010 and R-011: the key of the order's 1C outbox message and the 1C answer.
         builder.Property(order => order.OneCMessageId).IsRequired();
