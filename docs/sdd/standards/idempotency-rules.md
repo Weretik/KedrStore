@@ -77,7 +77,8 @@ Write them first (Red → Green), next to the use case's other tests:
 
 | Operation or handler | What a repeat does | Verdict |
 | --- | --- | --- |
-| `POST /api/admin/orders`, `POST /api/admin/order-workspace/orders`, `.../drafts` (admin and mobile «Кедр Менеджер») | Same key → the first order or draft; other data → 409 | Protected (idempotency records). Admin and mobile send the key; the mobile outbox stores it with the queue entry |
+| `POST /api/admin/orders`, `POST /api/admin/order-workspace/orders`, `.../drafts` (admin and mobile «Кедр Менеджер») | Same key → the first order or draft; other data → 409. A workspace checkout with UAH and USD lines makes two orders in one transaction under one key; the record keeps their `CheckoutId`, and a repeat returns both (spec sales/010, 2026-11-30) | Protected (idempotency records). Admin and mobile send the key; the mobile outbox stores it with the queue entry |
+| `PUT /api/admin/price-types/{priceTypeId}/currency` (2026-11-30) | Sets a target currency and re-stamps the type's prices in one transaction; the same currency again changes nothing | Naturally idempotent (target value, state check) |
 | `POST /api/orders` (site quick order) | Same key → the first order id, no second Telegram file | Protected since this change; the Next.js site sends the key |
 | Outbox: `SendOrderToOneCHandler` (order to 1C) | Returns at once when the order already has the 1C answer; a transport retry resends the same `OrderNumber`, which 1C treats as the same document | Protected (state check, duplicate-safe number, outbox row locked with `FOR UPDATE SKIP LOCKED`) |
 | Outbox: `OrderOneCDeliveryFailedHandler` (Telegram alert) | Queued once in the same transaction that gives up; sent once per row | Accepted risk, as for the quick order (Telegram has no dedupe key) |

@@ -6,7 +6,7 @@ Admin counterparty list and details, local synchronization with the full 1C list
 
 `GET /api/admin/customers` applies `searchTerm` to ID, name, and phone, and applies separate `counterpartyId`, `name`, and `phone` filters to the complete active set. Conditions are combined with AND; `totalRecords` is calculated before paging; `sort` orders by `name`/`counterpartyId`/`phone` in either direction with stable ID as a tie-breaker. Details and synchronization remain separate use cases.
 
-Details retain price type and category IDs and add their Catalog lookup names through batched `ICatalogReferenceDataReader`. If a lookup record is missing, its name field is `null`; the rule is retained.
+Details retain price type and category IDs and add their Catalog lookup names and currencies (`defaultPriceTypeCurrency`, `priceTypeCurrency`, spec [sales/010](../../specs/sales/010-price-type-currency-split-orders/README.md)) through batched `ICatalogReferenceDataReader.GetPriceTypesAsync`. If a lookup record is missing, its name and currency fields are `null`; the rule is retained.
 
 Under the confirmed 1C contract, `GetCounterpartiesAsync` returns the complete list in one array. `SyncOneCCounterpartiesJob` builds the set of source IDs before validation and Identity provisioning; a present but skipped row is not treated as stale. An empty array or any row without an ID stops deletion for that pass.
 

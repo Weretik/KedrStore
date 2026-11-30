@@ -10,7 +10,9 @@ public static class OrderErrors
     public static DomainError ProductNameRequired() => new("sales.order.product_name_required", "Потрібна назва товару.", Field: "ProductName");
     public static DomainError QuantityInvalid() => new("sales.order.quantity_invalid", "Кількість має бути більшою за 0.", Field: "Quantity");
     public static DomainError AmountInvalid() => new("sales.order.amount_invalid", "Сума рядка не може бути від'ємною.", Field: "Amount");
-    public static DomainError CommentTooLong() => new("sales.order.comment_too_long", $"Коментар — не більше {Order.CommentMaxLength} символів.", Field: "Comment");
+    public static DomainError CommentTooLong(int maxLength = Order.CommentMaxLength) => new("sales.order.comment_too_long", $"Коментар — не більше {maxLength} символів.", Field: "Comment");
+    public static DomainError CheckoutIdRequired() => new("sales.order.checkout_id_required", "Потрібен ідентифікатор оформлення.");
+    public static DomainError NotFromCheckout() => new("sales.order.not_from_checkout", "Замовлення створене не з оформлення в робочому місці.");
     public static DomainError OrderNumberRequired() => new("sales.order.order_number_required", "Потрібен номер замовлення.", Field: "OrderNumber");
     public static DomainError OrderNumberTooLong() => new("sales.order.order_number_too_long", $"Номер замовлення — не більше {Order.OrderNumberMaxLength} символів.", Field: "OrderNumber");
     public static DomainError IdempotencyKeyRequired() => new("sales.order.idempotency_key_required", "Потрібен ключ повтору запиту.", Field: "IdempotencyKey");

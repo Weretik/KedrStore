@@ -15,9 +15,10 @@ public sealed class CreateWorkspaceOrderValidator : AbstractValidator<CreateWork
         {
             RuleFor(command => command.Order.QuoteFingerprint).NotEmpty().WithErrorCode("invalid_request")
                 .WithMessage(Message);
-            RuleFor(command => command.Order.Comment).MaximumLength(Order.CommentMaxLength)
+            // Spec sales/010 R-05: the rest of the 1C comment holds the currency label and the pair's number.
+            RuleFor(command => command.Order.Comment).MaximumLength(OrderCheckoutComment.ManagerCommentMaxLength)
                 .WithErrorCode("invalid_request")
-                .WithMessage($"Коментар — не більше {Order.CommentMaxLength} символів.");
+                .WithMessage($"Коментар — не більше {OrderCheckoutComment.ManagerCommentMaxLength} символів.");
             this.AddLineRules(command => command.Order.CounterpartyId, command => command.Order.Lines);
         });
     }

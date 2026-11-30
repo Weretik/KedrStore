@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Monetary;
 using Catalog.Application.Abstractions.Persistence;
 using Catalog.Application.Abstractions.Integrations;
 using Catalog.Application.Features.OneCSync.Source;
@@ -41,9 +42,14 @@ public sealed class SyncOneCPricesJob(
             .Where(price => productIds.Contains(price.ProductId))
             .ToDictionaryAsync(price => (price.ProductId, price.PriceTypeId), cancellationToken);
 
+        // Spec sales/010 R-02: 1C sends no currency, so each price takes its price type's.
+        var currencies = await db.PriceTypes.AsNoTracking()
+            .Select(type => new { type.Id, type.Currency })
+            .ToDictionaryAsync(type => type.Id, type => type.Currency, cancellationToken);
+
         var removed = RemoveMissing(deduped, existing.Values, rootCategoryOneCId);
-        var (added, changed, kept) = await AddOrUpdateAsync(deduped, existing, productIds, rootCategoryOneCId,
-            cancellationToken);
+        var (added, changed, kept) = await AddOrUpdateAsync(deduped, existing, productIds, currencies,
+            rootCategoryOneCId, cancellationToken);
         await priceRepo.SaveChangesAsync(cancellationToken);
 
         if (rebuildProjection)
@@ -78,7 +84,8 @@ public sealed class SyncOneCPricesJob(
 
     private async Task<(int Added, int Changed, int Kept)> AddOrUpdateAsync(IReadOnlyList<OneCPriceDto> priceDtos,
         IReadOnlyDictionary<(ProductId, PriceTypeId), ProductPrice> existing, ProductId[] productIds,
-        string productTypeIdOneC, CancellationToken cancellationToken)
+        IReadOnlyDictionary<PriceTypeId, CurrencyCode> currencies, string productTypeIdOneC,
+        CancellationToken cancellationToken)
     {
         // A price of a product that is not in the catalogue would break the foreign key, so it is skipped.
         var knownProducts = (await db.Products.AsNoTracking()
@@ -88,13 +95,21 @@ public sealed class SyncOneCPricesJob(
             .ToHashSet();
 
         var (added, changed, kept) = (0, 0, 0);
+        var unknownTypes = new SortedSet<int>();
         foreach (var item in priceDtos)
         {
             var productId = ProductId.Create(item.ProductId);
             if (!knownProducts.Contains(productId)) continue;
 
             var priceTypeId = PriceTypeId.Create(item.PriceTypeId);
-            var priceValue = new Money(item.Price, item.Currency);
+            if (!currencies.TryGetValue(priceTypeId, out var currency))
+            {
+                // A price of a type we do not know has no currency yet; the next sync after the type sync brings it.
+                unknownTypes.Add(priceTypeId.Value);
+                continue;
+            }
+
+            var priceValue = Money.Create(item.Price, currency).Value;
 
             if (existing.TryGetValue((productId, priceTypeId), out var price))
             {
@@ -124,6 +139,9 @@ public sealed class SyncOneCPricesJob(
             added++;
         }
 
+        if (unknownTypes.Count > 0)
+            logger.LogWarning("Skipped 1C prices of unknown price types {PriceTypeIds}; the price type sync adds them",
+                string.Join(", ", unknownTypes));
         return (added, changed, kept);
     }
 

@@ -110,8 +110,9 @@ public sealed class CreateOrderCommandHandlerTests
         public CreateOrderIdempotencyRecord? LastIdempotency { get; private set; }
         public Task<bool> CounterpartyExistsAsync(string counterpartyId, CancellationToken cancellationToken) => Task.FromResult(CounterpartyExists);
         public Task<CreateOrderIdempotencyRecord?> FindIdempotencyRecordAsync(string operation, string idempotencyKey, CancellationToken cancellationToken) => Task.FromResult(Existing);
-        public Task<bool> PersistAsync(Order order, Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory, CancellationToken cancellationToken)
+        public Task<bool> PersistAsync(IReadOnlyList<Order> orders, Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory, CancellationToken cancellationToken)
         {
+            var order = Assert.Single(orders);
             if (ThrowOnPersist)
                 throw new InvalidOperationException("Simulated transaction failure.");
 

@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 using Sales.Application.Abstractions.Orders;
 using Sales.Domain.Customers;
 using Sales.Infrastructure.Persistence;
@@ -32,6 +32,8 @@ public sealed class WorkspacePricingTests : IAsyncLifetime
     private const int RetailType = 1;
     private const int DefaultType = 2;
     private const int LocksType = 3;
+    private const int DollarType = 4;
+    private const string MixedCustomerId = "customer-mixed";
 
     private ServiceProvider _provider = null!;
     private AsyncServiceScope _scope;
@@ -59,6 +61,9 @@ public sealed class WorkspacePricingTests : IAsyncLifetime
         sales.Counterparties.Add(Counterparty.Create(CustomerId, UserId.FromStorage(Guid.NewGuid()), "Клієнт", "c@example.com", null, PriceTypeId.FromStorage(DefaultType), now).Value);
         // The rule sits on the parent "Locks" category; products live in its child and grandchild.
         sales.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create(CustomerId, ProductCategoryId.FromStorage(10), PriceTypeId.FromStorage(LocksType)).Value);
+        // Spec sales/010: this customer buys locks in hryvnias and everything else in dollars.
+        sales.Counterparties.Add(Counterparty.Create(MixedCustomerId, UserId.FromStorage(Guid.NewGuid()), "Змішаний", "m@example.com", null, PriceTypeId.FromStorage(DollarType), now).Value);
+        sales.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create(MixedCustomerId, ProductCategoryId.FromStorage(10), PriceTypeId.FromStorage(DefaultType)).Value);
         await sales.SaveChangesAsync();
 
         var catalog = _scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
@@ -70,6 +75,10 @@ public sealed class WorkspacePricingTests : IAsyncLifetime
         AddProduct(catalog, 102, 20, stock: 5, (RetailType, 120m), (DefaultType, 100m), (LocksType, 90m));
         AddProduct(catalog, 103, 20, stock: 0, (RetailType, 80m), (DefaultType, 70m));
         AddProduct(catalog, 104, 20, stock: 5, (RetailType, 50m));
+        AddProduct(catalog, 105, 20, stock: 5, (DollarType, 12.5m));
+        foreach (var type in new[] { RetailType, DefaultType, LocksType })
+            catalog.PriceTypes.Add(PriceType.Create(PriceTypeId.Create(type), $"Тип {type}"));
+        catalog.PriceTypes.Add(PriceType.Create(PriceTypeId.Create(DollarType), "*ОПТ $"));
         await catalog.SaveChangesAsync();
     }
 
@@ -157,6 +166,41 @@ public sealed class WorkspacePricingTests : IAsyncLifetime
         Assert.Equal("customer_not_found", result.Error?.Code);
     }
 
+    [Fact]
+    public async Task Quote_KeepsEachLineInItsPriceTypesCurrency_AndTotalsPerCurrency()
+    {
+        var quote = (await Pricing.QuoteAsync(new WorkspaceQuoteRequest(MixedCustomerId,
+            [new WorkspaceInputLine("105", 2, -0.5m), new WorkspaceInputLine("101", 1, -10m)]),
+            CancellationToken.None)).Value;
+
+        Assert.Equal([("105", "USD", 24m), ("101", "UAH", 240m)],
+            quote.Lines.Select(x => (x.ProductId, x.Currency, x.LineAmount)));
+        Assert.Equal([new WorkspaceCurrencyTotal("UAH", 240m, -10m), new WorkspaceCurrencyTotal("USD", 24m, -1m)],
+            quote.Totals);
+        // The legacy total holds the hryvnia lines only, for the mobile app.
+        Assert.Equal(240m, quote.TotalAmount);
+    }
+
+    [Fact]
+    public async Task Quote_KeepsADollarDiscountAtOneDollar()
+    {
+        var result = await Pricing.QuoteAsync(
+            new WorkspaceQuoteRequest(MixedCustomerId, [new WorkspaceInputLine("105", 1, -11.51m)]), CancellationToken.None);
+
+        Assert.Equal("price_below_minimum", result.Error?.Code);
+        Assert.Contains("$", result.Error!.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CustomerPrices_CarryTheCurrency_EvenWithoutAPrice()
+    {
+        var result = (await Pricing.GetCustomerPricesAsync(
+            new WorkspaceCustomerPricesRequest(MixedCustomerId, ["105", "101", "104", "999"]), CancellationToken.None)).Value;
+
+        Assert.Equal([("105", 12.5m, "USD"), ("101", 250m, "UAH"), ("104", (decimal?)null, "USD"), ("999", null, null)],
+            result.Prices.Select(x => (x.ProductId, x.UnitPrice, x.Currency)));
+    }
+
     private static void AddCategory(CatalogDbContext db, int id, int? parentId)
     {
         var path = parentId is null ? CategoryPath.Root(id.ToString()) : CategoryPath.Create($"n{parentId}.n{id}");
@@ -171,6 +215,6 @@ public sealed class WorkspacePricingTests : IAsyncLifetime
             ProductCategoryId.Create(categoryId), DateTimeOffset.UtcNow, stock, 1, false, false).Value);
         foreach (var (type, amount) in prices)
             db.ProductPrices.Add(ProductPrice.Create("000000001", ProductId.Create(id), PriceTypeId.Create(type),
-                new Money(amount, "UAH")).Value);
+                Money.Create(amount, type == DollarType ? CurrencyCode.Usd : CurrencyCode.Uah).Value).Value);
     }
 }

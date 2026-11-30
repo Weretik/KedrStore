@@ -39,5 +39,9 @@ internal static class GetOrderByIdEndpoint
             new GetAdminOrderSyncResponse(
                 result.Sync.Status.ToString(),
                 result.Sync.OneCDocumentNumber,
-                result.Sync.AcceptedAtUtc));
+                result.Sync.AcceptedAtUtc),
+            result.Currency,
+            result.CheckoutId,
+            result.LinkedOrders.Select(order => new GetAdminLinkedOrderResponse(
+                order.OrderId, order.OrderNumber, order.Currency)).ToList());
 }

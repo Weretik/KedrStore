@@ -29,7 +29,8 @@ internal static class GetCustomerByIdEndpoint
             result.DefaultPriceTypeId,
             result.CategoryPriceTypes
                 .Select(rule => new GetAdminCustomerCategoryPriceTypeResponse(
-                    rule.CategoryId, rule.PriceTypeId, rule.CategoryName, rule.PriceTypeName))
+                    rule.CategoryId, rule.PriceTypeId, rule.CategoryName, rule.PriceTypeName, rule.PriceTypeCurrency))
                 .ToList(),
-            result.DefaultPriceTypeName);
+            result.DefaultPriceTypeName,
+            result.DefaultPriceTypeCurrency);
 }

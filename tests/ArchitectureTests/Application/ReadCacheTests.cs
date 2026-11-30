@@ -41,6 +41,7 @@ public sealed partial class ReadCacheTests
         [
             "UploadAttributeSwatchCommand.cs", // stores a picture file; the state holds no swatch
             "SaveCategoryContentCommand.cs", // SEO texts of a category; the state holds its names only
+            "SetPriceTypeCurrencyCommand.cs", // price type currency; the state holds only retail prices, which stay UAH
         ];
         var root = RepositoryRoot.Find();
         var features = Path.Combine(root, "src", "Modules", "Catalog", "Catalog.Application", "Features");

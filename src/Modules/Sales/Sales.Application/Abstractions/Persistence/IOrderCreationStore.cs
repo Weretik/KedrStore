@@ -13,12 +13,13 @@ public interface IOrderCreationStore
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Saves the order with its 1C outbox message (platform spec 006, R-010) and idempotency record in one transaction,
-    /// removing expired idempotency records on the way. Answers false, saving nothing, when another request saved the
-    /// same idempotency key meanwhile (database rules 4).
+    /// Saves the orders, each with its own 1C outbox message (platform spec 006, R-010), and one idempotency record for
+    /// the first in one transaction, removing expired idempotency records on the way. Orders of one checkout name each
+    /// other in their comments once numbered (spec sales/010 R-05). Answers false, saving nothing, when another request
+    /// saved the same idempotency key meanwhile (database rules 4).
     /// </summary>
     Task<bool> PersistAsync(
-        Order order,
+        IReadOnlyList<Order> orders,
         Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
         CancellationToken cancellationToken);
 

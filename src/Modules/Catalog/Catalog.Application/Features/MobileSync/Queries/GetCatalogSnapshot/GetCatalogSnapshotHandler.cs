@@ -19,7 +19,8 @@ public sealed class GetCatalogSnapshotHandler(
     TimeProvider timeProvider)
     : IQueryHandler<GetCatalogSnapshotQuery, Result<CatalogSnapshotResponse>>
 {
-    private const string PriceCurrency = "UAH";
+    /// <summary>The old mobile app shows every price as hryvnias, so dollar prices stay out (spec sales/010 R-12).</summary>
+    private const string PriceCurrency = BuildingBlocks.Domain.Monetary.CurrencyCode.UahCode;
 
     public async ValueTask<Result<CatalogSnapshotResponse>> Handle(GetCatalogSnapshotQuery query,
         CancellationToken cancellationToken)

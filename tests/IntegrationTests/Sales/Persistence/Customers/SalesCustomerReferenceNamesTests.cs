@@ -58,6 +58,9 @@ public sealed class SalesCustomerReferenceNamesTests
         Assert.Equal("Роздрібна", result.Value.DefaultPriceTypeName);
         Assert.Equal("Замки", result.Value.CategoryPriceTypes[0].CategoryName);
         Assert.Equal("Оптова", result.Value.CategoryPriceTypes[0].PriceTypeName);
+        // Spec sales/010 SC-09: the customer's price types carry their currencies.
+        Assert.Equal(("UAH", "USD"), (result.Value.DefaultPriceTypeCurrency, result.Value.CategoryPriceTypes[0].PriceTypeCurrency));
+        Assert.Null(result.Value.CategoryPriceTypes[1].PriceTypeCurrency);
         Assert.Equal(9999, result.Value.CategoryPriceTypes[1].CategoryId);
         Assert.Null(result.Value.CategoryPriceTypes[1].CategoryName);
         Assert.Null(result.Value.CategoryPriceTypes[1].PriceTypeName);
@@ -83,13 +86,13 @@ public sealed class SalesCustomerReferenceNamesTests
             return Task.FromResult<IReadOnlyDictionary<int, string>>(new Dictionary<int, string> { [5513] = "Замки" });
         }
 
-        public Task<IReadOnlyDictionary<int, string>> GetPriceTypeNamesAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken)
+        public Task<IReadOnlyDictionary<int, CatalogPriceTypeReference>> GetPriceTypesAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken)
         {
             PriceTypeLookupCount++;
-            return Task.FromResult<IReadOnlyDictionary<int, string>>(new Dictionary<int, string>
+            return Task.FromResult<IReadOnlyDictionary<int, CatalogPriceTypeReference>>(new Dictionary<int, CatalogPriceTypeReference>
             {
-                [1] = "Роздрібна",
-                [7] = "Оптова"
+                [1] = new(1, "Роздрібна", "UAH"),
+                [7] = new(7, "Оптова", "USD")
             });
         }
     }

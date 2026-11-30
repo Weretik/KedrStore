@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Monetary;
 using Sales.Domain.Customers;
 using Sales.Domain.Orders;
 using Sales.Domain.Orders.ValueObjects;
@@ -19,6 +20,12 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
     public string? Comment { get; private set; }
     public IReadOnlyCollection<OrderLine> Lines => _lines.AsReadOnly();
 
+    /// <summary>The currency of every line and amount of the order; 1C gets lines of one currency only (spec sales/010 R-04).</summary>
+    public CurrencyCode Currency { get; private set; } = CurrencyCode.Uah;
+
+    /// <summary>The workspace checkout that made this order with the orders of its other currency; null before spec sales/010.</summary>
+    public Guid? CheckoutId { get; private set; }
+
     /// <summary>The outbox message that delivers the order to 1C (platform spec 006, R-010); stable across retries.</summary>
     public Guid OneCMessageId { get; private set; }
 
@@ -32,8 +39,48 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
 
     private Order() { }
 
+    /// <summary>A hryvnia order outside the workspace checkout: a site order or the old «createAdminOrder».</summary>
     public static DomainResult<Order> Create(string orderNumber, string counterpartyId, string? comment,
         IEnumerable<OrderLine> lines, DateTimeOffset createdAt)
+        => Create(orderNumber, counterpartyId, comment, lines, createdAt, CurrencyCode.Uah, null);
+
+    /// <summary>
+    /// One order of a workspace checkout: all its lines are in <paramref name="currency"/>, and the comment gets the
+    /// currency label for 1C (spec sales/010 R-04, R-05).
+    /// </summary>
+    public static DomainResult<Order> CreateFromCheckout(string orderNumber, string counterpartyId, string? managerComment,
+        CurrencyCode currency, Guid checkoutId, IEnumerable<OrderLine> lines, DateTimeOffset createdAt)
+    {
+        if (!currency.IsDefined)
+            return MoneyErrors.CurrencyRequired();
+        if (checkoutId == Guid.Empty)
+            return OrderErrors.CheckoutIdRequired();
+        if (managerComment?.Trim().Length > OrderCheckoutComment.ManagerCommentMaxLength)
+            return OrderErrors.CommentTooLong(OrderCheckoutComment.ManagerCommentMaxLength);
+
+        return Create(orderNumber, counterpartyId, OrderCheckoutComment.Compose(managerComment, currency), lines,
+            createdAt, currency, checkoutId);
+    }
+
+    /// <summary>
+    /// Names the other order of the same checkout in the comment, once both have numbers (spec sales/010 R-05).
+    /// </summary>
+    public DomainResult LinkCheckoutPair(string pairOrderNumber)
+    {
+        if (CheckoutId is null)
+            return OrderErrors.NotFromCheckout();
+        if (string.IsNullOrWhiteSpace(pairOrderNumber))
+            return OrderErrors.OrderNumberRequired();
+
+        var comment = OrderCheckoutComment.WithPair(Comment, pairOrderNumber);
+        if (comment.Length > CommentMaxLength)
+            return OrderErrors.CommentTooLong(CommentMaxLength);
+        Comment = comment;
+        return DomainResult.Success();
+    }
+
+    private static DomainResult<Order> Create(string orderNumber, string counterpartyId, string? comment,
+        IEnumerable<OrderLine> lines, DateTimeOffset createdAt, CurrencyCode currency, Guid? checkoutId)
     {
         if (string.IsNullOrWhiteSpace(orderNumber))
             return OrderErrors.OrderNumberRequired();
@@ -54,6 +101,8 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
             CounterpartyId = CounterpartyId.Create(counterpartyId),
             Comment = string.IsNullOrEmpty(normalizedComment) ? null : normalizedComment,
             OneCMessageId = Guid.CreateVersion7(createdAt),
+            Currency = currency,
+            CheckoutId = checkoutId,
         };
         order._lines.AddRange(orderLines);
         order.MarkAsCreated(createdAt);

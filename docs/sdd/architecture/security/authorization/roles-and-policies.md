@@ -16,6 +16,7 @@ Checked 2026-10-28, after the [authentication rollout](../../../specs/identity/0
 | Catalog endpoints, tag `AdminProducts` | `/api/admin/products` | `CanManageProducts`; slug and `deleted=true` need `CanManageSiteCatalog` |
 | Catalog endpoints, tag `AdminCategories` | `/api/categories` | `CanManageProducts`; slug, content, «show on site», and `deleted=true` need `CanManageSiteCatalog` |
 | Catalog endpoints, tag `AdminCatalogAttributes` | `/api/admin/catalog-attributes` | `CanManageProducts`; every change needs `CanManageSiteCatalog` |
+| Catalog endpoints, tag `AdminPriceTypes` | `/api/admin/price-types` | `CanManageProducts` (list and currency change, spec sales/010) |
 | Catalog endpoints, tag `AdminProductGroups` | `/api/admin/product-groups` | `CanManageProducts`; group slug needs `CanManageSiteCatalog` |
 | Content endpoints, tag `AdminArticles` | `/api/admin/articles` | `CanManageContent` |
 | Content endpoints, tag `CompanyContacts` | `/api/content/contacts` | public (site contacts) |

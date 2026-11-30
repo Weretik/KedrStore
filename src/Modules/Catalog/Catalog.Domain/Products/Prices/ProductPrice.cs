@@ -1,7 +1,12 @@
-﻿using Catalog.Domain.PriceTypes;
+using BuildingBlocks.Domain.Monetary;
+using Catalog.Domain.PriceTypes;
 
 namespace Catalog.Domain.Products.Prices;
 
+/// <summary>
+/// The price of a product for one price type. Its currency is always the price type's (spec sales/010 R-01, R-02):
+/// the 1C sync and the price file pass the type's currency, and a change of the type's currency re-stamps its prices.
+/// </summary>
 public class ProductPrice : BaseEntity<ProductPriceId>, IAggregateRoot
 {
     #region Properties
@@ -9,8 +14,8 @@ public class ProductPrice : BaseEntity<ProductPriceId>, IAggregateRoot
     public ProductId ProductId { get; private set; }
     public PriceTypeId PriceTypeId { get; private set; }
     public decimal Amount { get; private set; }
-    public string CurrencyIso { get; private set; } = "UAH";
-    public Money Price => new(Amount, Currency.FromCode(CurrencyIso));
+    public string CurrencyIso { get; private set; } = CurrencyCode.UahCode;
+    public Money Price => Money.Create(Amount, CurrencyCode.FromStorage(CurrencyIso)).Value;
 
     /// <summary>
     /// When the owner's price file locked this price from the 1C sync (spec catalog/010); null while 1C owns it.
@@ -25,8 +30,8 @@ public class ProductPrice : BaseEntity<ProductPriceId>, IAggregateRoot
 
     public const decimal MaximumAmount = 5_000_000m;
 
-    /// <summary>Prices in the owner's file are retail prices in hryvnias.</summary>
-    public const string FileCurrency = "UAH";
+    /// <summary>Prices in the owner's file are retail prices in hryvnias; the file takes only a hryvnia price type.</summary>
+    public static readonly CurrencyCode FileCurrency = CurrencyCode.Uah;
 
     #region Constructors
     private ProductPrice() { }
@@ -66,7 +71,7 @@ public class ProductPrice : BaseEntity<ProductPriceId>, IAggregateRoot
     public DomainResult<bool> SetFromFile(decimal amount, bool lockFromOneC, DateTimeOffset now)
     {
         var money = FileMoney(amount);
-        var changed = Amount != money.Amount || CurrencyIso != FileCurrency;
+        var changed = Amount != money.Amount || CurrencyIso != FileCurrency.Value;
         var applied = Apply(ProductId, PriceTypeId, money);
         if (applied.IsFailure)
             return applied.Error!;
@@ -79,7 +84,7 @@ public class ProductPrice : BaseEntity<ProductPriceId>, IAggregateRoot
     public void UnlockFromOneC() => LockedFromOneCAt = null;
 
     private static Money FileMoney(decimal amount)
-        => new(decimal.Round(amount, 2, MidpointRounding.AwayFromZero), FileCurrency);
+        => Money.Create(decimal.Round(amount, 2, MidpointRounding.AwayFromZero), FileCurrency).Value;
 
     private DomainResult Apply(ProductId productId, PriceTypeId priceTypeId, Money price)
     {
@@ -88,33 +93,28 @@ public class ProductPrice : BaseEntity<ProductPriceId>, IAggregateRoot
             checks.Check(ProductPriceErrors.ProductIdRequired());
         if (priceTypeId.Value <= 0)
             checks.Check(ProductPriceErrors.PriceTypeRequired());
-        var currency = checks.Take(CheckMoney(price));
+        checks.Check(CheckMoney(price));
         if (checks.Error is { } error)
             return error;
 
         ProductId = productId;
         PriceTypeId = priceTypeId;
         Amount = price.Amount;
-        CurrencyIso = currency;
+        CurrencyIso = price.Currency.Value;
         return DomainResult.Success();
     }
     #endregion
 
     #region Validation
-    /// <summary>The checked currency code, upper case.</summary>
-    private static DomainResult<string> CheckMoney(Money price)
+    private static DomainResult CheckMoney(Money price)
     {
+        if (!price.Currency.IsDefined)
+            return MoneyErrors.CurrencyRequired();
         if (price.Amount < 0m)
             return ProductPriceErrors.AmountNegative();
         if (price.Amount > MaximumAmount)
             return ProductPriceErrors.AmountOutOfRange();
-
-        var code = price.Currency.Code?.Trim() ?? string.Empty;
-        if (code.Length == 0)
-            return ProductPriceErrors.CurrencyCodeRequired();
-        if (code.Length != 3 || !code.All(char.IsLetter))
-            return ProductPriceErrors.CurrencyCodeInvalid();
-        return code.ToUpperInvariant();
+        return DomainResult.Success();
     }
     #endregion
 }

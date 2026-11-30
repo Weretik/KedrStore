@@ -95,6 +95,23 @@ public sealed class RetailPricesApiTests
         Assert.Contains("Це не файл Excel", await import.Content.ReadAsStringAsync());
     }
 
+    [Fact]
+    public async Task Upload_IsRefused_WhenTheRetailTypeIsInDollars()
+    {
+        // Spec sales/010 R-02: the file holds hryvnias, so it never sets prices of a dollar price type.
+        await using var db = Seed();
+        db.PriceTypes.Single().ChangeCurrency(BuildingBlocks.Domain.Monetary.CurrencyCode.Usd, isSiteRetailType: false);
+        db.SaveChanges();
+        using var factory = CreateFactory(db);
+        using var manager = factory.CreateClientWithRole("Manager");
+
+        using var import = await manager.PostAsync($"{Route}/import", Form(Workbook(("561", 201)), protect: null));
+
+        Assert.Equal(HttpStatusCode.Conflict, import.StatusCode);
+        Assert.Contains("лише гривні", await import.Content.ReadAsStringAsync());
+        Assert.Empty(db.ProductPrices);
+    }
+
     private static byte[] Workbook(params (string Code, decimal Price)[] rows)
     {
         using var workbook = new XLWorkbook();
