@@ -2,6 +2,7 @@ using System.Reflection;
 using BuildingBlocks.Application.Outbox;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Sales.Application.Abstractions.Catalog;
 using Sales.Application.Abstractions.Orders;
 using Sales.Application.Abstractions.Persistence;
 using Sales.Application.Features.QuickOrders.Messages;
@@ -78,6 +79,31 @@ public sealed class CreateOneCOrderFromQuickOrderTests
     }
 
     [Fact]
+    public async Task RetailPricesInDollars_FailTheAttempt_InsteadOfSendingThemAsHryvnias()
+    {
+        var (quickOrders, orders) = Stores(Order(("101", 1m, 1)));
+
+        var result = await Handler(quickOrders, orders, retailCurrency: "USD")
+            .HandleAsync(new QuickOrderToOneC(Key), Guid.NewGuid(), default);
+
+        Assert.Equal(OutboxHandlingOutcome.Failed, result.Outcome);
+        Assert.Contains("UAH", result.Error);
+        Assert.Empty(orders.Added);
+        Assert.Null(quickOrders.Saved[0].OneCOrderId);
+    }
+
+    [Fact]
+    public async Task SiteOrder_IsAHryvniaOrderWithoutACheckout()
+    {
+        var (quickOrders, orders) = Stores(Order(("101", 1m, 1)));
+
+        await Handler(quickOrders, orders).HandleAsync(new QuickOrderToOneC(Key), Guid.NewGuid(), default);
+
+        var order = Assert.Single(orders.Added);
+        Assert.Equal(("UAH", (Guid?)null), (order.Currency.Value, order.CheckoutId));
+    }
+
+    [Fact]
     public async Task GoneSiteOrder_IsDone()
     {
         var orders = new OrderStore();
@@ -101,9 +127,15 @@ public sealed class CreateOneCOrderFromQuickOrderTests
             lines.Select(line => QuickOrderItem.Create(line.ProductId, $"Товар {line.ProductId}", line.Price, line.Quantity).Value),
             Placed).Value;
 
-    private static CreateOneCOrderFromQuickOrderHandler Handler(FakeQuickOrderStore quickOrders, OrderStore orders) =>
-        new(quickOrders, orders, new Numbers(), Options.Create(new SiteOrderOneCOptions()), TimeProvider.System,
-            NullLogger<CreateOneCOrderFromQuickOrderHandler>.Instance);
+    private static CreateOneCOrderFromQuickOrderHandler Handler(FakeQuickOrderStore quickOrders, OrderStore orders,
+        string? retailCurrency = "UAH") =>
+        new(quickOrders, orders, new Numbers(), new SitePrices(retailCurrency), Options.Create(new SiteOrderOneCOptions()),
+            TimeProvider.System, NullLogger<CreateOneCOrderFromQuickOrderHandler>.Instance);
+
+    private sealed class SitePrices(string? currency) : ISitePriceCurrency
+    {
+        public Task<string?> GetAsync(CancellationToken cancellationToken) => Task.FromResult(currency);
+    }
 
     private sealed class OrderStore : IOrderCreationStore
     {
@@ -116,7 +148,7 @@ public sealed class CreateOneCOrderFromQuickOrderTests
         public Task<CreateOrderIdempotencyRecord?> FindIdempotencyRecordAsync(
             string operation, string idempotencyKey, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-        public Task<bool> PersistAsync(Order order, Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
+        public Task<bool> PersistAsync(IReadOnlyList<Order> orders, Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
             CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task AddFromOutboxAsync(Order order, CancellationToken cancellationToken)

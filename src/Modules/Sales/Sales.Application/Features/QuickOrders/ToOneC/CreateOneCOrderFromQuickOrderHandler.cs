@@ -2,6 +2,8 @@ using System.Globalization;
 using BuildingBlocks.Application.Outbox;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using BuildingBlocks.Domain.Monetary;
+using Sales.Application.Abstractions.Catalog;
 using Sales.Application.Abstractions.Orders;
 using Sales.Application.Abstractions.QuickOrders;
 using Sales.Application.Features.QuickOrders.Messages;
@@ -12,7 +14,9 @@ namespace Sales.Application.Features.QuickOrders.ToOneC;
 
 /// <summary>
 /// Makes an ordinary order for 1C from a site order (spec sales/009, R-010): on the retail counterparty from the
-/// settings, with the lines at the prices the buyer saw and a comment naming the buyer. The new order carries its own
+/// settings, with the lines at the prices the buyer saw and a comment naming the buyer. The order is in hryvnias, as the
+/// site shows retail prices; if the retail price type is not in hryvnias, the attempt fails instead of sending dollars as
+/// hryvnias (spec sales/010 R-09). The new order carries its own
 /// 1C outbox message, so it goes to 1C like an admin or mobile order. Runs in the dispatch transaction, which saves the
 /// order, its message, and the link on the site order together; the link makes a repeated message do nothing.
 /// </summary>
@@ -20,6 +24,7 @@ public sealed class CreateOneCOrderFromQuickOrderHandler(
     IQuickOrderStore quickOrders,
     IOrderCreationStore orders,
     IOrderNumberGenerator numbers,
+    ISitePriceCurrency sitePrices,
     IOptions<SiteOrderOneCOptions> options,
     TimeProvider clock,
     ILogger<CreateOneCOrderFromQuickOrderHandler> logger) : IOutboxMessageHandler<QuickOrderToOneC>
@@ -40,6 +45,11 @@ public sealed class CreateOneCOrderFromQuickOrderHandler(
         var counterpartyId = options.Value.CounterpartyId;
         if (!await orders.CounterpartyExistsAsync(counterpartyId, cancellationToken))
             return OutboxHandlingResult.Failed($"Клієнта {counterpartyId} для замовлень з сайту немає в базі.");
+
+        if (await sitePrices.GetAsync(cancellationToken) is { } currency && currency != CurrencyCode.UahCode)
+            return OutboxHandlingResult.Failed(
+                $"Роздрібний тип ціни сайту в {currency}, а замовлення з сайту передаються в 1С лише в гривнях. " +
+                "Поверніть роздрібному типу ціни валюту UAH.");
 
         var now = clock.GetUtcNow();
         var built = Build(quickOrder, counterpartyId, await numbers.GenerateAsync(now, cancellationToken), now);
