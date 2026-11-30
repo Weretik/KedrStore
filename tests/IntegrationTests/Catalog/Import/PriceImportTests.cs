@@ -7,19 +7,21 @@ using Catalog.Domain.Products.Prices;
 using Catalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 using static IntegrationTests.Catalog.Import.CatalogImportTestSupport;
 
 namespace IntegrationTests.Catalog.Import;
 
 /// <summary>
 /// The 1C price import reads what it needs in a few queries and saves once (database rules 1.2 and 3.1; audit
-/// 2026-11-15 finding C): prices are added, changed and removed together, and a price of an unknown product is skipped.
+/// 2026-11-15 finding C): prices are added, changed and removed together, and a price of an unknown product or price
+/// type is skipped; each price takes its price type's currency (spec sales/010).
 /// </summary>
 public sealed class PriceImportTests
 {
     private const int Retail = 12;
     private const int Wholesale = 14;
+    private const int UnknownType = 99;
 
     [Fact]
     public async Task Import_AddsChangesAndRemovesPrices_InOneSave_AndSkipsUnknownProducts()
@@ -37,7 +39,8 @@ public sealed class PriceImportTests
                 new OneCPriceDto(2, Retail, 200),
                 new OneCPriceDto(2, Wholesale, 180),
                 new OneCPriceDto(2, Wholesale, 170),
-                new OneCPriceDto(999, Retail, 10)
+                new OneCPriceDto(999, Retail, 10),
+                new OneCPriceDto(1, UnknownType, 10)
             ]
         };
 
@@ -52,6 +55,27 @@ public sealed class PriceImportTests
                 new { Product = 2, Type = Wholesale, Amount = 170m }],
             prices);
         Assert.Equal(1, saves.Count);
+    }
+
+    [Fact]
+    public async Task Import_StampsEachPriceWithItsPriceTypeCurrency()
+    {
+        await using var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        Seed(db);
+        // Spec sales/010 R-02: 1C sends no currency; type 12 is in dollars, type 14 in hryvnias.
+        var oneC = new FakeOneC
+        {
+            Prices = [new OneCPriceDto(1, Retail, 5), new OneCPriceDto(1, Wholesale, 90), new OneCPriceDto(2, Retail, 7)]
+        };
+
+        await PricesJob(db, oneC).RunAsync(Root, CancellationToken.None, rebuildProjection: false);
+
+        var currencies = await db.ProductPrices.AsNoTracking()
+            .Select(price => new { Product = price.ProductId.Value, Type = price.PriceTypeId.Value, price.CurrencyIso })
+            .OrderBy(price => price.Product).ThenBy(price => price.Type)
+            .ToListAsync();
+        Assert.Equal(["USD", "UAH", "USD"], currencies.Select(price => price.CurrencyIso));
     }
 
     [Fact]
@@ -101,6 +125,8 @@ public sealed class PriceImportTests
                 ProductCategoryId.Create(10), DateTimeOffset.UtcNow, 0, 1, false, false, true).Value);
         }
 
+        db.PriceTypes.Add(PriceType.Create(PriceTypeId.Create(Retail), "РОЗНИЦА $"));
+        db.PriceTypes.Add(PriceType.Create(PriceTypeId.Create(Wholesale), "Опт"));
         db.ProductPrices.Add(Price(1, Retail, 100));
         db.ProductPrices.Add(Price(1, Wholesale, 90));
         db.SaveChanges();
@@ -108,7 +134,7 @@ public sealed class PriceImportTests
 
     private static ProductPrice Price(int productId, int priceTypeId, decimal amount)
         => ProductPrice.Create(Root, ProductId.Create(productId), PriceTypeId.Create(priceTypeId),
-            new Money(amount, "UAH")).Value;
+            Money.Create(amount, CurrencyCode.Uah).Value).Value;
 
     private sealed class SaveCounter : SaveChangesInterceptor
     {

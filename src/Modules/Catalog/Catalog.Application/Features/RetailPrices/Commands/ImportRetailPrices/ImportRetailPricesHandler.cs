@@ -31,6 +31,10 @@ public sealed class ImportRetailPricesHandler(
                 "Роздрібного типу ціни ще немає в базі: спершу синхронізуйте типи цін з 1С.", null,
                 ValidationSeverity.Error));
 
+        // Spec sales/010 R-02: the file holds hryvnias, so it sets prices only of a hryvnia price type.
+        if (await status.ReadCurrencyAsync(cancellationToken) != ProductPrice.FileCurrency)
+            return PriceTypeErrors.FileNeedsUah(columnName).ToResult<RetailPriceImportResultDto>();
+
         RetailPriceSheet sheet;
         await using (var content = command.File.OpenReadStream())
         {

@@ -1,7 +1,7 @@
 using BuildingBlocks.Domain.Identifiers;
 using Catalog.Domain.PriceTypes;
 using Catalog.Domain.Products.Prices;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 
 namespace UnitTests.Catalog.RetailPrices;
 
@@ -71,7 +71,7 @@ public sealed class ProductPriceLockTests
         var price = OneCPrice(150m);
         price.SetFromFile(201m, lockFromOneC: true, Now);
 
-        var result = price.UpdateFromOneC(new Money(140m, "UAH"));
+        var result = price.UpdateFromOneC(Money.Create(140m, CurrencyCode.Uah).Value);
 
         Assert.Equal("Catalog.ProductPrice.LockedFromOneC", result.Error!.Code);
         Assert.Equal(201m, price.Amount);
@@ -84,7 +84,7 @@ public sealed class ProductPriceLockTests
         price.SetFromFile(201m, lockFromOneC: true, Now);
 
         price.UnlockFromOneC();
-        var result = price.UpdateFromOneC(new Money(140m, "UAH"));
+        var result = price.UpdateFromOneC(Money.Create(140m, CurrencyCode.Uah).Value);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(140m, price.Amount);
@@ -92,5 +92,5 @@ public sealed class ProductPriceLockTests
     }
 
     private static ProductPrice OneCPrice(decimal amount, string currency = "UAH")
-        => ProductPrice.Create(Root, ProductId.Create(561), PriceTypeId.Create(11), new Money(amount, currency)).Value;
+        => ProductPrice.Create(Root, ProductId.Create(561), PriceTypeId.Create(11), Money.Create(amount, CurrencyCode.FromStorage(currency)).Value).Value;
 }

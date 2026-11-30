@@ -24,7 +24,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 
 namespace IntegrationTests.Catalog.Api;
 
@@ -88,7 +88,7 @@ public sealed class MobileCatalogSnapshotApiTests
         Assert.Empty(await notModified.Content.ReadAsByteArrayAsync());
 
         var price = db.ProductPrices.Single(p => p.ProductId == ProductId.Create(20) && p.PriceTypeId == PriceTypeId.Create(11));
-        price.UpdateFromOneC(new Money(175m, "UAH"));
+        price.UpdateFromOneC(Money.Create(175m, CurrencyCode.Uah).Value);
         db.SaveChanges();
 
         using var changed = new HttpRequestMessage(HttpMethod.Get, Route);
@@ -175,7 +175,7 @@ public sealed class MobileCatalogSnapshotApiTests
 
     private static void AddPrice(CatalogDbContext db, int productId, int priceTypeId, decimal amount)
         => db.ProductPrices.Add(ProductPrice.Create(Hardware, ProductId.Create(productId), PriceTypeId.Create(priceTypeId),
-            new Money(amount, "UAH")).Value);
+            Money.Create(amount, CurrencyCode.Uah).Value).Value);
 
     private static WebApplicationFactory<Program> CreateFactory(CatalogDbContext db)
         => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>

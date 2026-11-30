@@ -14,7 +14,7 @@ using Catalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 using static IntegrationTests.Catalog.Import.CatalogImportTestSupport;
 
 namespace IntegrationTests.Catalog.RetailPrices;
@@ -155,7 +155,7 @@ public sealed class ImportRetailPricesTests
 
     private static ProductPrice Price(int productId, int priceTypeId, decimal amount)
         => ProductPrice.Create(Root, ProductId.Create(productId), PriceTypeId.Create(priceTypeId),
-            new Money(amount, "UAH")).Value;
+            Money.Create(amount, CurrencyCode.Uah).Value).Value;
 
     private sealed class FakeSheetReader(params RetailPriceSheetRow[] rows) : IRetailPriceSheetReader
     {

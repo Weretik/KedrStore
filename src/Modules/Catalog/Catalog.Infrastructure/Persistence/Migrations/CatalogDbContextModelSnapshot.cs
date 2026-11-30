@@ -796,6 +796,13 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
+
                     b.Property<string>("PriceTypeName")
                         .IsRequired()
                         .HasMaxLength(100)
