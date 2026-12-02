@@ -113,6 +113,13 @@ public sealed class PublicSiteModelsApiTests
         Assert.Equal(150m, item.GetProperty("price").GetDecimal());
         Assert.Equal(string.Empty, item.GetProperty("description").GetString());
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/catalog/en/merchant-feed")).StatusCode);
+
+        // The whole catalogue in one answer is an export: its own policy wins over the group's PublicRead (R-05).
+        var endpoint = factory.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .Single(item => item.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.IEndpointNameMetadata>()?.EndpointName
+                            == "getPublicMerchantFeed");
+        Assert.Equal("HeavyOperation",
+            endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>()?.PolicyName);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(CatalogDbContext db)

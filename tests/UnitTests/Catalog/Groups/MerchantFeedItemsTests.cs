@@ -78,11 +78,18 @@ public sealed class MerchantFeedItemsTests
     }
 
     [Fact]
+    public void ModelProductWithoutItsOwnAxisValues_IsLeftOut_R07()
+    {
+        // 102 has no color, so the model page without a query shows 101 and Google would see another price.
+        Assert.DoesNotContain(MerchantFeedItems.Build(Catalog(), "uk"), item => item.Id == 102);
+    }
+
+    [Fact]
     public void Items_AreOrderedByCode_R04()
     {
         var ids = MerchantFeedItems.Build(Catalog(), "uk").Select(item => item.Id).ToList();
 
-        Assert.Equal([101, 102, 106], ids);
+        Assert.Equal([101, 106], ids);
     }
 
     private static PublicModelCatalog Catalog(IReadOnlyList<PublicModelTextFacts>? texts = null)
