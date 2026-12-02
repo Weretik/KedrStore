@@ -31,7 +31,7 @@ public sealed class PublicModelCatalogReader(
                     join product in db.Products.AsNoTracking() on projection.ProductId equals product.Id
                     select new PublicProductFacts(projection.ProductId, projection.NameUk, projection.NameRu,
                         projection.ProductSlug, projection.CategoryId, projection.Photo, projection.RetailPrice,
-                        projection.InStock, projection.IsSale, projection.IsNew))
+                        projection.InStock, projection.IsSale, projection.IsNew, product.Manufacturer))
                 .ToListAsync(cancellationToken))
             .ToDictionary(product => product.Id);
 

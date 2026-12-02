@@ -23,7 +23,7 @@ public static class PublicModelPageMapper
         return new PublicSiteModelDto(model.Slug, catalog.NameOf(model, language), model.IsAccepted,
             ToCategory(category, language),
             catalog.PathOf(model.CategoryId).Select(item => ToCategory(item, language)).ToList(),
-            TextsOf(catalog, model, language),
+            catalog.TextsOf(model, language),
             model.MainProductId is { } mainId && model.Products.Contains(mainId) ? catalog.Products[mainId].Slug : null,
             axes, products, Characteristics(catalog, model, language))
         {
@@ -53,22 +53,6 @@ public static class PublicModelPageMapper
         return new PublicSiteModelAxisDto(attribute.Code, attribute.Slug, attribute.Name(language), display,
             values.Values.OrderBy(item => item.Order).ThenBy(item => item.Value.Key, StringComparer.Ordinal)
                 .Select(item => item.Value).ToList());
-    }
-
-    /// <summary>Texts of the language; an empty Russian field takes the Ukrainian one.</summary>
-    private static PublicSiteModelTextDto TextsOf(PublicModelCatalog catalog, PublicModelFacts model, string language)
-    {
-        if (model.ModelId is not { } modelId)
-            return new PublicSiteModelTextDto(string.Empty, string.Empty, string.Empty, string.Empty);
-
-        var texts = catalog.Texts[modelId].ToList();
-        var uk = texts.FirstOrDefault(text => text.Language == "uk");
-        var own = texts.FirstOrDefault(text => text.Language == language);
-        string Pick(Func<PublicModelTextFacts, string> field)
-            => own is not null && field(own).Length > 0 ? field(own) : uk is not null ? field(uk) : string.Empty;
-
-        return new PublicSiteModelTextDto(Pick(text => text.ShortDescription), Pick(text => text.Description),
-            Pick(text => text.SeoTitle), Pick(text => text.SeoDescription));
     }
 
     /// <summary>Attributes outside the axes that every on-site product of the model has with the same values.</summary>
