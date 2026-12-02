@@ -123,7 +123,8 @@ public static class CatalogMapper
                 IsSale: item.IsSale,
                 IsNew: item.IsNew,
                 ExportToSite: item.ExportToSite,
-                QuantityInPack: item.QuantityInPack));
+                QuantityInPack: item.QuantityInPack,
+                Manufacturer: item.Manufacturer.Trim()));
         }
 
         return productsDtos

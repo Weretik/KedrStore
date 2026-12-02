@@ -94,6 +94,27 @@ public sealed class PublicSiteModelsApiTests
             item => Assert.Equal(JsonValueKind.Null, item.GetProperty("updatedAt").ValueKind));
     }
 
+    [Fact]
+    public async Task MerchantFeed_ListsOnlyProductsWithAPriceAndAPhoto_SpecCatalog013()
+    {
+        await using var db = await SeedAsync();
+        AddProduct(db, 3, 10, "Ручка 3");
+        db.ProductListProjections.Add(ProductListProjection.Create(ProductId.Create(3), "Ручка 3", "Ручка 3",
+            "product-3", "https://cdn.example/3.jpg", ProductCategoryId.Create(10), "katehoriia-10", inStock: true,
+            isSale: false, isNew: false, exportToSite: true, retailPrice: 150m));
+        await db.SaveChangesAsync();
+        using var factory = CreateFactory(db);
+        using var client = factory.CreateClient();
+
+        using var feed = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/merchant-feed"));
+        var item = Assert.Single(feed.RootElement.GetProperty("items").EnumerateArray());
+        Assert.Equal(3, item.GetProperty("id").GetInt32());
+        Assert.Equal("product-3", item.GetProperty("modelSlug").GetString());
+        Assert.Equal(150m, item.GetProperty("price").GetDecimal());
+        Assert.Equal(string.Empty, item.GetProperty("description").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/catalog/en/merchant-feed")).StatusCode);
+    }
+
     private static WebApplicationFactory<Program> CreateFactory(CatalogDbContext db)
         => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

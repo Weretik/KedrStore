@@ -10,7 +10,7 @@ Background import of categories, product details, prices, price types, and stock
 
 The [category job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCCategoryJob.cs) and [product details job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCProductDetailsJob.cs) load every row of the root once (deleted ones included), compare in memory, and save once:
 
-- a row changes only when a 1C field changed;
+- a row changes only when a 1C field changed; a product's 1C fields are its name, category, pack quantity, site/new/sale flags, and «Производитель» (`Manufacturer`, trimmed and cut to 100 characters, the brand of the Google Merchant feed, [spec 013](../../specs/catalog/013-merchant-feed/README.md));
 - a row missing from a non-empty 1C response is soft-deleted, unless that would delete more than 30% of the root's active rows ([MassDeletionGuard](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/MassDeletionGuard.cs));
 - a returning row is restored with its old slug;
 - a slug is created once, for new rows only, through [SlugService](../../../../src/Modules/Catalog/Catalog.Application/Features/Slugs/Shared/SlugService.cs), and is never rewritten by the import.

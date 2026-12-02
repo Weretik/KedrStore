@@ -22,6 +22,7 @@ using Catalog.Api.Endpoints.SiteModels.GetAdminSiteShowcase;
 using Catalog.Api.Endpoints.SiteModels.GetAdminSiteModels;
 using Catalog.Api.Endpoints.SiteModels.GetPublicSiteModels;
 using Catalog.Api.Endpoints.SiteModels.GetPublicCategorySiteModels;
+using Catalog.Api.Endpoints.SiteModels.GetPublicMerchantFeed;
 
 namespace Catalog.Api.Endpoints.SiteModels;
 
@@ -29,7 +30,7 @@ namespace Catalog.Api.Endpoints.SiteModels;
 /// Site models (spec catalog/007): the models the public site is built from, their axes, products, and texts.
 /// Manager and Admin edit them; the model slug keeps its spec 006 route, where only Admin and Seo change it. The
 /// public site's models (spec catalog/007 stage 5): category lists with filters, the search, the model page, and
-/// the model address of an old product address.
+/// the model address of an old product address, and the Google Merchant feed (spec catalog/013).
 /// </summary>
 public static class SiteModelsEndpoints
 {
@@ -60,6 +61,7 @@ public static class SiteModelsEndpoints
         GetPublicCategorySiteModelsEndpoint.Map(siteModels);
         GetPublicSiteModelEndpoint.Map(siteModels);
         GetPublicProductModelAddressEndpoint.Map(siteModels);
+        GetPublicMerchantFeedEndpoint.Map(siteModels);
 
         return endpoints;
     }

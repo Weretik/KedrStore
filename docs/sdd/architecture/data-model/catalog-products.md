@@ -1,10 +1,10 @@
 # Catalog — products and prices: data
 
-**Source:** [Catalog snapshot](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs) and [configurations](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Products/), checked 2026-11-30. [Back to database map](README.md) · [public products](../../features/catalog/public-products.md) · [1C import](../../features/catalog/one-c-import.md).
+**Source:** [Catalog snapshot](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs) and [configurations](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Products/), checked 2026-12-02. [Back to database map](README.md) · [public products](../../features/catalog/public-products.md) · [1C import](../../features/catalog/one-c-import.md).
 
 | Table | PK | Purpose and important fields |
 | --- | --- | --- |
-| `Products` | `Id` | Product: `CategoryId` (FK), `ProductSlug` (unique, stable), `Name`, `Photo` and `Sсheme` (cache of the first photo and the scheme URL, empty string without them), publication flags, soft delete (`IsDeleted`, `DeletedAt`). |
+| `Products` | `Id` | Product: `CategoryId` (FK), `ProductSlug` (unique, stable), `Name`, `Photo` and `Sсheme` (cache of the first photo and the scheme URL, empty string without them), `Manufacturer` (1C «Производитель», up to 100 characters, empty without it, [spec 013](../../specs/catalog/013-merchant-feed/README.md)), publication flags, soft delete (`IsDeleted`, `DeletedAt`). |
 | `ProductMedia` | `ProductId`, `MediaFileId` | Link to a media library file, owned by the product: `Kind` (1 photo, 2 scheme), `Position` (photo order from 0), `Url` (copy refreshed by the CDN sync run). Index on `MediaFileId`. |
 | `ProductPrices` | `Id` | Price: `ProductId` (FK), `PriceTypeId`, `Amount`, `CurrencyIso` (always the currency of its price type), `ProductTypeIdOneC`; `LockedFromOneCAt` (set while the owner's price file keeps the price from the 1C sync, [spec 010](../../specs/catalog/010-retail-prices-from-file/README.md)); `xmin` row version against a race with the sync. Unique (`ProductId`, `PriceTypeId`). |
 | `ProductTranslations` | `Id` | Translation: `ProductId` (FK), `Language`, `Name`. |

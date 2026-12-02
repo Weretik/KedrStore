@@ -5119,6 +5119,48 @@
         }
       }
     },
+    "/api/catalog/{lang}/merchant-feed": {
+      "get": {
+        "tags": [
+          "SiteModels"
+        ],
+        "summary": "Products for the Google Merchant feed",
+        "description": "Every on-site product with a retail price and a photo, outside categories closed from search, ordered by 1C code. `description` is the model text the admin wrote (search, short, then full description) and is empty when none is written; `modelSlug` and `selection` give the page that shows the product. The whole catalogue in one answer, so the site caches it.",
+        "operationId": "getPublicMerchantFeed",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicMerchantFeedDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/articles": {
       "get": {
         "tags": [
@@ -17618,6 +17660,85 @@
           },
           "answer": {
             "type": "string"
+          }
+        }
+      },
+      "PublicMerchantFeedDto": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicMerchantFeedItemDto"
+            }
+          }
+        }
+      },
+      "PublicMerchantFeedItemDto": {
+        "required": [
+          "id",
+          "title",
+          "description",
+          "modelSlug",
+          "selection",
+          "groupId",
+          "photo",
+          "price",
+          "inStock",
+          "categoryPath",
+          "brand"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "modelSlug": {
+            "type": "string"
+          },
+          "selection": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "groupId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "photo": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "inStock": {
+            "type": "boolean"
+          },
+          "categoryPath": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

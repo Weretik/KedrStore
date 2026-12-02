@@ -35,6 +35,23 @@ public sealed class CatalogSoftDeleteAndContentTests
     }
 
     [Fact]
+    public void Product_UpdateFromOneC_TakesTheManufacturer_TrimmedAndCut_SpecCatalog013()
+    {
+        var product = NewProduct();
+
+        var changed = product.UpdateFromOneC("Замок", ProductCategoryId.Create(10), 1, true, false, false, Later,
+            "  Apecs  ").Value;
+
+        Assert.True(changed);
+        Assert.Equal("Apecs", product.Manufacturer);
+        Assert.False(product.UpdateFromOneC("Замок", ProductCategoryId.Create(10), 1, true, false, false, Later,
+            "Apecs").Value);
+        product.UpdateFromOneC("Замок", ProductCategoryId.Create(10), 1, true, false, false, Later,
+            new string('M', Product.ManufacturerMaxLength + 20));
+        Assert.Equal(Product.ManufacturerMaxLength, product.Manufacturer.Length);
+    }
+
+    [Fact]
     public void Product_UpdateFromOneC_NeverChangesSlug()
     {
         var product = NewProduct();

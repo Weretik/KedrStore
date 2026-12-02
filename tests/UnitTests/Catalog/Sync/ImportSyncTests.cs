@@ -90,7 +90,7 @@ public sealed class ImportSyncTests
         var map = new CategoryNameMap([new CategoryNameRow(10, "Замки")]);
         var source = new[]
         {
-            new OneCProductDto(1, " Замок ", "Замки", "", false, false, true, 1),
+            new OneCProductDto(1, " Замок ", "Замки", " MVM ", false, false, true, 1),
             new OneCProductDto(2, "Ручка", "Ручки", "", false, false, true, 1)
         };
 
@@ -98,6 +98,7 @@ public sealed class ImportSyncTests
 
         Assert.Equal(10, mapped[0].CategoryId);
         Assert.Equal("Замок", mapped[0].Name);
+        Assert.Equal("MVM", mapped[0].Manufacturer);
         Assert.Null(mapped[1].CategoryId);
     }
 

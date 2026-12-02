@@ -130,7 +130,7 @@ public sealed class SyncOneCProductDetailsJob(
             {
                 var categoryId = item.CategoryId is { } resolved ? ProductCategoryId.Create(resolved) : existing.CategoryId;
                 var fromOneC = existing.UpdateFromOneC(item.Name, categoryId,
-                    item.QuantityInPack, item.ExportToSite, item.IsNew, item.IsSale, now);
+                    item.QuantityInPack, item.ExportToSite, item.IsNew, item.IsSale, now, item.Manufacturer);
                 if (fromOneC.IsFailure)
                 {
                     logger.LogWarning("Skipping product {ProductId} from 1C: {Error}", item.Id, fromOneC.Error!.Message);
@@ -168,7 +168,8 @@ public sealed class SyncOneCProductDetailsJob(
                 qtyInPack: item.QuantityInPack,
                 isNew: item.IsNew,
                 isSale: item.IsSale,
-                exportToSite: item.ExportToSite);
+                exportToSite: item.ExportToSite,
+                manufacturer: item.Manufacturer);
             if (createdProduct.IsFailure)
             {
                 logger.LogWarning("Skipping new product {ProductId} from 1C: {Error}", item.Id,
