@@ -33,14 +33,14 @@ internal sealed class OrderOneCDeliveryStore(SalesDbContext db, OutboxWriter out
                     customer.Id,
                     customer.Name,
                     Lines = order.Lines.OrderBy(line => line.Id)
-                        .Select(line => new DeadLetterOrderLine(line.ProductId, line.ProductName, line.Quantity, line.Amount))
+                        .Select(line => new DeadLetterOrderLine(line.ProductId.ToString(), line.ProductName, line.Quantity, line.Amount))
                         .ToList()
                 })
             .SingleOrDefaultAsync(cancellationToken);
 
         return row is null
             ? null
-            : new DeadLetterNotification(signal.OrderId, row.OrderNumber, row.Id, row.Name, signal.LastError,
+            : new DeadLetterNotification(signal.OrderId, row.OrderNumber, row.Id.Value, row.Name, signal.LastError,
                 signal.Attempts, signal.FailedAtUtc, row.Lines);
     }
 }

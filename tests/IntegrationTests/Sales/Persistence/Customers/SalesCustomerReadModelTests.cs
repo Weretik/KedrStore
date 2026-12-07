@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Identifiers;
 using Catalog.Contracts.Reference;
 using IntegrationTests.TestSupport.Database;
 using Microsoft.EntityFrameworkCore;
@@ -133,8 +134,8 @@ public sealed class SalesCustomerReadModelTests(SalesPostgresFixture postgres)
         await using (var db = postgres.CreateContext())
         {
             db.CounterpartyCategoryPriceTypes.AddRange(
-                CounterpartyCategoryPriceType.Create("customer-detail", 20, 202).Value,
-                CounterpartyCategoryPriceType.Create("customer-detail", 10, 101).Value);
+                CounterpartyCategoryPriceType.Create("customer-detail", ProductCategoryId.FromStorage(20), PriceTypeId.FromStorage(202)).Value,
+                CounterpartyCategoryPriceType.Create("customer-detail", ProductCategoryId.FromStorage(10), PriceTypeId.FromStorage(101)).Value);
             await db.SaveChangesAsync();
         }
 
@@ -207,17 +208,18 @@ public sealed class SalesCustomerReadModelTests(SalesPostgresFixture postgres)
             => Task.FromResult<IReadOnlyDictionary<int, string>>(
                 categoryIds.ToDictionary(id => id, id => $"Категорія {id}"));
 
-        public Task<IReadOnlyDictionary<int, string>> GetPriceTypeNamesAsync(
+        public Task<IReadOnlyDictionary<int, CatalogPriceTypeReference>> GetPriceTypesAsync(
             IReadOnlyCollection<int> priceTypeIds, CancellationToken cancellationToken)
-            => Task.FromResult<IReadOnlyDictionary<int, string>>(
-                priceTypeIds.ToDictionary(id => id, id => id == 1 ? "Роздрібна" : $"Тип {id}"));
+            => Task.FromResult<IReadOnlyDictionary<int, CatalogPriceTypeReference>>(
+                priceTypeIds.ToDictionary(id => id,
+                    id => new CatalogPriceTypeReference(id, id == 1 ? "Роздрібна" : $"Тип {id}", "UAH")));
     }
 
     private async Task ResetDatabaseAsync()
     {
         await using var db = postgres.CreateContext();
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderSyncRetryAudits\"");
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderIdempotencyRecords\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderSyncRetryAudits\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderIdempotencyRecords\"");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OutboxMessages\"");
         await db.Orders.ExecuteDeleteAsync();
         await db.CounterpartyCategoryPriceTypes.ExecuteDeleteAsync();
@@ -235,11 +237,11 @@ public sealed class SalesCustomerReadModelTests(SalesPostgresFixture postgres)
         await using var db = postgres.CreateContext();
         var customer = Counterparty.Create(
             id,
-            Guid.NewGuid(),
+            UserId.FromStorage(Guid.NewGuid()),
             name,
             $"{id}@example.com",
             phone,
-            1,
+            PriceTypeId.FromStorage(1),
             now).Value;
         if (deleted)
             customer.MarkAsDeleted(now.AddMinutes(1));
@@ -256,11 +258,11 @@ public sealed class SalesCustomerReadModelTests(SalesPostgresFixture postgres)
             var id = $"customer-read-{index:D3}";
             db.Counterparties.Add(Counterparty.Create(
                 id,
-                Guid.NewGuid(),
+                UserId.FromStorage(Guid.NewGuid()),
                 $"Customer {index:D3}",
                 $"{id}@example.com",
                 null,
-                1,
+                PriceTypeId.FromStorage(1),
                 now).Value);
         }
 

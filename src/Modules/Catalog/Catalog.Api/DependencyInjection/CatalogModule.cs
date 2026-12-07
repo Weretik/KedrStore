@@ -6,8 +6,10 @@ using Catalog.Api.Endpoints.Categories;
 using Catalog.Api.Endpoints.Groups;
 using Catalog.Api.Endpoints.MobileSync;
 using Catalog.Api.Endpoints.Overview;
+using Catalog.Api.Endpoints.PriceTypes;
 using Catalog.Api.Endpoints.ProductAttributes;
 using Catalog.Api.Endpoints.Products;
+using Catalog.Api.Endpoints.RetailPrices;
 using Catalog.Api.Endpoints.SiteModels;
 using Catalog.Infrastructure.DependencyInjection;
 using Microsoft.AspNetCore.Routing;
@@ -32,8 +34,10 @@ public static class CatalogModule
         endpoints.MapGroupsEndpoints();
         endpoints.MapMobileSyncEndpoints();
         endpoints.MapOverviewEndpoints();
+        endpoints.MapPriceTypesEndpoints();
         endpoints.MapProductAttributesEndpoints();
         endpoints.MapProductsEndpoints();
+        endpoints.MapRetailPricesEndpoints();
         endpoints.MapSiteModelsEndpoints();
         return endpoints;
     }

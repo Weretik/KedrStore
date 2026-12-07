@@ -37,7 +37,6 @@ Kedr runs on Google Cloud Run: there is no in-process job scheduler (Hangfire or
 | `Microsoft.OpenApi` | 2.13.0 | Host.Api | OpenAPI object model for the document transformers in `Host.Api/Http`. |
 | `NetArchTest.Rules` | 1.3.2 | ArchitectureTests | Dependency and architectural-boundary checks. |
 | `Newtonsoft.Json` | 13.0.4 | Catalog.Application | Declared JSON serializer; check exact need and call sites before changing. |
-| `NodaMoney` | 2.9.0 | Catalog.Application, Catalog.Domain | Monetary values and currencies for Catalog contracts/domain. |
 | `Npgsql.EntityFrameworkCore.PostgreSQL` | 10.0.3 | BuildingBlocks.Infrastructure, Catalog.Application | EF Core PostgreSQL provider in Infrastructure; Catalog.Application uses `EF.Functions.ILike` (documented deviation). |
 | `Scriban` | 7.5.3 | Host.Api | Templating engine declared in the API host; check current calls and need in the code. |
 | `Serilog` | 4.4.0 | Host.Api | Structured logging for the API host. |
@@ -58,7 +57,6 @@ Kedr runs on Google Cloud Run: there is no in-process job scheduler (Hangfire or
 | `System.ServiceModel.Security` | 6.0.0 | BuildingBlocks.Integrations.OneC | WCF security API for the SOAP client; check concrete use. |
 | `Telegram.Bot` | 22.10.3.3 | BuildingBlocks.Infrastructure | Telegram notifications from BuildingBlocks.Infrastructure; [operational context](../../operations/jobs/sales-one-c-runbook.md). |
 | `Testcontainers.PostgreSql` | 4.16.0 | IntegrationTests | Temporary PostgreSQL for integration tests. |
-| `Vogen` | 8.0.7 | Catalog.Domain | Declared value-object generator for legacy code; [current rule](../../standards/identifier-strategy.md) does not allow new typed IDs through Vogen. |
 | `xunit` | 2.9.3 | ArchitectureTests, IntegrationTests, UnitTests | Test framework. |
 | `xunit.runner.visualstudio` | 4.0.1 | ArchitectureTests, IntegrationTests, UnitTests | Runs xUnit in the test runner. |
 | `Xunit.SkippableFact` | 1.5.85 | IntegrationTests | Explicitly skips a test when a local prerequisite is unavailable. |

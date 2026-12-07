@@ -1,7 +1,9 @@
+using BuildingBlocks.Domain.Identifiers;
+using Catalog.Application.Features.Products.Shared;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 using Catalog.Application.Abstractions.Persistence;
 using Catalog.Domain.Categories;
 using Catalog.Domain.Categories.Content;
@@ -92,7 +94,7 @@ public sealed class CatalogStableUrlsApiTests
         Assert.DoesNotContain("javascript", body);
         Assert.Contains("<strong>жирний</strong>", body);
         Assert.Contains("href=\"/uk/zamky\"", body);
-        Assert.Equal("test-user", saved.RootElement.GetProperty("updatedBy").GetString());
+        Assert.Equal(TestRoleAuthentication.DefaultUserId, saved.RootElement.GetProperty("updatedBy").GetString());
 
         using var read = await manager.GetAsync("/api/categories/2/content");
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
@@ -177,17 +179,36 @@ public sealed class CatalogStableUrlsApiTests
     public async Task PublicProduct_ShowsTheRetailPriceOfTheLists_UnlessAPriceTypeIsAsked()
     {
         await using var db = Seed();
-        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.From(20), PriceTypeId.From(11), new Money(90m, "UAH")).Value);
-        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.From(20), PriceTypeId.From(12), new Money(100m, "UAH")).Value);
+        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.Create(20), PriceTypeId.Create(12), Money.Create(90m, CurrencyCode.Uah).Value).Value);
+        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.Create(20), PriceTypeId.Create(11), Money.Create(100m, CurrencyCode.Uah).Value).Value);
         await db.SaveChangesAsync();
         using var factory = CreateFactory(db);
         using var client = factory.CreateClient();
 
         using var retail = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/product/zamok-a"));
-        using var asked = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/product/zamok-a?priceTypeId=11"));
+        using var asked = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/product/zamok-a?priceTypeId=12"));
 
         Assert.Equal(100m, retail.RootElement.GetProperty("price").GetDecimal());
         Assert.Equal(90m, asked.RootElement.GetProperty("price").GetDecimal());
+    }
+
+    [Fact]
+    public async Task PublicProduct_TakesAvailabilityFromTheCatalogList_NotFromAnyStockAboveZero()
+    {
+        await using var db = Seed();
+        // Stock 5 above zero, but the list says not available (for example hardware with 2 or fewer).
+        db.ProductListProjections.Remove(db.ProductListProjections.Single(row => row.ProductId == ProductId.Create(21)));
+        db.ProductListProjections.Add(ProductListProjection.Create(ProductId.Create(21), "Замок Б", "Замок Б", "zamok-b", "",
+            ProductCategoryId.Create(2), "zamky", inStock: false, isSale: false, isNew: false, exportToSite: true, retailPrice: 250m));
+        await db.SaveChangesAsync();
+        using var factory = CreateFactory(db);
+        using var client = factory.CreateClient();
+
+        using var available = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/product/zamok-a"));
+        using var unavailable = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/product/zamok-b"));
+
+        Assert.True(available.RootElement.GetProperty("inStock").GetBoolean());
+        Assert.False(unavailable.RootElement.GetProperty("inStock").GetBoolean());
     }
 
     private static CatalogDbContext Seed()
@@ -214,8 +235,8 @@ public sealed class CatalogStableUrlsApiTests
 
     private static ProductCategory AddCategory(CatalogDbContext db, int id, string name, string slug, string path, int? parentId)
     {
-        var category = ProductCategory.Create(ProductCategoryId.From(id), "000005513", name, slug, CategoryPath.From(path),
-            parentId is null ? null : ProductCategoryId.From(parentId.Value)).Value;
+        var category = ProductCategory.Create(ProductCategoryId.Create(id), "000005513", name, slug, CategoryPath.Create(path),
+            parentId is null ? null : ProductCategoryId.Create(parentId.Value)).Value;
         category.SetShownOnSite(true, DateTimeOffset.UtcNow);
         db.Categories.Add(category);
         return category;
@@ -223,13 +244,13 @@ public sealed class CatalogStableUrlsApiTests
 
     private static Product AddProduct(CatalogDbContext db, int id, string name, string slug, decimal price)
     {
-        var product = Product.Create(ProductId.From(id), "000005513", name, slug, ProductCategoryId.From(2),
+        var product = Product.Create(ProductId.Create(id), "000005513", name, slug, ProductCategoryId.Create(2),
             Now, 5, 1, false, false, true).Value;
         db.Products.Add(product);
         if (id != 22)
         {
             db.ProductListProjections.Add(ProductListProjection.Create(product.Id, name, name, slug, product.Photo,
-                ProductCategoryId.From(2), "zamky", inStock: true, isSale: false, isNew: false, exportToSite: true, retailPrice: price));
+                ProductCategoryId.Create(2), "zamky", inStock: true, isSale: false, isNew: false, exportToSite: true, retailPrice: price));
         }
 
         return product;

@@ -5,6 +5,10 @@ using Catalog.Application.Features.OneCSync.Source.Prices;
 
 namespace Catalog.Application.Features.OneCSync.Jobs;
 
+/// <summary>
+/// Upserts the 1C price types by code. A new type gets its currency from its name; an existing type gets only the new
+/// name, because staff own the currency (spec sales/010 R-01).
+/// </summary>
 public class SyncOneCPriceTypesJob(IOneCClient oneC, ICatalogRepository<PriceType> priceTypeRepo,
     ILogger<SyncOneCPricesJob> logger)
 {
@@ -33,7 +37,7 @@ public class SyncOneCPriceTypesJob(IOneCClient oneC, ICatalogRepository<PriceTyp
 
         foreach (var item in priceTypeDtos)
         {
-            var priceTypeId = PriceTypeId.From(item.PriceTypeId);
+            var priceTypeId = PriceTypeId.Create(item.PriceTypeId);
 
             if (!existingIds.Contains(priceTypeId))
             {

@@ -24,13 +24,14 @@ public static class CatalogDbContextExtensions
                                ?? throw new InvalidOperationException("Missing ConnectionStrings:Default");
 
         services.AddDbContext<CatalogDbContext>(
-            options => options.UseNpgsql(connectionString),
+            options => options.UseNpgsql(connectionString, HistoryInCatalogSchema),
             optionsLifetime: ServiceLifetime.Singleton);
-        services.AddDbContextFactory<CatalogDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContextFactory<CatalogDbContext>(options => options.UseNpgsql(connectionString, HistoryInCatalogSchema));
         services.AddScoped<IReadCatalogDbContext>(sp => sp.GetRequiredService<CatalogDbContext>());
 
         services.AddScoped(typeof(ICatalogRepository<>), typeof(CatalogEfRepository<>));
         services.AddScoped(typeof(ICatalogReadRepository<>), typeof(CatalogReadEfRepository<>));
+        services.AddScoped<ICatalogTransaction, CatalogTransaction>();
         services.AddScoped<IProductListProjectionRebuilder, ProductListProjectionRebuilder>();
         services.AddScoped<ISlugService, SlugService>();
         services.AddScoped<ProductGroupBuilder>();
@@ -43,16 +44,22 @@ public static class CatalogDbContextExtensions
         services.AddScoped<PublicModelCatalogReader>();
         services.AddSingleton<PublicModelCatalogCache>();
         services.AddScoped<SiteModelChanges>();
+        services.AddScoped<IManualCategoryIds, Catalog.Infrastructure.Persistence.Categories.ManualCategoryIds>();
+        services.AddScoped<Catalog.Application.Features.CategoryPlacement.Shared.CategoryTreeEditor>();
         services.AddScoped<UnresolvedCodeReader>();
         services.AddScoped<CodeMeaningReader>();
         services.AddScoped<Catalog.Application.Features.Attributes.Shared.Import.RecognizedProductWriter>();
         services.AddScoped<Catalog.Application.Features.Attributes.Jobs.RecognizeCatalogAttributesJob>();
         services.AddScoped<CategoryFilterReader>();
         services.AddScoped<ICategoryStatsReader, CategoryStatsReader>();
+        services.AddScoped<Catalog.Application.Features.RetailPrices.Shared.RetailPriceStatusReader>();
         services.AddScoped<IAdminCategoryInsightsReader, AdminCategoryInsightsReader>();
 
         services.AddScoped<IDatabaseMigrator, DbMigrator<CatalogDbContext>>();
 
         return services;
     }
+
+    private static void HistoryInCatalogSchema(Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder npgsql)
+        => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema);
 }

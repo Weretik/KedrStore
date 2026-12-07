@@ -12,7 +12,7 @@ public sealed class ProductCategoryConfiguration : IEntityTypeConfiguration<Prod
         builder.HasKey(c => c.Id);
 
         builder.Property(c => c.Id)
-            .HasConversion(CatalogConverter.ProductCategoryIdConvert)
+            
             .ValueGeneratedNever();
 
         builder.Property(c => c.Name)
@@ -49,12 +49,29 @@ public sealed class ProductCategoryConfiguration : IEntityTypeConfiguration<Prod
             .IsRequired()
             .HasDefaultValue(false);
 
+        builder.Property(c => c.SiteNameUk)
+            .HasMaxLength(ProductCategory.ShortNameMaxLength);
+
+        builder.Property(c => c.SiteNameRu)
+            .HasMaxLength(ProductCategory.ShortNameMaxLength);
+
+        builder.Property(c => c.IsClosedFromSearch)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.Property(c => c.ShareImageMediaFileId);
+
+        builder.Property(c => c.IsManual).IsRequired().HasDefaultValue(false);
+        builder.Property(c => c.IsPlacedByHand).IsRequired().HasDefaultValue(false);
+        builder.Property(c => c.IsOrderedByHand).IsRequired().HasDefaultValue(false);
+        builder.Property(c => c.OneCParentId);
+
         builder.Property(c => c.ProductTypeIdOneC)
             .HasMaxLength(10)
             .IsRequired();
 
         builder.Property(c => c.ParentId)
-            .HasConversion(CatalogConverter.ProductCategoryIdConvert);
+            ;
 
         builder.Property(c => c.Path)
             .HasConversion(PathConverter.Convert)
@@ -64,7 +81,7 @@ public sealed class ProductCategoryConfiguration : IEntityTypeConfiguration<Prod
                 new ValueComparer<CategoryPath>(
                     (pathLeft, pathRight) => pathLeft.Value == pathRight.Value,
                     path => StringComparer.Ordinal.GetHashCode(path.Value),
-                    path => CategoryPath.From(path.Value))
+                    path => CategoryPath.Create(path.Value))
             );
 
         builder.HasIndex(c => c.Path)

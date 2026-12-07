@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Identifiers;
 using IntegrationTests.TestSupport.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -41,18 +42,18 @@ public sealed class WorkspaceOrderAdjustmentPostgresTests(SalesPostgresFixture p
     {
         await using var db = postgres.CreateContext();
         await db.OrderDrafts.ExecuteDeleteAsync();
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderSyncRetryAudits\"");
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderIdempotencyRecords\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderSyncRetryAudits\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderIdempotencyRecords\"");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OutboxMessages\"");
         await db.Orders.ExecuteDeleteAsync();
         await db.CounterpartyCategoryPriceTypes.ExecuteDeleteAsync();
         await db.Counterparties.IgnoreQueryFilters().ExecuteDeleteAsync();
         var now = DateTimeOffset.UtcNow;
-        db.Counterparties.Add(Counterparty.Create(CounterpartyId, Guid.NewGuid(), "Adjusted customer",
-            "adjusted@example.com", null, 1, now).Value);
+        db.Counterparties.Add(Counterparty.Create(CounterpartyId, UserId.FromStorage(Guid.NewGuid()), "Adjusted customer",
+            "adjusted@example.com", null, PriceTypeId.FromStorage(1), now).Value);
         // 2 × (200 − 50) and 3 × (100 + 10): the stored amounts already include the adjustments.
         var order = Order.Create("SO-ADJ-1", CounterpartyId, null,
-            [OrderLine.Create("101", "Товар 101", 2, 300m, -50m).Value, OrderLine.Create("102", "Товар 102", 3, 330m, 10m).Value], now).Value;
+            [OrderLine.Create(ProductId.Create(101), "Товар 101", 2, 300m, -50m).Value, OrderLine.Create(ProductId.Create(102), "Товар 102", 3, 330m, 10m).Value], now).Value;
         db.Orders.Add(order);
         await db.SaveChangesAsync();
         return order.Id.Value;

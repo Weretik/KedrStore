@@ -17,6 +17,7 @@ namespace Sales.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("sales")
                 .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -131,7 +132,7 @@ namespace Sales.Infrastructure.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Phone"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Phone"), new[] { "gin_trgm_ops" });
 
-                    b.ToTable("Counterparties", (string)null);
+                    b.ToTable("Counterparties", "sales");
                 });
 
             modelBuilder.Entity("Sales.Domain.Customers.CounterpartyCategoryPriceType", b =>
@@ -152,7 +153,7 @@ namespace Sales.Infrastructure.Migrations
 
                     b.HasIndex("PriceTypeId");
 
-                    b.ToTable("CounterpartyCategoryPriceTypes", (string)null);
+                    b.ToTable("CounterpartyCategoryPriceTypes", "sales");
                 });
 
             modelBuilder.Entity("Sales.Domain.Orders.Order", b =>
@@ -162,6 +163,9 @@ namespace Sales.Infrastructure.Migrations
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid?>("CheckoutId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Comment")
                         .HasMaxLength(1000)
@@ -174,6 +178,13 @@ namespace Sales.Infrastructure.Migrations
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -205,6 +216,10 @@ namespace Sales.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CheckoutId")
+                        .HasDatabaseName("IX_Orders_CheckoutId")
+                        .HasFilter("\"CheckoutId\" IS NOT NULL");
+
                     b.HasIndex("OneCMessageId")
                         .IsUnique();
 
@@ -222,7 +237,7 @@ namespace Sales.Infrastructure.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "OrderNumber" }, "IX_Orders_OrderNumber_trgm"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "OrderNumber" }, "IX_Orders_OrderNumber_trgm"), new[] { "gin_trgm_ops" });
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders", "sales");
                 });
 
             modelBuilder.Entity("Sales.Domain.Orders.OrderDraft", b =>
@@ -271,7 +286,7 @@ namespace Sales.Infrastructure.Migrations
 
                     b.HasIndex("CounterpartyId", "UpdatedAtUtc", "Id");
 
-                    b.ToTable("OrderDrafts", (string)null);
+                    b.ToTable("OrderDrafts", "sales");
                 });
 
             modelBuilder.Entity("Sales.Domain.Orders.OrderDraftLine", b =>
@@ -302,7 +317,7 @@ namespace Sales.Infrastructure.Migrations
                     b.HasIndex("DraftId", "ProductId")
                         .IsUnique();
 
-                    b.ToTable("OrderDraftLines", null, t =>
+                    b.ToTable("OrderDraftLines", "sales", t =>
                         {
                             t.HasCheckConstraint("CK_OrderDraftLines_Quantity", "\"Quantity\" > 0");
                         });
@@ -344,7 +359,116 @@ namespace Sales.Infrastructure.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderLines", (string)null);
+                    b.ToTable("OrderLines", "sales");
+                });
+
+            modelBuilder.Entity("Sales.Domain.QuickOrders.QuickOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(800)
+                        .HasColumnType("character varying(800)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<long?>("OneCOrderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("OneCOrderMessageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("PlacedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("TelegramFailedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("TelegramLastAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TelegramLastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset?>("TelegramSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OneCOrderId");
+
+                    b.HasIndex("PlacedAtUtc", "Id")
+                        .HasDatabaseName("IX_QuickOrders_PlacedAtUtc_Id");
+
+                    b.HasIndex(new[] { "FirstName" }, "IX_QuickOrders_FirstName_trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "FirstName" }, "IX_QuickOrders_FirstName_trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "FirstName" }, "IX_QuickOrders_FirstName_trgm"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex(new[] { "Phone" }, "IX_QuickOrders_Phone_trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "Phone" }, "IX_QuickOrders_Phone_trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "Phone" }, "IX_QuickOrders_Phone_trgm"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex(new[] { "PlacedAtUtc", "Id" }, "IX_QuickOrders_Problem")
+                        .HasFilter("\"TelegramSentAtUtc\" IS NULL AND (\"TelegramLastError\" IS NOT NULL OR \"TelegramFailedAtUtc\" IS NOT NULL)");
+
+                    b.ToTable("QuickOrders", "sales");
+                });
+
+            modelBuilder.Entity("Sales.Domain.QuickOrders.QuickOrderItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("QuickOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuickOrderId");
+
+                    b.ToTable("QuickOrderItems", "sales");
                 });
 
             modelBuilder.Entity("Sales.Infrastructure.Persistence.OrderDrafts.OrderDraftIdempotencyRecord", b =>
@@ -378,7 +502,7 @@ namespace Sales.Infrastructure.Migrations
                     b.HasIndex("IdempotencyKey")
                         .IsUnique();
 
-                    b.ToTable("OrderDraftIdempotencyRecords", (string)null);
+                    b.ToTable("OrderDraftIdempotencyRecords", "sales");
                 });
 
             modelBuilder.Entity("Sales.Infrastructure.Persistence.Orders.Idempotency.OrderIdempotencyRecord", b =>
@@ -388,6 +512,9 @@ namespace Sales.Infrastructure.Migrations
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid?>("CheckoutId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -423,7 +550,7 @@ namespace Sales.Infrastructure.Migrations
                     b.HasIndex("Operation", "IdempotencyKey")
                         .IsUnique();
 
-                    b.ToTable("OrderIdempotencyRecords", (string)null);
+                    b.ToTable("OrderIdempotencyRecords", "sales");
                 });
 
             modelBuilder.Entity("Sales.Infrastructure.Persistence.Orders.SyncRetries.OrderSyncRetryAudit", b =>
@@ -477,7 +604,7 @@ namespace Sales.Infrastructure.Migrations
 
                     b.HasIndex("RequestedAtUtc");
 
-                    b.ToTable("OrderSyncRetryAudits", (string)null);
+                    b.ToTable("OrderSyncRetryAudits", "sales");
                 });
 
             modelBuilder.Entity("Sales.Domain.Orders.Order", b =>
@@ -516,6 +643,23 @@ namespace Sales.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Sales.Domain.QuickOrders.QuickOrder", b =>
+                {
+                    b.HasOne("Sales.Domain.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OneCOrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Sales.Domain.QuickOrders.QuickOrderItem", b =>
+                {
+                    b.HasOne("Sales.Domain.QuickOrders.QuickOrder", null)
+                        .WithMany("Items")
+                        .HasForeignKey("QuickOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Sales.Infrastructure.Persistence.OrderDrafts.OrderDraftIdempotencyRecord", b =>
                 {
                     b.HasOne("Sales.Domain.Orders.OrderDraft", null)
@@ -542,6 +686,11 @@ namespace Sales.Infrastructure.Migrations
             modelBuilder.Entity("Sales.Domain.Orders.OrderDraft", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Sales.Domain.QuickOrders.QuickOrder", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

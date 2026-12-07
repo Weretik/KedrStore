@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Identifiers;
 using UnitTests.BuildingBlocks.Results;
 using Content.Application.Features.Articles.Commands.CreateArticle;
 using Content.Application.Features.Articles.Commands.UpdateArticle;
@@ -50,15 +51,38 @@ public sealed class ArticleTests
     }
 
     [Fact]
+    public void SeoFields_AreOptionalTrimmedAndLimited_SpecContent012()
+    {
+        ArticleText[] texts =
+        [
+            new("uk", "Петлі", "Коротко.", "<p>Текст</p>", "  Приховані петлі оптом  ", "  "),
+            new("ru", "Петли", "Коротко.", "<p>Текст</p>"),
+        ];
+
+        var article = Article.Create("a", Day, true, texts, Now, Editor).Value;
+
+        Assert.Equal("Приховані петлі оптом", article.Text("uk").SeoTitle);
+        Assert.Null(article.Text("uk").MetaDescription);
+        Assert.Null(article.Text("ru").SeoTitle);
+
+        ArticleText[] tooLong =
+        [
+            new("uk", "Т", "К", "<p>Т</p>", new string('я', ArticleTranslation.SeoTitleMaxLength + 1)),
+            new("ru", "Т", "К", "<p>Т</p>", null, new string('я', ArticleTranslation.MetaDescriptionMaxLength + 1)),
+        ];
+        Assert.Equal("SeoTitle", DomainAssert.Fails(article.Update("a", Day, true, tooLong, Now, Editor)).Field);
+    }
+
+    [Fact]
     public void Cover_IsALibraryFileAndRemovable()
     {
         var article = Article.Create("a", Day, true, Texts(), Now, Editor).Value;
         Assert.Null(article.CoverMediaFileId);
 
-        article.SetCover(42, Now, Editor);
-        Assert.Equal(42, article.CoverMediaFileId);
+        article.SetCover(MediaFileId.FromStorage(42), Now, Editor);
+        Assert.Equal(42, article.CoverMediaFileId?.Value);
         Assert.Null(article.CoverVersion);
-        DomainAssert.Fails(article.SetCover(0, Now, Editor));
+        DomainAssert.Fails(article.SetCover(MediaFileId.FromStorage(0), Now, Editor));
 
         article.RemoveCover(Now, "");
         Assert.Null(article.CoverMediaFileId);
@@ -69,9 +93,9 @@ public sealed class ArticleTests
     public void Cover_SameFileAgainChangesNothing()
     {
         var article = Article.Create("a", Day, true, Texts(), Now, Editor).Value;
-        article.SetCover(42, Now, Editor);
+        article.SetCover(MediaFileId.FromStorage(42), Now, Editor);
 
-        article.SetCover(42, Now.AddDays(1), "other@classkedr.com.ua");
+        article.SetCover(MediaFileId.FromStorage(42), Now.AddDays(1), "other@classkedr.com.ua");
 
         Assert.Equal(Now, article.UpdatedAt);
         Assert.Equal(Editor, article.UpdatedBy);

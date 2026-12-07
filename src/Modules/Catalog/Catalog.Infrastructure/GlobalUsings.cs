@@ -22,6 +22,7 @@ global using Catalog.Contracts.Products.GetList;
 
 // Application namespaces
 global using Catalog.Application.Features.Products.Queries.GetProductList;
+global using Catalog.Application.Features.Products.Shared;
 
 // Services
 global using Ardalis.Result;
@@ -29,3 +30,4 @@ global using Ardalis.Specification;
 global using Ardalis.Specification.EntityFrameworkCore;
 global using Mediator;
 global using BuildingBlocks.Domain.Results;
+global using BuildingBlocks.Domain.Identifiers;

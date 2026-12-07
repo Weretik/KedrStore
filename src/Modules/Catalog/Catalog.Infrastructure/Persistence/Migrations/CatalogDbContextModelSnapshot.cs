@@ -17,6 +17,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("catalog")
                 .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -24,794 +25,10 @@ namespace Catalog.Infrastructure.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAlias", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+            modelBuilder.HasSequence<int>("ManualCategoryIds")
+                .StartsAt(800000000L);
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsConfirmed")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsEditedManually")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("RawValue")
-                        .IsRequired()
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)");
-
-                    b.Property<string>("Scope")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("ValueId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ValueId");
-
-                    b.HasIndex("AttributeId", "Scope", "RawValue")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogAttributeAliases_Attribute_Scope_Raw");
-
-                    b.ToTable("CatalogAttributeAliases", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAliasCategoryValue", b =>
-                {
-                    b.Property<int>("AliasId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("ValueId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("AliasId", "CategoryId");
-
-                    b.HasIndex("CategoryId")
-                        .HasDatabaseName("IX_CatalogAttributeAliasCategoryValues_CategoryId");
-
-                    b.HasIndex("ValueId")
-                        .HasDatabaseName("IX_CatalogAttributeAliasCategoryValues_ValueId");
-
-                    b.ToTable("CatalogAttributeAliasCategoryValues", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAliasMeaning", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AliasId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("ValueId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AttributeId")
-                        .HasDatabaseName("IX_CatalogAttributeAliasMeanings_AttributeId");
-
-                    b.HasIndex("CategoryId")
-                        .HasDatabaseName("IX_CatalogAttributeAliasMeanings_CategoryId");
-
-                    b.HasIndex("ValueId")
-                        .HasDatabaseName("IX_CatalogAttributeAliasMeanings_ValueId");
-
-                    b.HasIndex("AliasId", "CategoryId", "AttributeId")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogAttributeAliasMeanings_Alias_Category_Attribute");
-
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("AliasId", "CategoryId", "AttributeId"), false);
-
-                    b.ToTable("CatalogAttributeAliasMeanings", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Attributes.AttributeValue", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<bool>("IsEditedManually")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("NameRu")
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)");
-
-                    b.Property<string>("NameUk")
-                        .IsRequired()
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)");
-
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("SwatchHex")
-                        .HasMaxLength(7)
-                        .HasColumnType("character varying(7)");
-
-                    b.Property<long?>("SwatchMediaFileId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AttributeId", "Code")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogAttributeValues_Attribute_Code");
-
-                    b.HasIndex("AttributeId", "Slug")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogAttributeValues_Attribute_Slug");
-
-                    b.ToTable("CatalogAttributeValues", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Attributes.CatalogAttribute", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<bool>("IsEditedManually")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsFilterable")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsVariantAxis")
-                        .HasColumnType("boolean");
-
-                    b.Property<short>("Kind")
-                        .HasColumnType("smallint");
-
-                    b.Property<string>("NameRu")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
-
-                    b.Property<string>("NameUk")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
-
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Unit")
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogAttributes_Code");
-
-                    b.HasIndex("Slug")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogAttributes_Slug");
-
-                    b.ToTable("CatalogAttributes", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Attributes.CategoryAttribute", b =>
-                {
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsEditedManually")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsFilterable")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("CategoryId", "AttributeId");
-
-                    b.HasIndex("AttributeId");
-
-                    b.ToTable("CatalogCategoryAttributes", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Attributes.ProductValues.ProductAttributeReview", b =>
-                {
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset?>("AcceptedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("AcceptedBy")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<string>("BaseName")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<string>("Reasons")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<short>("State")
-                        .HasColumnType("smallint");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("ProductId");
-
-                    b.HasIndex("BaseName")
-                        .HasDatabaseName("IX_CatalogProductAttributeReviews_BaseName");
-
-                    b.HasIndex("State")
-                        .HasDatabaseName("IX_CatalogProductAttributeReviews_State");
-
-                    b.ToTable("CatalogProductAttributeReviews", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Attributes.ProductValues.ProductAttributeValue", b =>
-                {
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("integer");
-
-                    b.Property<short>("Position")
-                        .HasColumnType("smallint");
-
-                    b.Property<bool>("AutomaticIsConfirmed")
-                        .HasColumnType("boolean");
-
-                    b.Property<decimal?>("AutomaticNumberValue")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("numeric(18,3)");
-
-                    b.Property<short?>("AutomaticSource")
-                        .HasColumnType("smallint");
-
-                    b.Property<int?>("AutomaticValueId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsConfirmed")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsLocked")
-                        .HasColumnType("boolean");
-
-                    b.Property<decimal?>("NumberValue")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("numeric(18,3)");
-
-                    b.Property<short>("Source")
-                        .HasColumnType("smallint");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("ValueId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("ProductId", "AttributeId", "Position");
-
-                    b.HasIndex("AutomaticValueId");
-
-                    b.HasIndex("ValueId");
-
-                    b.HasIndex("AttributeId", "ValueId")
-                        .HasDatabaseName("IX_CatalogProductAttributeValues_Attribute_Value");
-
-                    b.ToTable("CatalogProductAttributeValues", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Categories.Content.CategoryContent", b =>
-                {
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Language")
-                        .HasMaxLength(2)
-                        .HasColumnType("character(2)")
-                        .IsFixedLength();
-
-                    b.Property<string>("BodyHtml")
-                        .HasMaxLength(20000)
-                        .HasColumnType("character varying(20000)");
-
-                    b.Property<string>("H1")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
-
-                    b.Property<string>("MetaDescription")
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)");
-
-                    b.Property<string>("SeoTitle")
-                        .HasMaxLength(70)
-                        .HasColumnType("character varying(70)");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UpdatedBy")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.HasKey("CategoryId", "Language");
-
-                    b.ToTable("CategoryContents", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Categories.ProductCategory", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<bool>("IsShownOnSite")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<int>("Level")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int?>("ParentId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Path")
-                        .IsRequired()
-                        .HasColumnType("ltree");
-
-                    b.Property<string>("ProductTypeIdOneC")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
-
-                    b.Property<string>("ShortNameRu")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("ShortNameUk")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Path")
-                        .HasDatabaseName("IX_ProductCategories_Path_gist");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Path"), "gist");
-
-                    b.HasIndex("Slug")
-                        .IsUnique()
-                        .HasDatabaseName("UX_ProductCategories_Slug");
-
-                    b.HasIndex("ParentId", "SortOrder", "Id")
-                        .HasDatabaseName("IX_ProductCategories_ParentId_SortOrder_Id");
-
-                    b.ToTable("ProductCategories", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Groups.Members.ProductGroupAxis", b =>
-                {
-                    b.Property<int>("GroupId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("integer");
-
-                    b.Property<short>("Position")
-                        .HasColumnType("smallint");
-
-                    b.HasKey("GroupId", "AttributeId");
-
-                    b.HasIndex("AttributeId")
-                        .HasDatabaseName("IX_CatalogProductGroupAxes_AttributeId");
-
-                    b.ToTable("CatalogProductGroupAxes", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Groups.Members.ProductGroupMember", b =>
-                {
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("GroupId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsPinned")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("ProductId");
-
-                    b.HasIndex("GroupId")
-                        .HasDatabaseName("IX_CatalogProductGroupMembers_GroupId");
-
-                    b.ToTable("CatalogProductGroupMembers", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Groups.ProductGroup", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTimeOffset?>("AcceptedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("AcceptedBy")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("GroupKey")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<bool>("IsCreatedManually")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsMainManual")
-                        .HasColumnType("boolean");
-
-                    b.Property<int?>("MainProductId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<string>("Slug")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<short>("Status")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("smallint")
-                        .HasDefaultValue((short)0);
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MainProductId")
-                        .HasDatabaseName("IX_CatalogProductGroups_MainProductId");
-
-                    b.HasIndex("Slug")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogProductGroups_Slug");
-
-                    b.HasIndex("CategoryId", "GroupKey")
-                        .IsUnique()
-                        .HasDatabaseName("UX_CatalogProductGroups_Category_Key")
-                        .HasFilter("\"GroupKey\" IS NOT NULL");
-
-                    b.HasIndex(new[] { "Name" }, "IX_CatalogProductGroups_Name_trgm");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "Name" }, "IX_CatalogProductGroups_Name_trgm"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "Name" }, "IX_CatalogProductGroups_Name_trgm"), new[] { "gin_trgm_ops" });
-
-                    b.ToTable("CatalogProductGroups", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Groups.ProductGroupText", b =>
-                {
-                    b.Property<int>("GroupId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Language")
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("character varying(8000)");
-
-                    b.Property<string>("SeoDescription")
-                        .IsRequired()
-                        .HasMaxLength(320)
-                        .HasColumnType("character varying(320)");
-
-                    b.Property<string>("SeoTitle")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
-
-                    b.Property<string>("ShortDescription")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.HasKey("GroupId", "Language");
-
-                    b.ToTable("CatalogProductGroupTexts", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.PriceTypes.PriceType", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("PriceTypeName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("PriceType", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Products.Prices.ProductPrice", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)")
-                        .HasColumnName("Amount");
-
-                    b.Property<string>("CurrencyIso")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .IsUnicode(false)
-                        .HasColumnType("character(3)")
-                        .HasColumnName("Currency")
-                        .IsFixedLength();
-
-                    b.Property<int>("PriceTypeId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("ProductTypeIdOneC")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductId", "PriceTypeId")
-                        .IsUnique();
-
-                    b.ToTable("ProductPrices", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Products.Product", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("ExportToSite")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsNew")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<bool>("IsSale")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<string>("Photo")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
-                        .HasDefaultValue("");
-
-                    b.Property<string>("ProductSlug")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("ProductTypeIdOneC")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
-
-                    b.Property<int>("QuantityInPack")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
-                    b.Property<decimal>("Stock")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("numeric(10,2)");
-
-                    b.Property<string>("Sсheme")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
-                        .HasDefaultValue("");
-
-                    b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
-
-                    b.HasIndex("Name")
-                        .HasDatabaseName("IX_Products_Name_trgm");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
-
-                    b.HasIndex("ProductSlug")
-                        .IsUnique()
-                        .HasDatabaseName("UX_Products_ProductSlug");
-
-                    b.HasIndex("CategoryId", "IsDeleted", "IsSale", "IsNew")
-                        .HasDatabaseName("IX_Products_ListFilters");
-
-                    b.ToTable("Products", (string)null);
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Products.ProductListProjection", b =>
+            modelBuilder.Entity("Catalog.Application.Features.Products.Shared.ProductListProjection", b =>
                 {
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
@@ -898,7 +115,851 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.HasIndex("CategoryId", "InStock", "IsSale", "IsNew")
                         .HasDatabaseName("IX_ProductListProjections_ListFilters");
 
-                    b.ToTable("ProductListProjections", (string)null);
+                    b.ToTable("ProductListProjections", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAlias", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsEditedManually")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("RawValue")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ValueId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ValueId");
+
+                    b.HasIndex("AttributeId", "Scope", "RawValue")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogAttributeAliases_Attribute_Scope_Raw");
+
+                    b.ToTable("CatalogAttributeAliases", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAliasCategoryValue", b =>
+                {
+                    b.Property<int>("AliasId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ValueId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("AliasId", "CategoryId");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("IX_CatalogAttributeAliasCategoryValues_CategoryId");
+
+                    b.HasIndex("ValueId")
+                        .HasDatabaseName("IX_CatalogAttributeAliasCategoryValues_ValueId");
+
+                    b.ToTable("CatalogAttributeAliasCategoryValues", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAliasMeaning", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AliasId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ValueId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttributeId")
+                        .HasDatabaseName("IX_CatalogAttributeAliasMeanings_AttributeId");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("IX_CatalogAttributeAliasMeanings_CategoryId");
+
+                    b.HasIndex("ValueId")
+                        .HasDatabaseName("IX_CatalogAttributeAliasMeanings_ValueId");
+
+                    b.HasIndex("AliasId", "CategoryId", "AttributeId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogAttributeAliasMeanings_Alias_Category_Attribute");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("AliasId", "CategoryId", "AttributeId"), false);
+
+                    b.ToTable("CatalogAttributeAliasMeanings", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.AttributeValue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("IsEditedManually")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("NameRu")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("NameUk")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SwatchHex")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<long?>("SwatchMediaFileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttributeId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogAttributeValues_Attribute_Code");
+
+                    b.HasIndex("AttributeId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogAttributeValues_Attribute_Slug");
+
+                    b.ToTable("CatalogAttributeValues", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.CatalogAttribute", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("IsEditedManually")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFilterable")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsVariantAxis")
+                        .HasColumnType("boolean");
+
+                    b.Property<short>("Kind")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("NameRu")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("NameUk")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogAttributes_Code");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogAttributes_Slug");
+
+                    b.ToTable("CatalogAttributes", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.CategoryAttribute", b =>
+                {
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsEditedManually")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFilterable")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("CategoryId", "AttributeId");
+
+                    b.HasIndex("AttributeId");
+
+                    b.ToTable("CatalogCategoryAttributes", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.ProductValues.ProductAttributeReview", b =>
+                {
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AcceptedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("BaseName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Reasons")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<short>("State")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ProductId");
+
+                    b.HasIndex("BaseName")
+                        .HasDatabaseName("IX_CatalogProductAttributeReviews_BaseName");
+
+                    b.HasIndex("State")
+                        .HasDatabaseName("IX_CatalogProductAttributeReviews_State");
+
+                    b.ToTable("CatalogProductAttributeReviews", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.ProductValues.ProductAttributeValue", b =>
+                {
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("AutomaticIsConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("AutomaticNumberValue")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<short?>("AutomaticSource")
+                        .HasColumnType("smallint");
+
+                    b.Property<int?>("AutomaticValueId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("NumberValue")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<short>("Source")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ValueId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductId", "AttributeId", "Position");
+
+                    b.HasIndex("AutomaticValueId");
+
+                    b.HasIndex("ValueId");
+
+                    b.HasIndex("AttributeId", "ValueId")
+                        .HasDatabaseName("IX_CatalogProductAttributeValues_Attribute_Value");
+
+                    b.ToTable("CatalogProductAttributeValues", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Categories.Content.CategoryContent", b =>
+                {
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("character(2)")
+                        .IsFixedLength();
+
+                    b.Property<string>("BodyHtml")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
+
+                    b.Property<string>("H1")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("MetaDescription")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("SeoTitle")
+                        .HasMaxLength(70)
+                        .HasColumnType("character varying(70)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("CategoryId", "Language");
+
+                    b.ToTable("CategoryContents", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Categories.ProductCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsClosedFromSearch")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsManual")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsOrderedByHand")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsPlacedByHand")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsShownOnSite")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("OneCParentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("ltree");
+
+                    b.Property<string>("ProductTypeIdOneC")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<long?>("ShareImageMediaFileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ShortNameRu")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ShortNameUk")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SiteNameRu")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SiteNameUk")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Path")
+                        .HasDatabaseName("IX_ProductCategories_Path_gist");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Path"), "gist");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ProductCategories_Slug");
+
+                    b.HasIndex("ParentId", "SortOrder", "Id")
+                        .HasDatabaseName("IX_ProductCategories_ParentId_SortOrder_Id");
+
+                    b.ToTable("ProductCategories", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.Members.ProductGroupAxis", b =>
+                {
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("GroupId", "AttributeId");
+
+                    b.HasIndex("AttributeId")
+                        .HasDatabaseName("IX_CatalogProductGroupAxes_AttributeId");
+
+                    b.ToTable("CatalogProductGroupAxes", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.Members.ProductGroupMember", b =>
+                {
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsPinned")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ProductId");
+
+                    b.HasIndex("GroupId")
+                        .HasDatabaseName("IX_CatalogProductGroupMembers_GroupId");
+
+                    b.ToTable("CatalogProductGroupMembers", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.ProductGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AcceptedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("GroupKey")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("IsCreatedManually")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsMainManual")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MainProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<short>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)0);
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MainProductId")
+                        .HasDatabaseName("IX_CatalogProductGroups_MainProductId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogProductGroups_Slug");
+
+                    b.HasIndex("CategoryId", "GroupKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogProductGroups_Category_Key")
+                        .HasFilter("\"GroupKey\" IS NOT NULL");
+
+                    b.HasIndex(new[] { "Name" }, "IX_CatalogProductGroups_Name_trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "Name" }, "IX_CatalogProductGroups_Name_trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "Name" }, "IX_CatalogProductGroups_Name_trgm"), new[] { "gin_trgm_ops" });
+
+                    b.ToTable("CatalogProductGroups", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.ProductGroupText", b =>
+                {
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<string>("SeoDescription")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("SeoTitle")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("ShortDescription")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("GroupId", "Language");
+
+                    b.ToTable("CatalogProductGroupTexts", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.PriceTypes.PriceType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
+
+                    b.Property<string>("PriceTypeName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PriceType", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Products.Prices.ProductPrice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("Amount");
+
+                    b.Property<string>("CurrencyIso")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("Currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("LockedFromOneCAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PriceTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProductTypeIdOneC")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId", "PriceTypeId")
+                        .IsUnique();
+
+                    b.ToTable("ProductPrices", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Products.Product", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ExportToSite")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsNew")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsSale")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Photo")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("ProductSlug")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ProductTypeIdOneC")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("QuantityInPack")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<decimal>("Stock")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<string>("Sсheme")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasDefaultValue("");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("IX_Products_Name_trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("ProductSlug")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Products_ProductSlug");
+
+                    b.HasIndex("CategoryId", "IsDeleted", "IsSale", "IsNew")
+                        .HasDatabaseName("IX_Products_ListFilters");
+
+                    b.ToTable("Products", "catalog");
                 });
 
             modelBuilder.Entity("Catalog.Domain.Products.ProductTranslation", b =>
@@ -945,7 +1006,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductId", "Language")
                         .IsUnique();
 
-                    b.ToTable("ProductTranslations", (string)null);
+                    b.ToTable("ProductTranslations", "catalog");
                 });
 
             modelBuilder.Entity("Catalog.Domain.Slugs.SlugHistoryEntry", b =>
@@ -968,7 +1029,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.HasIndex("EntityType", "EntityId")
                         .HasDatabaseName("IX_CatalogSlugHistory_EntityType_EntityId");
 
-                    b.ToTable("CatalogSlugHistory", (string)null);
+                    b.ToTable("CatalogSlugHistory", "catalog");
                 });
 
             modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAlias", b =>
@@ -988,7 +1049,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAliasCategoryValue", b =>
                 {
                     b.HasOne("Catalog.Domain.Attributes.Aliases.AttributeAlias", null)
-                        .WithMany()
+                        .WithMany("CategoryValues")
                         .HasForeignKey("AliasId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1008,7 +1069,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAliasMeaning", b =>
                 {
                     b.HasOne("Catalog.Domain.Attributes.Aliases.AttributeAlias", null)
-                        .WithMany()
+                        .WithMany("Meanings")
                         .HasForeignKey("AliasId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1034,7 +1095,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Catalog.Domain.Attributes.AttributeValue", b =>
                 {
                     b.HasOne("Catalog.Domain.Attributes.CatalogAttribute", null)
-                        .WithMany()
+                        .WithMany("Values")
                         .HasForeignKey("AttributeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1132,7 +1193,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                             b1.HasIndex("CategoryId", "Language", "SortOrder")
                                 .HasDatabaseName("IX_CategoryFaqItems_Content_SortOrder");
 
-                            b1.ToTable("CategoryFaqItems", (string)null);
+                            b1.ToTable("CategoryFaqItems", "catalog");
 
                             b1.WithOwner()
                                 .HasForeignKey("CategoryId", "Language");
@@ -1150,7 +1211,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("Catalog.Domain.Groups.ProductGroup", null)
-                        .WithMany()
+                        .WithMany("Axes")
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1234,7 +1295,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                             b1.HasIndex("MediaFileId")
                                 .HasDatabaseName("IX_ProductMedia_MediaFileId");
 
-                            b1.ToTable("ProductMedia", (string)null);
+                            b1.ToTable("ProductMedia", "catalog");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProductId");
@@ -1246,10 +1307,32 @@ namespace Catalog.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Catalog.Domain.Products.ProductTranslation", b =>
                 {
                     b.HasOne("Catalog.Domain.Products.Product", null)
-                        .WithMany()
+                        .WithMany("Translations")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.Aliases.AttributeAlias", b =>
+                {
+                    b.Navigation("CategoryValues");
+
+                    b.Navigation("Meanings");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Attributes.CatalogAttribute", b =>
+                {
+                    b.Navigation("Values");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.ProductGroup", b =>
+                {
+                    b.Navigation("Axes");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Products.Product", b =>
+                {
+                    b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618
         }

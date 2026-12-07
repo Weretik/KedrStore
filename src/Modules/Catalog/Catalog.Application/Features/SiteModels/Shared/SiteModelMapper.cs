@@ -16,10 +16,11 @@ public static class SiteModelMapper
         var onSite = members.Where(state.IsOnSite).ToList();
         var photo = PhotoOf(state, model, onSite.Count > 0 ? onSite : members);
         return new SiteModelListItemDto(model.Id.Value, model.CategoryId.Value,
-            state.CategoryNames.GetValueOrDefault(model.CategoryId) ?? string.Empty, model.Name, model.Slug,
+            state.CategoryPathOf(model.CategoryId), model.Name, model.Slug,
             SiteModelState.StatusText(model.Status), members.Count, onSite.Count,
             onSite.Select(id => state.Products[id].RetailPrice).Where(price => price is not null).Min(),
-            photo, state.AxesOf(modelId).Select(axis => axis.Attribute.Name).ToList(), state.ModelProblems(modelId));
+            photo, state.AxesOf(modelId).Select(axis => axis.Attribute.Name).ToList(), state.ModelProblems(modelId),
+            state.OneCCategoriesOf(modelId));
     }
 
     public static SiteModelDto ToDetail(SiteModelState state, ProductGroupId modelId)
@@ -55,12 +56,12 @@ public static class SiteModelMapper
         }).ToList();
 
         return new SiteModelDto(model.Id.Value, model.CategoryId.Value,
-            state.CategoryNames.GetValueOrDefault(model.CategoryId) ?? string.Empty, model.Name, model.Slug,
+            state.CategoryPathOf(model.CategoryId), model.Name, model.Slug,
             SiteModelState.StatusText(model.Status), model.AcceptedAt, model.AcceptedBy, model.MainProductId?.Value,
             axes.Select(axis => new SiteModelAxisDto(axis.Attribute.Id.Value, axis.Attribute.Code, axis.Attribute.Name,
                 SiteModelState.DisplayOf(axis.Attribute), axis.IsSaved)).ToList(),
             products, texts, Characteristics(state, modelId, axes.Select(axis => axis.Attribute.Id).ToHashSet()),
-            state.ModelProblems(modelId, withProducts: false));
+            state.ModelProblems(modelId, withProducts: false), state.OneCCategoriesOf(modelId));
     }
 
     /// <summary>Attributes outside the axes that every on-site product of the model has with the same values.</summary>
@@ -95,7 +96,7 @@ public static class SiteModelMapper
     private static List<ProductId> Visible(SiteModelState state, ProductGroupId modelId)
         => state.OnSiteMembers(modelId).ToList();
 
-    private static string PhotoOf(SiteModelState state, ProductGroup model, IReadOnlyList<ProductId> members)
+    private static string PhotoOf(SiteModelState state, SiteModelFacts model, IReadOnlyList<ProductId> members)
     {
         if (model.MainProductId is { } mainId && members.Contains(mainId) && state.Products[mainId].HasPhoto)
             return state.Products[mainId].Photo;

@@ -14,14 +14,15 @@ public class ProductPriceConfiguration : IEntityTypeConfiguration<ProductPrice>
             .IsUnique();
 
         builder.Property(p => p.Id)
+            .HasConversion(id => id.Value, value => ProductPriceId.FromStorage(value))
             .ValueGeneratedOnAdd();
 
         builder.Property(p => p.ProductId)
-            .HasConversion(CatalogConverter.ProductIdConvert)
+            
             .ValueGeneratedNever();
 
         builder.Property(p => p.PriceTypeId)
-            .HasConversion(CatalogConverter.PriceTypeIdConvert)
+            
             .ValueGeneratedNever();
 
         builder.Property(c => c.ProductTypeIdOneC)
@@ -39,6 +40,13 @@ public class ProductPriceConfiguration : IEntityTypeConfiguration<ProductPrice>
             .IsFixedLength()
             .IsUnicode(false)
             .IsRequired();
+
+        // Spec catalog/010: set while the owner's price file keeps this price from the 1C sync.
+        builder.Property(p => p.LockedFromOneCAt);
+
+        // PostgreSQL xmin: a 1C sync that read a price before the price file locked it fails its save instead of
+        // overwriting the file's price (database rules 4).
+        builder.Property<uint>("xmin").IsRowVersion();
 
         builder.HasOne<Product>()
             .WithMany()

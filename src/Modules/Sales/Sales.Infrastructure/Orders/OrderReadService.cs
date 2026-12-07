@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Monetary;
 using Sales.Application.Abstractions.Orders;
 using Sales.Application.Features.Orders.Queries.GetOrderById;
 using Sales.Application.Features.Orders.Queries.GetOrderList;
@@ -15,7 +16,7 @@ internal sealed class OrderReadService(SalesDbContext dbContext) : IOrderReadSer
             from row in dbContext.OrdersWithOneCMessage()
             join counterparty in dbContext.Counterparties.IgnoreQueryFilters().AsNoTracking()
                 on row.Order.CounterpartyId equals counterparty.Id
-            where request.CounterpartyId == null || row.Order.CounterpartyId == request.CounterpartyId
+            where request.CounterpartyId == null || row.Order.CounterpartyId == CounterpartyId.FromStorage(request.CounterpartyId)
             orderby row.Order.CreatedAt descending, row.Order.Id descending
             select new
             {
@@ -28,7 +29,9 @@ internal sealed class OrderReadService(SalesDbContext dbContext) : IOrderReadSer
                 Total = row.Order.Lines.Sum(line => line.Amount),
                 row.Order.OneCDocumentNumber,
                 row.Order.OneCRejection,
-                row.Message
+                row.Message,
+                row.Order.Currency,
+                row.Order.CheckoutId
             };
 
         var totalRecords = await query.LongCountAsync(cancellationToken);
@@ -36,9 +39,9 @@ internal sealed class OrderReadService(SalesDbContext dbContext) : IOrderReadSer
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .ToListAsync(cancellationToken))
-            .Select(x => new OrderListItemDto(x.Id.Value, x.OrderNumber, x.CounterpartyId, x.Name, x.CreatedAt,
+            .Select(x => new OrderListItemDto(x.Id.Value, x.OrderNumber, x.CounterpartyId.Value, x.Name, x.CreatedAt,
                 x.LineCount, x.Total, OrderOneCQueries.OneC(x.OneCDocumentNumber, x.OneCRejection, x.Message).Status,
-                x.OneCDocumentNumber))
+                x.OneCDocumentNumber, x.Currency.Value, x.CheckoutId))
             .ToList();
         var totalPages = totalRecords == 0
             ? 0
@@ -65,24 +68,33 @@ internal sealed class OrderReadService(SalesDbContext dbContext) : IOrderReadSer
                 order.Id.Value,
                 order.OrderNumber,
                 order.CreatedAt,
-                new OrderCounterpartyDto(counterparty.Id, counterparty.Name, counterparty.Phone),
+                new OrderCounterpartyDto(counterparty.Id.Value, counterparty.Name, counterparty.Phone),
                 order.Comment,
                 order.Lines
                     .OrderBy(line => line.Id)
                     .Select(line => new OrderLineDto(
-                        line.ProductId,
+                        line.ProductId.ToString(),
                         line.ProductName,
                         line.Quantity,
                         line.Amount))
                     .ToList(),
                 order.Lines.Sum(line => line.Amount),
-                new OrderSyncDto(OneCOrderSyncStatus.Pending, order.OneCDocumentNumber, order.OneCAcceptedAtUtc)),
-                order.OneCRejection })
+                new OrderSyncDto(OneCOrderSyncStatus.Pending, order.OneCDocumentNumber, order.OneCAcceptedAtUtc),
+                CurrencyCode.UahCode,
+                order.CheckoutId,
+                Array.Empty<LinkedOrderDto>()),
+                order.OneCRejection, order.Currency })
             .SingleOrDefaultAsync(cancellationToken);
         if (row is null)
             return Result.NotFound();
 
         var status = OrderOneCQueries.OneC(row.Detail.Sync.OneCDocumentNumber, row.OneCRejection, row.Message).Status;
-        return Result.Success(row.Detail with { Sync = row.Detail.Sync with { Status = status } });
+        var linked = await dbContext.LinkedOrdersAsync(storageId, row.Detail.CheckoutId, cancellationToken);
+        return Result.Success(row.Detail with
+        {
+            Sync = row.Detail.Sync with { Status = status },
+            Currency = row.Currency.Value,
+            LinkedOrders = linked.Select(x => new LinkedOrderDto(x.OrderId, x.OrderNumber, x.Currency)).ToArray()
+        });
     }
 }

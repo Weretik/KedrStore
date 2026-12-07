@@ -5,15 +5,16 @@ using Sales.Application.Abstractions.Integrations.OneC;
 using Sales.Infrastructure.Customers;
 using Sales.Infrastructure.Integrations.Excel;
 using Sales.Infrastructure.Integrations.OneC;
-using Sales.Infrastructure.Integrations.OneC.Jobs;
+using Sales.Application.Features.OneCSync.Counterparties;
+using Sales.Application.Features.OneCSync.Jobs;
 using Sales.Infrastructure.Integrations.Telegram;
 using Sales.Infrastructure.Orders;
 using Sales.Infrastructure.QuickOrders;
 using Sales.Application.Abstractions.QuickOrders;
 using Sales.Application.Features.QuickOrders.Messages;
+using Sales.Infrastructure.Persistence.QuickOrders;
 using Sales.Application.Abstractions.Workspace.Orders;
 using Sales.Application.Abstractions.Workspace.Drafts;
-using Sales.Infrastructure.Integrations.OneC.Counterparties;
 using Sales.Application.Features.Orders.OneCDelivery.GiveUp;
 using Sales.Application.Features.Orders.OneCDelivery.Messages;
 using Sales.Application.Features.Orders.OneCDelivery.Send;
@@ -38,10 +39,15 @@ public static class SalesInfrastructure
 
         services.AddOneCSendingWindow(configuration);
 
-        services.AddDbContext<SalesDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<SalesDbContext>(options => options.UseNpgsql(connectionString,
+            npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", SalesDbContext.Schema)));
         services.AddOutbox<SalesDbContext>(SalesDbContext.Schema);
+        // Spec sales/009: site orders, their Telegram delivery and give-up, and the Admin reads.
         services.AddScoped<IQuickOrderStore, QuickOrderStore>();
+        services.AddScoped<IQuickOrderReadService, QuickOrderReadService>();
         services.AddOutboxHandler<QuickOrderPlaced, QuickOrderTelegramSender>(QuickOrderPlaced.TypeName);
+        services.AddOutboxGiveUpHandler<QuickOrderPlaced, QuickOrderTelegramGiveUpHandler>();
+        services.AddSiteOrdersToOneC(configuration);
         // Platform spec 006, stage 2: orders to 1C, their give-up signal, and the removed customers' Identity users.
         services.AddScoped<IOrderOneCDeliveryStore, OrderOneCDeliveryStore>();
         services.AddOutboxHandler<OrderPlaced, SendOrderToOneCHandler>(OrderPlaced.TypeName, OutboxLanes.OneCOrders);
@@ -66,6 +72,7 @@ public static class SalesInfrastructure
         services.AddScoped<IOrderSyncStatusReader, OrderSyncStatusReader>();
         services.AddScoped<IOrderSyncRetryStore, OrderSyncRetryStore>();
         services.AddScoped<IOrderProductReader, OrderProductReader>();
+        services.AddScoped<ISitePriceCurrency, SitePriceCurrency>();
         services.AddScoped<IOrderDeliveryFailureExporter, OrderDeliveryFailureExporter>();
         services.AddScoped<IDeadLetterNotifier, DeadLetterTelegramNotifier>();
         services.AddScoped<IDatabaseMigrator, DbMigrator<SalesDbContext>>();
@@ -74,9 +81,9 @@ public static class SalesInfrastructure
         services.AddScoped<IOneCSiteRequestSender, OneCSiteRequestSender>();
         services.AddScoped<ISalesOneCWriteClient, SalesOneCWriteClient>();
         services.AddScoped<CounterpartyContactNormalizer>();
-        services.AddScoped<OneCCounterpartiesSyncService>();
-        services.AddScoped<StaleCounterpartyRemoval>();
-        services.AddScoped<OneCCounterpartyCategoryPriceTypesSyncService>();
+        services.AddScoped<ICounterpartySyncStore, CounterpartySyncStore>();
+        services.AddScoped<ICustomerLogins, CustomerLogins>();
+        services.AddScoped<ICatalogReferenceIds, CatalogReferenceIds>();
         services.AddScoped<SyncOneCCounterpartiesJob>();
         services.AddScoped<SyncOneCCounterpartyCategoryPriceTypesJob>();
         services.AddScoped<SyncOneCSalesCustomersFullJob>();

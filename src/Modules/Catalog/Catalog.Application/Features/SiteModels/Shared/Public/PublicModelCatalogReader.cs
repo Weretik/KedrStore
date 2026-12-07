@@ -11,7 +11,8 @@ namespace Catalog.Application.Features.SiteModels.Shared.Public;
 /// <summary>
 /// Reads <see cref="PublicModelCatalog"/> without tracking. Hidden categories (R-18), the Cosmos import root (owner
 /// decision 2026-11-01), and everything under them stay out with their products; only values a person confirmed count
-/// (spec catalog/006 R-06). The result is shared through <see cref="PublicModelCatalogCache"/>.
+/// (spec catalog/006 R-06). An accepted model places all its products in its own category, whatever category 1C
+/// gives them (spec catalog/007 R-24). The result is shared through <see cref="PublicModelCatalogCache"/>.
 /// </summary>
 public sealed class PublicModelCatalogReader(
     IReadCatalogDbContext db,
@@ -25,19 +26,18 @@ public sealed class PublicModelCatalogReader(
     private async Task<PublicModelCatalog> LoadAsync(CancellationToken cancellationToken)
     {
         var categories = await ReadCategoriesAsync(cancellationToken);
-        var products = (await (from projection in db.ProductListProjections.AsNoTracking()
+        var exported = (await (from projection in db.ProductListProjections.AsNoTracking()
                     where projection.ExportToSite
                     join product in db.Products.AsNoTracking() on projection.ProductId equals product.Id
                     select new PublicProductFacts(projection.ProductId, projection.NameUk, projection.NameRu,
                         projection.ProductSlug, projection.CategoryId, projection.Photo, projection.RetailPrice,
-                        projection.InStock, projection.IsSale, projection.IsNew))
+                        projection.InStock, projection.IsSale, projection.IsNew, product.Manufacturer))
                 .ToListAsync(cancellationToken))
-            .Where(product => categories.ContainsKey(product.CategoryId))
             .ToDictionary(product => product.Id);
 
         var accepted = await db.ProductGroups.AsNoTracking()
             .Where(model => model.Status == ProductGroupStatus.Accepted)
-            .Select(model => new { model.Id, model.Name, model.Slug, model.CategoryId, model.MainProductId })
+            .Select(model => new { model.Id, model.Name, model.Slug, model.CategoryId, model.MainProductId, model.UpdatedAt })
             .ToListAsync(cancellationToken);
         var acceptedIds = accepted.Select(model => model.Id).ToList();
         var members = (await db.ProductGroupMembers.AsNoTracking()
@@ -51,22 +51,30 @@ public sealed class PublicModelCatalogReader(
             .ToLookup(axis => axis.GroupId);
 
         var models = new List<PublicModelFacts>();
-        foreach (var model in accepted)
+        var products = new Dictionary<ProductId, PublicProductFacts>();
+        foreach (var model in accepted.Where(model => categories.ContainsKey(model.CategoryId)))
         {
             var onSite = members[model.Id]
-                .Where(id => products.TryGetValue(id, out var product) && product.CategoryId == model.CategoryId)
+                .Where(exported.ContainsKey)
                 .OrderBy(id => id.Value)
                 .ToList();
+            foreach (var id in onSite)
+                products[id] = exported[id];
             if (onSite.Count > 0)
                 models.Add(new PublicModelFacts(model.Slug, model.Name, model.CategoryId, model.Id,
                     model.MainProductId, onSite,
-                    axes[model.Id].OrderBy(axis => axis.Position).Select(axis => axis.AttributeId).ToList()));
+                    axes[model.Id].OrderBy(axis => axis.Position).Select(axis => axis.AttributeId).ToList(),
+                    model.UpdatedAt));
         }
 
+        // A product of an accepted model in a hidden category stays off the site, not on a page of its own.
+        var inAccepted = accepted.SelectMany(model => members[model.Id]).ToHashSet();
         var modelOfProduct = models.SelectMany(model => model.Products.Select(id => (id, model)))
             .ToDictionary(pair => pair.id, pair => pair.model);
-        foreach (var product in products.Values.Where(product => !modelOfProduct.ContainsKey(product.Id)))
+        foreach (var product in exported.Values.Where(product => !inAccepted.Contains(product.Id)
+                                                              && categories.ContainsKey(product.CategoryId)))
         {
+            products[product.Id] = product;
             var own = new PublicModelFacts(product.Slug, product.NameUk, product.CategoryId, null, product.Id,
                 [product.Id], []);
             models.Add(own);
@@ -106,7 +114,7 @@ public sealed class PublicModelCatalogReader(
         var texts = (await db.ProductGroupTexts.AsNoTracking()
                 .Where(text => acceptedIds.Contains(text.GroupId))
                 .Select(text => new PublicModelTextFacts(text.GroupId, text.Language, text.ShortDescription,
-                    text.Description, text.SeoTitle, text.SeoDescription))
+                    text.Description, text.SeoTitle, text.SeoDescription, text.UpdatedAt))
                 .ToListAsync(cancellationToken))
             .ToLookup(text => text.ModelId);
 
@@ -133,7 +141,7 @@ public sealed class PublicModelCatalogReader(
             .Select(category => new
             {
                 Facts = new PublicCategoryFacts(category.Id, category.ParentId, category.Slug, category.ShortNameUk,
-                    category.ShortNameRu),
+                    category.ShortNameRu, category.IsClosedFromSearch),
                 category.ProductTypeIdOneC,
                 category.IsShownOnSite
             })
@@ -165,13 +173,13 @@ public sealed class PublicModelCatalogReader(
                 value.SwatchMediaFileId
             })
             .ToListAsync(cancellationToken);
-        var mediaIds = rows.Select(row => row.SwatchMediaFileId).OfType<long>().Distinct().ToList();
+        var mediaIds = rows.Select(row => row.SwatchMediaFileId).OfType<MediaFileId>().Select(id => id.Value).Distinct().ToList();
         var textures = mediaIds.Count == 0
             ? new Dictionary<long, string>()
             : (await media.GetByIdsAsync(mediaIds, cancellationToken)).ToDictionary(file => file.Id, file => file.Url);
 
         return rows.ToDictionary(row => row.Id, row => new PublicValueFacts(row.Id, row.AttributeId, row.Slug,
             row.NameUk, row.NameRu, row.SortOrder, row.SwatchHex,
-            row.SwatchMediaFileId is { } mediaId ? textures.GetValueOrDefault(mediaId) : null));
+            row.SwatchMediaFileId is { } mediaId ? textures.GetValueOrDefault(mediaId.Value) : null));
     }
 }

@@ -42,5 +42,7 @@ internal static class GetOrderListEndpoint
             result.LineCount,
             result.TotalAmount,
             result.SyncStatus.ToString(),
-            result.OneCDocumentNumber);
+            result.OneCDocumentNumber,
+            result.Currency,
+            result.CheckoutId);
 }

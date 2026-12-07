@@ -1,14 +1,14 @@
 # Catalog — products and prices: data
 
-**Source:** [Catalog snapshot](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs) and [configurations](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Products/), checked 2026-11-05. [Back to database map](README.md) · [public products](../../features/catalog/public-products.md) · [1C import](../../features/catalog/one-c-import.md).
+**Source:** [Catalog snapshot](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs) and [configurations](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Products/), checked 2026-12-02. [Back to database map](README.md) · [public products](../../features/catalog/public-products.md) · [1C import](../../features/catalog/one-c-import.md).
 
 | Table | PK | Purpose and important fields |
 | --- | --- | --- |
-| `Products` | `Id` | Product: `CategoryId` (FK), `ProductSlug` (unique, stable), `Name`, `Photo` and `Sсheme` (cache of the first photo and the scheme URL, empty string without them), publication flags, soft delete (`IsDeleted`, `DeletedAt`). |
+| `Products` | `Id` | Product: `CategoryId` (FK), `ProductSlug` (unique, stable), `Name`, `Photo` and `Sсheme` (cache of the first photo and the scheme URL, empty string without them), `Manufacturer` (1C «Производитель», up to 100 characters, empty without it, [spec 013](../../specs/catalog/013-merchant-feed/README.md)), publication flags, soft delete (`IsDeleted`, `DeletedAt`). |
 | `ProductMedia` | `ProductId`, `MediaFileId` | Link to a media library file, owned by the product: `Kind` (1 photo, 2 scheme), `Position` (photo order from 0), `Url` (copy refreshed by the CDN sync run). Index on `MediaFileId`. |
-| `ProductPrices` | `Id` | Price: `ProductId` (FK), `PriceTypeId`, `Amount`, `CurrencyIso`, `ProductTypeIdOneC`. |
+| `ProductPrices` | `Id` | Price: `ProductId` (FK), `PriceTypeId`, `Amount`, `CurrencyIso` (always the currency of its price type), `ProductTypeIdOneC`; `LockedFromOneCAt` (set while the owner's price file keeps the price from the 1C sync, [spec 010](../../specs/catalog/010-retail-prices-from-file/README.md)); `xmin` row version against a race with the sync. Unique (`ProductId`, `PriceTypeId`). |
 | `ProductTranslations` | `Id` | Translation: `ProductId` (FK), `Language`, `Name`. |
-| `PriceType` | `Id` | Price type lookup: `PriceTypeName`; physical table name is singular. |
+| `PriceType` | `Id` | Price type lookup: `PriceTypeName`, `Currency` (`char(3)`, `UAH` or `USD`; set by staff, the 1C sync never changes it, [spec sales/010](../../specs/sales/010-price-type-currency-split-orders/README.md)); physical table name is singular. |
 | `CatalogAttributes` | `Id` (identity) | Attribute: `Code` (unique), `NameUk`, `Kind` (1 list, 2 number, 3 size), `Unit`, `Slug` (unique, filter URL part), `IsFilterable`, `IsVariantAxis`, `SortOrder`, `IsEditedManually`. |
 | `CatalogAttributeValues` | `Id` (identity) | Value of an attribute: `AttributeId` (FK), `Code` and `Slug` (both unique per attribute), `NameUk`, `SwatchHex`, `SwatchMediaFileId` (media-library texture, no FK across modules), `IsEditedManually`. |
 | `CatalogAttributeAliases` | `Id` (identity) | Spelling in 1C names: `AttributeId` (FK), `Scope`, `RawValue` (unique together), `ValueId` (FK, empty for an undecoded code), `IsConfirmed`. |

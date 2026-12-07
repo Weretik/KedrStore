@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Identifiers;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -23,7 +24,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 
 namespace IntegrationTests.Catalog.Api;
 
@@ -61,7 +62,7 @@ public sealed class MobileCatalogSnapshotApiTests
         Assert.True(lockProduct.GetProperty("inStock").GetBoolean());
         var prices = lockProduct.GetProperty("prices");
         Assert.Equal(2, prices.GetArrayLength());
-        Assert.Equal(12, prices[0].GetProperty("priceTypeId").GetInt32());
+        Assert.Equal(11, prices[0].GetProperty("priceTypeId").GetInt32());
         Assert.Equal(150m, prices[0].GetProperty("amount").GetDecimal());
 
         var lowStock = products[1];
@@ -86,8 +87,8 @@ public sealed class MobileCatalogSnapshotApiTests
         Assert.Equal(HttpStatusCode.NotModified, notModified.StatusCode);
         Assert.Empty(await notModified.Content.ReadAsByteArrayAsync());
 
-        var price = db.ProductPrices.Single(p => p.ProductId == ProductId.From(20) && p.PriceTypeId == PriceTypeId.From(12));
-        price.Update(ProductId.From(20), PriceTypeId.From(12), new Money(175m, "UAH"));
+        var price = db.ProductPrices.Single(p => p.ProductId == ProductId.Create(20) && p.PriceTypeId == PriceTypeId.Create(11));
+        price.UpdateFromOneC(Money.Create(175m, CurrencyCode.Uah).Value);
         db.SaveChanges();
 
         using var changed = new HttpRequestMessage(HttpMethod.Get, Route);
@@ -131,26 +132,26 @@ public sealed class MobileCatalogSnapshotApiTests
         var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
-        db.PriceTypes.Add(PriceType.Create(PriceTypeId.From(12), "Роздрібна"));
-        db.PriceTypes.Add(PriceType.Create(PriceTypeId.From(14), "Оптова"));
+        db.PriceTypes.Add(PriceType.Create(PriceTypeId.Create(11), "Роздрібна"));
+        db.PriceTypes.Add(PriceType.Create(PriceTypeId.Create(14), "Оптова"));
         AddCategory(db, 1, "Фурнітура", "n1", null);
         AddCategory(db, 2, "Замки", "n1.n2", 1);
         AddCategory(db, 3, "Старий розділ", "n1.n3", 1).MarkDeleted(Now);
 
         var lockProduct = AddProduct(db, 20, 2, stock: 5);
         lockProduct.SetMedia(
-            [new ProductMediaFile(1, "https://cdn/20-a.webp"), new ProductMediaFile(2, "https://cdn/20-b.webp")],
-            new ProductMediaFile(3, "https://cdn/20-scheme.webp"), Now);
-        db.ProductTranslations.Add(ProductTranslation.Create(ProductId.From(20), "uk", "Замок український", Now).Value);
-        db.ProductTranslations.Add(ProductTranslation.Create(ProductId.From(20), "ru", "Замок русский", Now).Value);
-        AddPrice(db, 20, 12, 150m);
+            [new ProductMediaFile(MediaFileId.FromStorage(1), "https://cdn/20-a.webp"), new ProductMediaFile(MediaFileId.FromStorage(2), "https://cdn/20-b.webp")],
+            new ProductMediaFile(MediaFileId.FromStorage(3), "https://cdn/20-scheme.webp"), Now);
+        lockProduct.SetTranslation("uk", "Замок український", Now);
+        lockProduct.SetTranslation("ru", "Замок русский", Now);
+        AddPrice(db, 20, 11, 150m);
         AddPrice(db, 20, 14, 120m);
 
         AddProduct(db, 21, 2, stock: 2);
-        AddPrice(db, 21, 12, 80m);
+        AddPrice(db, 21, 11, 80m);
 
         AddProduct(db, 22, 2, stock: 9).MarkDeleted(Now);
-        AddPrice(db, 22, 12, 99m);
+        AddPrice(db, 22, 11, 99m);
 
         db.SaveChanges();
         return db;
@@ -158,23 +159,23 @@ public sealed class MobileCatalogSnapshotApiTests
 
     private static ProductCategory AddCategory(CatalogDbContext db, int id, string name, string path, int? parentId)
     {
-        var category = ProductCategory.Create(ProductCategoryId.From(id), Hardware, name, $"category-{id}",
-            CategoryPath.From(path), parentId is null ? null : ProductCategoryId.From(parentId.Value)).Value;
+        var category = ProductCategory.Create(ProductCategoryId.Create(id), Hardware, name, $"category-{id}",
+            CategoryPath.Create(path), parentId is null ? null : ProductCategoryId.Create(parentId.Value)).Value;
         db.Categories.Add(category);
         return category;
     }
 
     private static Product AddProduct(CatalogDbContext db, int id, int categoryId, decimal stock)
     {
-        var product = Product.Create(ProductId.From(id), Hardware, $"Товар {id}", $"tovar-{id}",
-            ProductCategoryId.From(categoryId), Now, stock, qtyInPack: 1, isNew: false, isSale: false).Value;
+        var product = Product.Create(ProductId.Create(id), Hardware, $"Товар {id}", $"tovar-{id}",
+            ProductCategoryId.Create(categoryId), Now, stock, qtyInPack: 1, isNew: false, isSale: false).Value;
         db.Products.Add(product);
         return product;
     }
 
     private static void AddPrice(CatalogDbContext db, int productId, int priceTypeId, decimal amount)
-        => db.ProductPrices.Add(ProductPrice.Create(Hardware, ProductId.From(productId), PriceTypeId.From(priceTypeId),
-            new Money(amount, "UAH")).Value);
+        => db.ProductPrices.Add(ProductPrice.Create(Hardware, ProductId.Create(productId), PriceTypeId.Create(priceTypeId),
+            Money.Create(amount, CurrencyCode.Uah).Value).Value);
 
     private static WebApplicationFactory<Program> CreateFactory(CatalogDbContext db)
         => new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>

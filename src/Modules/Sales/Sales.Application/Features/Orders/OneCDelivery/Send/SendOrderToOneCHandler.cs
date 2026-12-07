@@ -60,11 +60,11 @@ public sealed class SendOrderToOneCHandler(
     }
 
     private static OneCOrderDeliveryRequest BuildRequest(Order order) => new(
-        order.CounterpartyId,
+        order.CounterpartyId.Value,
         order.OrderNumber,
         order.CreatedAt,
         order.Comment,
-        [.. order.Lines.Select(line => new OneCOrderDeliveryLineDto(line.ProductId, line.Quantity, line.Amount))]);
+        [.. order.Lines.Select(line => new OneCOrderDeliveryLineDto(line.ProductId.ToString(), line.Quantity, line.Amount))]);
 
     private static string? Clean(string? diagnostic)
     {

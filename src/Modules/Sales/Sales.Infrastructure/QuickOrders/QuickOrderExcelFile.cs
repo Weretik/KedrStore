@@ -1,12 +1,14 @@
 using ClosedXML.Excel;
 using Sales.Application.Features.QuickOrders.Messages;
+using Sales.Application.Features.QuickOrders.Queries.GetQuickOrderList;
 
 namespace Sales.Infrastructure.QuickOrders;
 
 /// <summary>The Excel file of a quick order: customer, lines with sums, and the total.</summary>
 public static class QuickOrderExcelFile
 {
-    public static string NameOf(QuickOrderPlaced order) => $"order_{order.OrderId:N}.xlsx";
+    /// <summary>Named by the order number people see (spec 009, R-012), e.g. <c>order_52992220.xlsx</c>.</summary>
+    public static string NameOf(QuickOrderPlaced order) => $"order_{QuickOrderNumberSearch.NumberOf(order.OrderId)}.xlsx";
 
     public static byte[] Build(QuickOrderPlaced order)
     {
@@ -14,7 +16,7 @@ public static class QuickOrderExcelFile
         var sheet = workbook.Worksheets.Add("Order");
 
         sheet.Cell("B1").Value = "Заявка:";
-        sheet.Cell("C1").Value = order.OrderId.ToString();
+        sheet.Cell("C1").Value = QuickOrderNumberSearch.NumberOf(order.OrderId);
 
         sheet.Cell("B2").Value = "Ім’я:";
         sheet.Cell("C2").Value = order.FirstName;
@@ -22,7 +24,10 @@ public static class QuickOrderExcelFile
         sheet.Cell("B3").Value = "Телефон:";
         sheet.Cell("C3").Value = order.Phone;
 
-        sheet.Range("B1:B3").Style.Font.Bold = true;
+        sheet.Cell("B4").Value = "Коментар:";
+        sheet.Cell("C4").Value = order.Comment ?? string.Empty;
+
+        sheet.Range("B1:B4").Style.Font.Bold = true;
 
         sheet.Cell("A6").Value = "№";
         sheet.Cell("B6").Value = "ID товару";

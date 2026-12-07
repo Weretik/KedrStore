@@ -1,3 +1,5 @@
+using IntegrationTests.Platform.Caching;
+using BuildingBlocks.Domain.Identifiers;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using BuildingBlocks.Application.Users;
@@ -109,8 +111,8 @@ public sealed class SiteModelTests
         AddCategory(db, Parent);
         foreach (var child in new[] { Final, OtherFinal })
         {
-            var category = ProductCategory.Create(ProductCategoryId.From(child), Root, $"Категорія {child}",
-                $"katehoriia-{child}", CategoryPath.From($"n{Parent}.n{child}"), ProductCategoryId.From(Parent)).Value;
+            var category = ProductCategory.Create(ProductCategoryId.Create(child), Root, $"Категорія {child}",
+                $"katehoriia-{child}", CategoryPath.Create($"n{Parent}.n{child}"), ProductCategoryId.Create(Parent)).Value;
             category.SetShownOnSite(true, DateTimeOffset.UtcNow);
             db.Categories.Add(category);
         }
@@ -120,7 +122,7 @@ public sealed class SiteModelTests
 
         foreach (var id in offSite ?? [])
         {
-            var product = await db.Products.SingleAsync(item => item.Id == ProductId.From(id));
+            var product = await db.Products.SingleAsync(item => item.Id == ProductId.Create(id));
             product.UpdateFromOneC(product.Name, product.CategoryId, 1, exportToSite: false, false, false,
                 DateTimeOffset.UtcNow);
         }
@@ -131,25 +133,25 @@ public sealed class SiteModelTests
 
     private sealed class Handlers(CatalogDbContext db)
     {
-        public SiteModelStateReader State { get; } = new(db);
+        public SiteModelStateReader State { get; } = new(db, NoReadCache.Instance);
         public SiteModelReader Reader => new(State);
 
-        public SiteModelChanges Changes => new(db, new TestRepository<ProductGroupAxis>(db),
+        public SiteModelChanges Changes => new(db, new TestRepository<ProductGroup>(db),
             new ProductGroupPins(db, new TestRepository<ProductGroupMember>(db)), GroupBuilder(db), State);
 
-        public AcceptSiteModelsHandler Accept => new(db, new TestRepository<ProductGroup>(db), new Manager(),
-            Changes, State, TimeProvider.System);
+        public AcceptSiteModelsHandler Accept => new(db, new Manager(),
+            Changes, State, TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
         public CreateSiteModelHandler Create => new(new TestRepository<ProductGroup>(db), new SlugService(db),
-            Changes, Reader, TimeProvider.System);
+            Changes, Reader, TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
-        public SetSiteModelAxesHandler SetAxes => new(db, new TestRepository<ProductGroupAxis>(db), Reader);
+        public SetSiteModelAxesHandler SetAxes => new(db, new TestRepository<ProductGroup>(db), Reader);
 
         public SetSiteModelTextHandler SetText => new(db, new TestRepository<ProductGroupText>(db), Reader,
             TimeProvider.System);
 
         public FillSiteModelFromNamesHandler Fill => new(db, new TestRepository<ProductAttributeValue>(db),
-            State, Changes, Reader, TimeProvider.System);
+            State, Changes, Reader, TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
         public RemoveSiteModelProductHandler Remove => new(db, Changes, Reader, TimeProvider.System);
 
@@ -176,7 +178,7 @@ public sealed class SiteModelTests
 
     private static async Task<ProductGroup> ModelOfAsync(CatalogDbContext db, int productId)
     {
-        var member = await db.ProductGroupMembers.AsNoTracking().SingleAsync(row => row.ProductId == ProductId.From(productId));
+        var member = await db.ProductGroupMembers.AsNoTracking().SingleAsync(row => row.ProductId == ProductId.Create(productId));
         return await db.ProductGroups.AsNoTracking().SingleAsync(group => group.Id == member.GroupId);
     }
 
@@ -201,7 +203,7 @@ public sealed class SiteModelTests
         Assert.All(models, model => Assert.Equal(ProductGroupStatus.Proposed, model.Status));
         Assert.Equal([1, 2], await ProductsOfAsync(db, models[0].Id));
         Assert.Equal([3], await ProductsOfAsync(db, models[1].Id));
-        Assert.False(await db.ProductGroupMembers.AnyAsync(row => row.ProductId == ProductId.From(4)));
+        Assert.False(await db.ProductGroupMembers.AnyAsync(row => row.ProductId == ProductId.Create(4)));
 
         var second = await RunAsync(db, Dictionary, csv, apply: true);
         Assert.Equal(0, second.Groups.Groups.Created + second.Groups.Groups.Updated + second.Groups.Groups.Removed);
@@ -237,7 +239,7 @@ public sealed class SiteModelTests
     }
 
     [Fact]
-    public async Task PersonCreatesModel_InFinalCategory_WithProductsOfThatCategoryOnly_SC_M03()
+    public async Task PersonCreatesModel_InFinalCategory_WithoutProductsOfAnotherAcceptedModel_SC_M03()
     {
         await using var db = await CatalogAsync([1, 2, 3, 4, 5], inOtherCategory: [5]);
         await RunAsync(db, Dictionary, Csv(Row(1, "Ручка", "AB", "L"), Row(2, "Ручка", "CR", "L"),
@@ -254,7 +256,7 @@ public sealed class SiteModelTests
             }), CancellationToken.None);
 
         Assert.False((await CreateAsync(Parent, 1)).IsSuccess);
-        Assert.False((await CreateAsync(Final, 1, 5)).IsSuccess);
+        // Since stage 9 a product of another 1C category may join (R-23); one of another accepted model may not.
         Assert.False((await CreateAsync(Final, 1, 3)).IsSuccess);
 
         var created = await CreateAsync(Final, 1);
@@ -343,7 +345,7 @@ public sealed class SiteModelTests
         var chrome = await db.AttributeValues.AsNoTracking()
             .SingleAsync(value => value.AttributeId == color.Id && value.Code == "CR");
         var row = await db.ProductAttributeValues
-            .SingleAsync(value => value.ProductId == ProductId.From(2) && value.AttributeId == color.Id);
+            .SingleAsync(value => value.ProductId == ProductId.Create(2) && value.AttributeId == color.Id);
         row.SetManually(chrome.Id, null, DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
@@ -431,7 +433,7 @@ public sealed class SiteModelTests
         await using var db = await CatalogAsync([1, 2, 3], inOtherCategory: [3]);
         await RunAsync(db, Dictionary, Csv(Row(1, "Завіса", "AB", "L"), Row(2, "Завіса", "AB", "R"),
             Row(3, "Ручка", "AB", "L")), apply: true);
-        var other = await db.Categories.SingleAsync(category => category.Id == ProductCategoryId.From(OtherFinal));
+        var other = await db.Categories.SingleAsync(category => category.Id == ProductCategoryId.Create(OtherFinal));
         other.SetShownOnSite(false, DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();

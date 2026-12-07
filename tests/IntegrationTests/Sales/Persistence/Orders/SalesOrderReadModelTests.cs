@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Identifiers;
 using IntegrationTests.TestSupport.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -139,8 +140,8 @@ public sealed class SalesOrderReadModelTests(SalesPostgresFixture postgres)
     private async Task ResetDatabaseAsync()
     {
         await using var db = postgres.CreateContext();
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderSyncRetryAudits\"");
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderIdempotencyRecords\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderSyncRetryAudits\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderIdempotencyRecords\"");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OutboxMessages\"");
         await db.Orders.ExecuteDeleteAsync();
         await db.OrderDrafts.ExecuteDeleteAsync();
@@ -157,14 +158,14 @@ public sealed class SalesOrderReadModelTests(SalesPostgresFixture postgres)
         await using var db = postgres.CreateContext();
         var counterparty = Counterparty.Create(
             counterpartyId,
-            Guid.NewGuid(),
+            UserId.FromStorage(Guid.NewGuid()),
             counterpartyName,
             $"{counterpartyId}@example.com",
             "+380000000000",
-            1,
+            PriceTypeId.FromStorage(1),
             createdAt).Value;
         var lines = amounts.Select((amount, index) =>
-            OrderLine.Create($"product-{index}", $"Product {index}", index + 1, amount).Value);
+            OrderLine.Create(ProductId.Create(index + 1), $"Product {index}", index + 1, amount).Value);
         var order = Order.Create(orderNumber, counterpartyId, "Manager note", lines, createdAt).Value;
         db.Counterparties.Add(counterparty);
         db.Orders.Add(order);

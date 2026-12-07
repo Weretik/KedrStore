@@ -16,7 +16,7 @@ internal sealed class CatalogReferenceDataReader(IReadCatalogDbContext catalogDb
 
         var requestedIds = categoryIds
             .Distinct()
-            .Select(ProductCategoryId.From)
+            .Select(ProductCategoryId.Create)
             .ToArray();
 
         return await catalogDbContext.Categories
@@ -35,7 +35,7 @@ internal sealed class CatalogReferenceDataReader(IReadCatalogDbContext catalogDb
 
         var requestedIds = priceTypeIds
             .Distinct()
-            .Select(PriceTypeId.From)
+            .Select(PriceTypeId.Create)
             .ToArray();
 
         return await catalogDbContext.PriceTypes
@@ -52,7 +52,7 @@ internal sealed class CatalogReferenceDataReader(IReadCatalogDbContext catalogDb
         if (categoryIds.Count == 0)
             return new Dictionary<int, string>();
 
-        var requestedIds = categoryIds.Distinct().Select(ProductCategoryId.From).ToArray();
+        var requestedIds = categoryIds.Distinct().Select(ProductCategoryId.Create).ToArray();
         return await catalogDbContext.Categories
             .AsNoTracking()
             .Where(item => requestedIds.Contains(item.Id))
@@ -60,18 +60,20 @@ internal sealed class CatalogReferenceDataReader(IReadCatalogDbContext catalogDb
             .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
     }
 
-    public async Task<IReadOnlyDictionary<int, string>> GetPriceTypeNamesAsync(
+    public async Task<IReadOnlyDictionary<int, CatalogPriceTypeReference>> GetPriceTypesAsync(
         IReadOnlyCollection<int> priceTypeIds,
         CancellationToken cancellationToken)
     {
         if (priceTypeIds.Count == 0)
-            return new Dictionary<int, string>();
+            return new Dictionary<int, CatalogPriceTypeReference>();
 
-        var requestedIds = priceTypeIds.Distinct().Select(PriceTypeId.From).ToArray();
-        return await catalogDbContext.PriceTypes
+        var requestedIds = priceTypeIds.Distinct().Select(PriceTypeId.Create).ToArray();
+        var rows = await catalogDbContext.PriceTypes
             .AsNoTracking()
             .Where(item => requestedIds.Contains(item.Id))
-            .Select(item => new { Id = item.Id.Value, Name = item.PriceTypeName })
-            .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
+            .Select(item => new { item.Id, item.PriceTypeName, item.Currency })
+            .ToListAsync(cancellationToken);
+        return rows.ToDictionary(item => item.Id.Value,
+            item => new CatalogPriceTypeReference(item.Id.Value, item.PriceTypeName, item.Currency.Value));
     }
 }

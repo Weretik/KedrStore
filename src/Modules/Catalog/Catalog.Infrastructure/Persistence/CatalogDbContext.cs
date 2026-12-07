@@ -1,3 +1,5 @@
+using BuildingBlocks.Infrastructure.Persistence;
+using Catalog.Infrastructure.Persistence.Categories;
 using Catalog.Application.Abstractions.Persistence;
 using Catalog.Domain.Categories;
 using Catalog.Domain.Categories.Content;
@@ -16,6 +18,9 @@ namespace Catalog.Infrastructure.Persistence;
 public class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     : DbContext(options), IReadCatalogDbContext
 {
+    /// <summary>The module's own schema: its tables and its migration history.</summary>
+    public const string Schema = "catalog";
+
     public DbSet<ProductCategory> Categories => Set<ProductCategory>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductPrice> ProductPrices => Set<ProductPrice>();
@@ -39,6 +44,7 @@ public class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public void DiscardChanges() => ChangeTracker.Clear();
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
+        configurationBuilder.AddKernelIds();
         configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
         configurationBuilder.Properties<string>().HaveMaxLength(255);
         configurationBuilder.Properties<Uri>().HaveConversion<UriToStringConverter>().HaveMaxLength(2048);
@@ -46,9 +52,12 @@ public class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema(Schema);
 
         modelBuilder.HasPostgresExtension("ltree");
         modelBuilder.HasPostgresExtension("pg_trgm");
+        // Ids of categories made by hand, outside 1C codes and the configured groups (spec catalog/012 MC-01).
+        modelBuilder.HasSequence<int>(ManualCategoryIds.SequenceName).StartsAt(ManualCategoryIds.FirstId);
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(CatalogDbContext).Assembly,

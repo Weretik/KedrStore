@@ -1,5 +1,6 @@
 using System.Net;
 using Sales.Application.Features.QuickOrders.Messages;
+using Sales.Application.Features.QuickOrders.Queries.GetQuickOrderList;
 
 namespace Sales.Infrastructure.QuickOrders;
 
@@ -14,14 +15,17 @@ public static class QuickOrderTelegramCaption
     public static string Build(QuickOrderPlaced order)
     {
         var placedAt = TimeZoneInfo.ConvertTime(order.PlacedAtUtc, Kyiv);
-        string[] parts =
+        List<string> parts =
         [
             "<b>Нове замовлення</b>",
-            $"🆔 <b>{order.OrderId.ToString("N")[..8].ToUpperInvariant()}</b> <code>{order.OrderId}</code>",
+            $"🆔 <b>№ {QuickOrderNumberSearch.NumberOf(order.OrderId)}</b>",
             $"👨‍💼 {WebUtility.HtmlEncode(order.FirstName)}",
             $"📲 <code>{WebUtility.HtmlEncode(order.Phone)}</code>",
             $"📅 {placedAt:dd.MM.yyyy HH:mm}",
         ];
+
+        if (order.Comment is not null)
+            parts.Add($"💬 {WebUtility.HtmlEncode(order.Comment)}");
 
         return string.Join(Environment.NewLine, parts);
     }

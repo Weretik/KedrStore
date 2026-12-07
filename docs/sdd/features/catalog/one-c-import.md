@@ -1,6 +1,6 @@
 # 1C catalog import
 
-**Static code check:** 2026-10-30. **Module:** Catalog.
+**Static code check:** 2026-11-30. **Module:** Catalog.
 
 Background import of categories, product details, prices, price types, and stock.
 
@@ -10,10 +10,14 @@ Background import of categories, product details, prices, price types, and stock
 
 The [category job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCCategoryJob.cs) and [product details job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCProductDetailsJob.cs) load every row of the root once (deleted ones included), compare in memory, and save once:
 
-- a row changes only when a 1C field changed;
+- a row changes only when a 1C field changed; a product's 1C fields are its name, category, pack quantity, site/new/sale flags, and «Производитель» (`Manufacturer`, trimmed and cut to 100 characters, the brand of the Google Merchant feed, [spec 013](../../specs/catalog/013-merchant-feed/README.md));
 - a row missing from a non-empty 1C response is soft-deleted, unless that would delete more than 30% of the root's active rows ([MassDeletionGuard](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/MassDeletionGuard.cs));
 - a returning row is restored with its old slug;
 - a slug is created once, for new rows only, through [SlugService](../../../../src/Modules/Catalog/Catalog.Application/Features/Slugs/Shared/SlugService.cs), and is never rewritten by the import.
+
+The price type job updates only a type's name; a new type gets USD when its name holds `$`, otherwise UAH, and staff change it later in [price types](price-types.md). A price takes the currency of its price type (1C sends none); a price of a type not yet synced is skipped with a warning (spec [sales/010](../../specs/sales/010-price-type-currency-split-orders/README.md)).
+
+The price job leaves alone the prices the owner's Excel file locked (`ProductPrice.LockedFromOneCAt`, [retail prices from a file](retail-price-file.md)): it neither changes nor removes them and logs how many it kept.
 
 Products find their category by name through [CategoryNameMap](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/Categories/CategoryNameMap.cs): a missing or ambiguous name keeps the current category (or skips a new product) and is reported in one warning. Each phase logs its duration and counters through [ImportCounters](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/ImportCounters.cs). The projection rebuild leaves out products of deleted categories.
 

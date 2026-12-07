@@ -17,18 +17,18 @@ public sealed class GetSiteShowcaseHandler(SiteModelStateReader reader)
         CancellationToken cancellationToken)
     {
         var request = query.Request;
-        var state = await reader.ReadAsync(cancellationToken);
+        var state = await reader.ReadCatalogAsync(cancellationToken);
         var search = request.Search?.Trim();
         var variantAttributes = state.Attributes.Values.Where(attribute => attribute.IsVariantAxis)
             .OrderBy(attribute => attribute.SortOrder).ThenBy(attribute => attribute.Code, StringComparer.Ordinal)
             .ToList();
 
         var modelRows = state.Models.Values
-            .Select(model => (Model: (ProductGroup?)model, CategoryId: model.CategoryId, Name: model.Name,
+            .Select(model => (Model: (SiteModelFacts?)model, CategoryId: model.CategoryId, Name: model.Name,
                 Products: state.OnSiteMembers(model.Id).ToList()));
         var loneRows = state.Products.Values
             .Where(product => product.IsOnSite && !state.ModelOfProduct.ContainsKey(product.Id))
-            .Select(product => (Model: (ProductGroup?)null, product.CategoryId, product.Name,
+            .Select(product => (Model: (SiteModelFacts?)null, product.CategoryId, product.Name,
                 Products: new List<ProductId> { product.Id }));
 
         var rows = modelRows.Concat(loneRows)
@@ -48,14 +48,14 @@ public sealed class GetSiteShowcaseHandler(SiteModelStateReader reader)
         return Result.Success(new SiteShowcaseListDto(page, rows.Count, request.Page, request.PageSize));
     }
 
-    private static string StatusOf(ProductGroup? model)
+    private static string StatusOf(SiteModelFacts? model)
         => model is null ? GetSiteShowcaseQuery.NoModelStatus : SiteModelState.StatusText(model.Status);
 
     private static bool Matches(SiteModelState state, string name, IReadOnlyList<ProductId> products, string search)
         => SiteModelSearch.Matches(state, name, products, search);
 
     private static SiteShowcaseRowDto ToRow(SiteModelState state, IReadOnlyList<SiteModelAttributeFacts> variantAttributes,
-        ProductGroup? model, ProductCategoryId categoryId, string name, IReadOnlyList<ProductId> productIds)
+        SiteModelFacts? model, ProductCategoryId categoryId, string name, IReadOnlyList<ProductId> productIds)
     {
         var modelDto = model is null
             ? null
@@ -71,7 +71,7 @@ public sealed class GetSiteShowcaseHandler(SiteModelStateReader reader)
         var photo = products.Select(product => product.Photo).FirstOrDefault(value => value.Length > 0) ?? string.Empty;
 
         return new SiteShowcaseRowDto(model is null ? $"p{productIds[0].Value}" : $"m{model.Id.Value}", modelDto,
-            name, photo, categoryId.Value, state.CategoryNames.GetValueOrDefault(categoryId) ?? string.Empty,
+            name, photo, categoryId.Value, state.CategoryPathOf(categoryId),
             products.Select(product => product.RetailPrice).Where(price => price is not null).Min(),
             products.Any(product => product.InStock), products, problems);
     }
@@ -87,7 +87,7 @@ public sealed class GetSiteShowcaseHandler(SiteModelStateReader reader)
                     value.ValueId is { } valueId ? state.ValueNames.GetValueOrDefault(valueId) ?? "" : value.Number)))
             .ToList();
         return new SiteShowcaseItemDto(product.Id.Value, product.Name, product.Slug, product.Photo,
-            product.CategoryId.Value, state.CategoryNames.GetValueOrDefault(product.CategoryId) ?? string.Empty,
+            product.CategoryId.Value, state.CategoryPathOf(product.CategoryId),
             product.RetailPrice, product.InStock, model, values, state.ProductProblems(id));
     }
 }

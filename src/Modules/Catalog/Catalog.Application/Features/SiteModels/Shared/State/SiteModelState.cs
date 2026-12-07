@@ -4,22 +4,23 @@ using Catalog.Domain.Groups;
 using Catalog.Domain.Attributes;
 using Catalog.Domain.Attributes.ValueObjects;
 using Catalog.Domain.Attributes.Enums;
-using Catalog.Domain.Groups.Members;
+
 namespace Catalog.Application.Features.SiteModels.Shared.State;
 
 /// <summary>
-/// Everything the model pages and the health counts need, read once (the catalog has a few thousand products):
-/// products, models, their axes and texts, and the confirmed attribute values. Problems follow spec catalog/007 R-08
-/// and count only on-site, not deleted products.
+/// What the model pages and the health counts need: products, models, their axes and texts, and the confirmed
+/// attribute values, indexed for lookups. <see cref="SiteModelStateReader"/> builds it from a <see cref="SiteModelSnapshot"/>
+/// of the whole catalog (cached) or of a few models. Problems follow spec catalog/007 R-08 and count only on-site, not
+/// deleted products.
 /// </summary>
 public sealed class SiteModelState
 {
     public required IReadOnlyDictionary<ProductId, SiteModelProductFacts> Products { get; init; }
-    public required IReadOnlyDictionary<ProductGroupId, ProductGroup> Models { get; init; }
+    public required IReadOnlyDictionary<ProductGroupId, SiteModelFacts> Models { get; init; }
     public required ILookup<ProductGroupId, ProductId> MembersByModel { get; init; }
     public required IReadOnlyDictionary<ProductId, ProductGroupId> ModelOfProduct { get; init; }
-    public required ILookup<ProductGroupId, ProductGroupAxis> SavedAxes { get; init; }
-    public required ILookup<ProductGroupId, ProductGroupText> Texts { get; init; }
+    public required ILookup<ProductGroupId, SiteModelAxisFacts> SavedAxes { get; init; }
+    public required ILookup<ProductGroupId, SiteModelTextFacts> Texts { get; init; }
     public required ILookup<ProductId, SiteModelValueFacts> Values { get; init; }
     public required IReadOnlyDictionary<AttributeId, SiteModelAttributeFacts> Attributes { get; init; }
     public required IReadOnlyDictionary<AttributeValueId, string> ValueNames { get; init; }
@@ -33,6 +34,22 @@ public sealed class SiteModelState
 
     /// <summary>How many attributes each category offers as site filters (its own rows, not its subcategories').</summary>
     public required IReadOnlyDictionary<ProductCategoryId, int> FilterCounts { get; init; }
+
+    /// <summary>The full path of a category, «Фурнітура &gt; Ручки &gt; На планці», as the products show it.</summary>
+    public string CategoryPathOf(ProductCategoryId categoryId)
+    {
+        var names = new List<string>();
+        var visited = new HashSet<ProductCategoryId>();
+        for (ProductCategoryId? current = categoryId; current is { } id && visited.Add(id);
+             current = CategoryParents.GetValueOrDefault(id))
+        {
+            if (CategoryNames.GetValueOrDefault(id) is { Length: > 0 } name)
+                names.Add(name);
+        }
+
+        names.Reverse();
+        return string.Join(" > ", names);
+    }
 
     /// <summary>Whether a category is the selected one or inside it; no selection matches everything.</summary>
     public bool InCategory(ProductCategoryId categoryId, int? selected)
@@ -53,6 +70,20 @@ public sealed class SiteModelState
 
     /// <summary>An on-site product that is in no model at all, proposed or accepted (R-08).</summary>
     public bool IsLone(ProductId id) => IsOnSite(id) && !ModelOfProduct.ContainsKey(id);
+
+    /// <summary>The site category of a product: its model's, or its own 1C category when it is in no model (R-24).</summary>
+    public ProductCategoryId PlacementOf(ProductId id)
+        => ModelOfProduct.TryGetValue(id, out var modelId) ? Models[modelId].CategoryId : Products[id].CategoryId;
+
+    /// <summary>1C categories of the model's on-site products that differ from the model's own, by name (R-25).</summary>
+    public IReadOnlyList<string> OneCCategoriesOf(ProductGroupId modelId)
+        => OnSiteMembers(modelId).Select(id => Products[id].CategoryId)
+            .Where(categoryId => categoryId != Models[modelId].CategoryId)
+            .Distinct()
+            .Select(categoryId => CategoryNames.GetValueOrDefault(categoryId) ?? string.Empty)
+            .Where(name => name.Length > 0)
+            .Order(StringComparer.CurrentCulture)
+            .ToList();
 
     public bool IsOnSite(ProductId id) => Products.TryGetValue(id, out var product) && product.IsOnSite;
 
@@ -168,27 +199,3 @@ public sealed class SiteModelState
     private string Combination(ProductId productId, IReadOnlyList<AttributeId> axes)
         => string.Join('|', axes.Select(axis => Signature(productId, axis)));
 }
-
-public sealed record SiteModelProductFacts(
-    ProductId Id,
-    string Name,
-    string Slug,
-    ProductCategoryId CategoryId,
-    string Photo,
-    decimal? RetailPrice,
-    bool InStock,
-    bool ExportToSite,
-    bool IsDeleted,
-    bool IsCategoryShown)
-{
-    /// <summary>Exported from 1C, not deleted, and its category is shown on the site (R-08, R-18).</summary>
-    public bool IsOnSite => ExportToSite && !IsDeleted && IsCategoryShown;
-    public bool HasPhoto => Photo.Length > 0;
-}
-
-/// <summary>A confirmed attribute value of a product; <c>Number</c> holds a number attribute's value as text.</summary>
-public sealed record SiteModelValueFacts(
-    AttributeId AttributeId, short Position, AttributeValueId? ValueId, string Number, bool IsManual);
-
-public sealed record SiteModelAttributeFacts(
-    AttributeId Id, string Code, string Name, bool IsVariantAxis, int SortOrder, AttributeKind Kind);

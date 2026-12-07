@@ -1,3 +1,5 @@
+using IntegrationTests.Platform.Caching;
+using BuildingBlocks.Domain.Identifiers;
 using Ardalis.Result;
 using BuildingBlocks.Application.Results;
 using global::Catalog.Application.Features.Attributes.Commands.UpdateCatalogAttribute;
@@ -58,7 +60,7 @@ public sealed class CatalogFormVersionPostgresTests(CatalogPostgresFixture postg
         int modelId;
         await using (var seed = postgres.CreateContext())
         {
-            var group = ProductGroup.CreateManual(ProductCategoryId.From(CategoryId), "Модель", "model-version",
+            var group = ProductGroup.CreateManual(ProductCategoryId.Create(CategoryId), "Модель", "model-version",
                 DateTimeOffset.UtcNow).Value;
             seed.ProductGroups.Add(group);
             await seed.SaveChangesAsync();
@@ -82,7 +84,7 @@ public sealed class CatalogFormVersionPostgresTests(CatalogPostgresFixture postg
         int attributeId;
         await using (var seed = postgres.CreateContext())
         {
-            await seed.Database.ExecuteSqlRawAsync("""DELETE FROM "CatalogAttributes" WHERE "Code" = 'version-test';""");
+            await seed.Database.ExecuteSqlRawAsync("""DELETE FROM catalog."CatalogAttributes" WHERE "Code" = 'version-test';""");
             var attribute = CatalogAttribute.Create("version-test", "Колір", AttributeKind.Enum, null, "version-test",
                 isFilterable: false, isVariantAxis: false, sortOrder: 1, DateTimeOffset.UtcNow).Value;
             seed.Attributes.Add(attribute);
@@ -104,9 +106,9 @@ public sealed class CatalogFormVersionPostgresTests(CatalogPostgresFixture postg
     {
         await using var seed = postgres.CreateContext();
         await seed.Database.ExecuteSqlRawAsync(
-            """TRUNCATE "CatalogProductGroups", "CategoryFaqItems", "CategoryContents", "ProductCategories" CASCADE;""");
-        seed.Categories.Add(ProductCategory.Create(ProductCategoryId.From(CategoryId), "000005520", "Завіси", "zavisy",
-            CategoryPath.From("n20")).Value);
+            """TRUNCATE catalog."CatalogProductGroups", catalog."CategoryFaqItems", catalog."CategoryContents", catalog."ProductCategories" CASCADE;""");
+        seed.Categories.Add(ProductCategory.Create(ProductCategoryId.Create(CategoryId), "000005520", "Завіси", "zavisy",
+            CategoryPath.Create("n20")).Value);
         await seed.SaveChangesAsync();
     }
 
@@ -124,7 +126,7 @@ public sealed class CatalogFormVersionPostgresTests(CatalogPostgresFixture postg
     {
         await using var db = postgres.CreateContext();
         return await new SetSiteModelTextHandler(db, new TestRepository<ProductGroupText>(db),
-                new SiteModelReader(new SiteModelStateReader(db)), TimeProvider.System)
+                new SiteModelReader(new SiteModelStateReader(db, NoReadCache.Instance)), TimeProvider.System)
             .Handle(new SetSiteModelTextCommand(modelId, "uk",
                 new SetSiteModelTextRequest { ShortDescription = description, Version = version }),
                 CancellationToken.None);

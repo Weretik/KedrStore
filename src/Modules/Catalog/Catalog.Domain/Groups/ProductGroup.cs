@@ -10,7 +10,7 @@ namespace Catalog.Domain.Groups;
 /// Since spec catalog/007 a group is the site <b>model</b>: one site page with its axes and texts, proposed by
 /// automation and accepted by a person.
 /// </summary>
-public class ProductGroup : IAggregateRoot
+public partial class ProductGroup : IAggregateRoot
 {
     public const int NameMaxLength = 300;
     public const int SlugMaxLength = 100;
@@ -104,6 +104,20 @@ public class ProductGroup : IAggregateRoot
             return false;
 
         Name = value;
+        UpdatedAt = now;
+        return true;
+    }
+
+    /// <summary>
+    /// Moves the model to another site category; its products follow it on the site, while each keeps its 1C category
+    /// (spec catalog/007 R-22). Returns whether it changed.
+    /// </summary>
+    public bool ChangeCategory(ProductCategoryId categoryId, DateTimeOffset now)
+    {
+        if (CategoryId == categoryId)
+            return false;
+
+        CategoryId = categoryId;
         UpdatedAt = now;
         return true;
     }

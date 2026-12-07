@@ -69,11 +69,11 @@ public sealed class SyncOneCCategoryJob(IOneCClient oneC, ICatalogRepository<Pro
 
     private async Task EnsureCosmosCategoryAsync(CancellationToken cancellationToken)
     {
-        var cosmosCategoryId = ProductCategoryId.From(options.Value.CosmosCategoryId);
+        var cosmosCategoryId = ProductCategoryId.Create(options.Value.CosmosCategoryId);
         var cosmosRootId = options.Value.CosmosRootCategoryId;
         var existing = (await categoryRepo.ListAsync(new CategoriesByRootSpec(cosmosRootId), cancellationToken))
             .FirstOrDefault(category => category.Id == cosmosCategoryId);
-        var path = CategoryPath.From($"n{cosmosCategoryId.Value}");
+        var path = CategoryPath.Create($"n{cosmosCategoryId.Value}");
         var presentation = ResolvePresentation(cosmosRootId, cosmosCategoryId.Value, CosmosName, path);
         var now = DateTimeOffset.UtcNow;
 
@@ -113,14 +113,15 @@ public sealed class SyncOneCCategoryJob(IOneCClient oneC, ICatalogRepository<Pro
 
         foreach (var item in categoryDtos)
         {
-            ProductCategoryId? parentId = item.ParentId == null ? null : ProductCategoryId.From(item.ParentId.Value);
-            var path = CategoryPath.From(item.Path);
-            var presentation = ResolvePresentation(rootCategoryOneCId, item.Id, item.Name, path);
-
+            ProductCategoryId? parentId = item.ParentId == null ? null : ProductCategoryId.Create(item.ParentId.Value);
+            var path = CategoryPath.Create(item.Path);
             if (existingById.TryGetValue(item.Id, out var existing))
             {
                 var fromOneC = existing.UpdateFromOneC(item.Name, path, parentId, now);
-                var shown = fromOneC.IsSuccess ? ApplyPresentation(existing, presentation) : fromOneC;
+                // The level comes from where the category sits now: a place set by hand wins over 1C (spec 012 MC-09).
+                var shown = fromOneC.IsSuccess
+                    ? ApplyPresentation(existing, ResolvePresentation(rootCategoryOneCId, item.Id, item.Name, existing.Path))
+                    : fromOneC;
                 if (shown.IsFailure)
                 {
                     logger.LogWarning("Skipping category {CategoryId} from 1C: {Error}", item.Id, shown.Error!.Message);
@@ -139,14 +140,14 @@ public sealed class SyncOneCCategoryJob(IOneCClient oneC, ICatalogRepository<Pro
 
             slugs ??= await slugService.LoadAllocatorAsync(CatalogEntityType.Category, cancellationToken);
             var createdCategory = ProductCategory.Create(
-                id: ProductCategoryId.From(item.Id),
+                id: ProductCategoryId.Create(item.Id),
                 productTypeIdOneC: rootCategoryOneCId,
                 name: item.Name,
                 slug: slugs.Allocate(item.Name),
                 path: path,
                 parentId: parentId);
             var presented = createdCategory.IsSuccess
-                ? ApplyPresentation(createdCategory.Value, presentation)
+                ? ApplyPresentation(createdCategory.Value, ResolvePresentation(rootCategoryOneCId, item.Id, item.Name, path))
                 : createdCategory.Error!;
             if (presented.IsFailure)
             {
@@ -164,6 +165,11 @@ public sealed class SyncOneCCategoryJob(IOneCClient oneC, ICatalogRepository<Pro
         if (allowDeletion)
             MarkMissingDeleted(existingById.Values, categoryDtos, rootCategoryOneCId, counters, now);
 
+        // Paths follow the parents: a category moved by hand, a new 1C category under it, and a manual category under
+        // a 1C parent that 1C moved all sit where their parent is now (spec catalog/012 MC-05, MC-09).
+        var tree = await categoryRepo.ListAsync(new WholeCategoryTreeSpec(), cancellationToken);
+        CategoryTreePlacement.Rebuild([.. tree, .. created], now);
+
         if (created.Count > 0)
             await categoryRepo.AddRangeAsync(created, cancellationToken);
 
@@ -171,20 +177,20 @@ public sealed class SyncOneCCategoryJob(IOneCClient oneC, ICatalogRepository<Pro
     }
 
     /// <summary>
-    /// A new category takes its parent's «show on site» value; a new top category is shown only in the hardware root
-    /// (spec catalog/007 R-18). Parents come first by path, so a new child of a new parent sees the parent's value.
+    /// A new category takes its parent's «show on site» value (a new top category is shown only in the hardware root,
+    /// spec catalog/007 R-18) and its parent's «Закрити від пошуку» (spec catalog/011 R-01). Parents come first by path,
+    /// so a new child of a new parent sees the parent's values.
     /// </summary>
     private static void InheritSiteVisibility(IReadOnlyList<ProductCategory> created,
         IReadOnlyDictionary<int, ProductCategory> existingById, bool isHardwareRoot, DateTimeOffset now)
     {
-        var shown = existingById.Values.ToDictionary(category => category.Id, category => category.IsShownOnSite);
+        var parents = existingById.Values.ToDictionary(category => category.Id);
         foreach (var category in created.OrderBy(category => category.Path.Value.Length))
         {
-            var isShown = category.ParentId is { } parentId && shown.TryGetValue(parentId, out var parentShown)
-                ? parentShown
-                : isHardwareRoot;
-            category.SetShownOnSite(isShown, now);
-            shown[category.Id] = isShown;
+            var parent = category.ParentId is { } parentId ? parents.GetValueOrDefault(parentId) : null;
+            category.SetShownOnSite(parent?.IsShownOnSite ?? isHardwareRoot, now);
+            category.SetClosedFromSearch(parent?.IsClosedFromSearch ?? false, now);
+            parents[category.Id] = category;
         }
     }
 
@@ -193,7 +199,8 @@ public sealed class SyncOneCCategoryJob(IOneCClient oneC, ICatalogRepository<Pro
     {
         // Root and manual groups are part of categoryDtos, so they are never missing.
         var receivedIds = categoryDtos.Select(category => category.Id).ToHashSet();
-        var active = existing.Where(category => !category.IsDeleted).ToList();
+        // A category made by hand is never in 1C and never deleted by the sync (spec catalog/012 MC-05).
+        var active = existing.Where(category => !category.IsDeleted && !category.IsManual).ToList();
         var missing = active.Where(category => !receivedIds.Contains(category.Id.Value)).ToList();
 
         if (!MassDeletionGuard.Allows(active.Count, missing.Count))
@@ -229,4 +236,10 @@ public sealed class SyncOneCCategoryJob(IOneCClient oneC, ICatalogRepository<Pro
             presentation.ShortNameRu,
             presentation.SortOrder,
             presentation.Level);
+
+    /// <summary>Every category, deleted ones included, tracked, for rebuilding the paths.</summary>
+    private sealed class WholeCategoryTreeSpec : Specification<ProductCategory>
+    {
+        public WholeCategoryTreeSpec() => Query.IgnoreQueryFilters();
+    }
 }

@@ -12,7 +12,7 @@ internal sealed class OrderCreationStore(SalesDbContext dbContext, OutboxWriter 
     : IOrderCreationStore
 {
     public Task<bool> CounterpartyExistsAsync(string counterpartyId, CancellationToken cancellationToken)
-        => dbContext.Counterparties.AnyAsync(counterparty => counterparty.Id == counterpartyId && !counterparty.IsDeleted, cancellationToken);
+        => dbContext.Counterparties.AnyAsync(counterparty => counterparty.Id == CounterpartyId.FromStorage(counterpartyId) && !counterparty.IsDeleted, cancellationToken);
 
     public async Task<CreateOrderIdempotencyRecord?> FindIdempotencyRecordAsync(string operation, string idempotencyKey, CancellationToken cancellationToken)
     {
@@ -35,17 +35,18 @@ internal sealed class OrderCreationStore(SalesDbContext dbContext, OutboxWriter 
             : new CreateOrderIdempotencyRecord(row.Record.Operation, row.Record.IdempotencyKey, row.Record.RequestHash,
                 row.Record.OrderId, row.OrderNumber,
                 OrderOneCQueries.OneC(row.OneCDocumentNumber, row.OneCRejection, row.Message).Status,
-                row.Record.CreatedAtUtc, row.Record.ExpiresAtUtc);
+                row.Record.CreatedAtUtc, row.Record.ExpiresAtUtc, row.Record.CheckoutId);
     }
 
     public async Task<bool> PersistAsync(
-        Order order,
+        IReadOnlyList<Order> orders,
         Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
         CancellationToken cancellationToken)
     {
+        ArgumentOutOfRangeException.ThrowIfZero(orders.Count);
         try
         {
-            await PersistInTransactionAsync(order, idempotencyRecordFactory, cancellationToken);
+            await PersistInTransactionAsync(orders, idempotencyRecordFactory, cancellationToken);
             return true;
         }
         catch (DbUpdateException error) when (UniqueViolation.Is(error))
@@ -55,8 +56,46 @@ internal sealed class OrderCreationStore(SalesDbContext dbContext, OutboxWriter 
         }
     }
 
+    public async Task AddFromOutboxAsync(Order order, CancellationToken cancellationToken)
+    {
+        // Inside the dispatch transaction EF Core saves under a savepoint, so a failed save leaves the batch usable.
+        await dbContext.Orders.AddAsync(order, cancellationToken);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            dbContext.Entry(order).State = EntityState.Detached;
+            foreach (var line in order.Lines)
+                dbContext.Entry(line).State = EntityState.Detached;
+            throw;
+        }
+
+        AssignNumberAndQueue(order);
+    }
+
+    /// <summary>Spec sales/010 R-05: the two orders of a split checkout name each other for 1C once both have numbers.</summary>
+    private static void LinkCheckoutPairs(IReadOnlyList<Order> orders)
+    {
+        if (orders.Count < 2)
+            return;
+        foreach (var order in orders)
+        {
+            var pair = string.Join(", ", orders.Where(other => other != order).Select(other => other.OrderNumber));
+            order.LinkCheckoutPair(pair).ThrowIfFailure();
+        }
+    }
+
+    private void AssignNumberAndQueue(Order order)
+    {
+        order.AssignOrderNumber($"SO-{order.CreatedAt:yyyyMMdd}-{order.Id.Value}");
+        // Platform spec 006, R-010: the 1C delivery is stored with the order; the scheduled dispatch sends it.
+        outbox.Add(dbContext, new OrderPlaced(order.Id.Value), order.OneCMessageId);
+    }
+
     private async Task PersistInTransactionAsync(
-        Order order,
+        IReadOnlyList<Order> orders,
         Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
         CancellationToken cancellationToken)
     {
@@ -65,20 +104,21 @@ internal sealed class OrderCreationStore(SalesDbContext dbContext, OutboxWriter 
         await dbContext.OrderIdempotencyRecords
             .Where(record => record.ExpiresAtUtc <= clock.GetUtcNow())
             .ExecuteDeleteAsync(cancellationToken);
-        await dbContext.Orders.AddAsync(order, cancellationToken);
+        await dbContext.Orders.AddRangeAsync(orders, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        order.AssignOrderNumber($"SO-{order.CreatedAt:yyyyMMdd}-{order.Id.Value}");
+        foreach (var order in orders)
+            AssignNumberAndQueue(order);
+        LinkCheckoutPairs(orders);
 
-        var idempotency = idempotencyRecordFactory(order.Id);
-        // Platform spec 006, R-010: the 1C delivery is stored with the order; the scheduled dispatch sends it.
-        outbox.Add(dbContext, new OrderPlaced(order.Id.Value), order.OneCMessageId);
+        var idempotency = idempotencyRecordFactory(orders[0].Id);
         await dbContext.OrderIdempotencyRecords.AddAsync(new OrderIdempotencyRecord
         {
             Operation = idempotency.Operation,
             IdempotencyKey = idempotency.IdempotencyKey,
             RequestHash = idempotency.RequestHash,
             OrderId = idempotency.OrderId,
+            CheckoutId = idempotency.CheckoutId,
             CreatedAtUtc = idempotency.CreatedAtUtc,
             ExpiresAtUtc = idempotency.ExpiresAtUtc
         }, cancellationToken);

@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using BuildingBlocks.Domain.Monetary;
 using Catalog.Contracts.Sales;
 using Sales.Application.Abstractions.Orders;
 using Sales.Application.Features.OrderWorkspace.Shared;
+using Sales.Domain.Orders.Errors;
 using Sales.Domain.Orders.Pricing;
 using Sales.Application.Abstractions.Workspace.Pricing;
 using Sales.Application.Abstractions.Workspace.Drafts;
@@ -15,15 +17,12 @@ internal sealed class AdminWorkspacePricing(ICatalogSalesReader catalog, Custome
     internal async Task<IReadOnlyList<WorkspaceDraftQuotedLine>> DescribeDraftLinesAsync(
         IReadOnlyCollection<OrderDraftLine> lines, CancellationToken ct)
     {
-        var ids = lines.Select(x => int.TryParse(x.ProductId, out var id) ? id : -1)
-            .Where(x => x is > 0 and <= 1_000_000_000).Distinct().ToArray();
+        var ids = lines.Select(x => x.ProductId.Value).Distinct().ToArray();
         var products = (await catalog.GetProductsAsync(ids, ct)).ToDictionary(x => x.Id, x => x.Name);
         return lines.Select(x =>
         {
-            string? name = null;
-            if (int.TryParse(x.ProductId, out var id))
-                products.TryGetValue(id, out name);
-            return new WorkspaceDraftQuotedLine(x.ProductId, name, x.Quantity, null, null, x.PriceAdjustment, null);
+            products.TryGetValue(x.ProductId.Value, out var name);
+            return new WorkspaceDraftQuotedLine(x.ProductId.ToString(), name, x.Quantity, null, null, x.PriceAdjustment, null, null, null, null, null);
         }).ToArray();
     }
 
@@ -52,6 +51,8 @@ internal sealed class AdminWorkspacePricing(ICatalogSalesReader catalog, Custome
             return WorkspaceErrors.ProductNotFound();
 
         var quoteLines = new List<WorkspaceQuoteLine>(request.Lines.Count);
+        var amounts = new List<Money>(request.Lines.Count);
+        var adjustments = new List<Money>(request.Lines.Count);
         foreach (var line in request.Lines)
         {
             var product = products[int.Parse(line.ProductId, CultureInfo.InvariantCulture)];
@@ -59,17 +60,34 @@ internal sealed class AdminWorkspacePricing(ICatalogSalesReader catalog, Custome
                 line.PriceAdjustment);
             if (priced.IsFailure)
                 return priced.Error!;
-            quoteLines.Add(new WorkspaceQuoteLine(line.ProductId, product.Name, line.Quantity, priced.Value.UnitPrice,
-                priced.Value.LineAmount, priced.Value.BaseUnitPrice, line.PriceAdjustment));
+            var value = priced.Value;
+            quoteLines.Add(new WorkspaceQuoteLine(line.ProductId, product.Name, line.Quantity, value.UnitPrice.Amount,
+                value.LineAmount.Amount, value.BaseUnitPrice.Amount, line.PriceAdjustment, value.LineAmount.Currency.Value,
+                product.PriceTypeId, product.PriceTypeName, product.RuleCategoryId));
+            amounts.Add(value.LineAmount);
+            var adjustment = Money.Create(line.PriceAdjustment, value.LineAmount.Currency).Value.Multiply(line.Quantity);
+            if (adjustment.IsFailure)
+                return OrderPricingErrors.AmountOverflow();
+            adjustments.Add(adjustment.Value);
         }
 
-        var total = OrderLinePricing.Total(quoteLines.Select(line => line.LineAmount));
-        if (total.IsFailure)
-            return total.Error!;
+        var totals = OrderLinePricing.Totals(amounts);
+        if (totals.IsFailure)
+            return totals.Error!;
+        var adjustmentTotals = OrderLinePricing.Totals(adjustments);
+        if (adjustmentTotals.IsFailure)
+            return adjustmentTotals.Error!;
+        var currencyTotals = totals.Value.Amounts
+            .Select(total => new WorkspaceCurrencyTotal(total.Currency.Value, total.Amount,
+                adjustmentTotals.Value.For(total.Currency).Amount))
+            .ToArray();
+        // Spec sales/010 R-04: a line that changes currency changes the quote, so the checkout sees a new fingerprint.
         var canonical = string.Join("|", quoteLines.OrderBy(x => x.ProductId, StringComparer.Ordinal)
             .Select(x => string.Create(CultureInfo.InvariantCulture,
-                $"{x.ProductId}:{x.Quantity}:{x.BaseUnitPrice:0.00##}:{x.PriceAdjustment:0.00}")));
+                $"{x.ProductId}:{x.Quantity}:{x.BaseUnitPrice:0.00##}:{x.PriceAdjustment:0.00}:{x.Currency}")));
         var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{counterpartyId}|{canonical}")));
-        return new WorkspaceQuote(counterpartyId, quoteLines, total.Value, fingerprint);
+        // The mobile app reads the legacy total as hryvnias, so it holds only the hryvnia lines (spec sales/010 R-12).
+        return new WorkspaceQuote(counterpartyId, quoteLines, totals.Value.For(CurrencyCode.Uah).Amount, fingerprint,
+            currencyTotals);
     }
 }

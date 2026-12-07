@@ -26,12 +26,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Check documentation links
         run: python3 tools/docs/check_doc_links.py
+
+      - name: Check the module and feature maps
+        run: python3 tools/docs/check_module_maps.py
+
+      - name: Test the agent guard hook
+        run: node --test .claude/hooks/guard.test.mjs
 
       - name: Test the test selection
         run: python3 -m unittest discover -s tools/ci
@@ -48,7 +54,7 @@ jobs:
           fi
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -111,7 +117,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Auth to Google Cloud
         uses: google-github-actions/auth@v3

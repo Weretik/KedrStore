@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Identifiers;
 using Ardalis.Result;
 using IntegrationTests.TestSupport.Database;
 using Microsoft.EntityFrameworkCore;
@@ -106,10 +107,13 @@ public sealed class AdminOrderCreationPostgresTests(SalesPostgresFixture postgre
             return Task.FromResult<CreateOrderIdempotencyRecord?>(null);
         }
 
-        public Task<bool> PersistAsync(Order order,
+        public Task<bool> PersistAsync(IReadOnlyList<Order> orders,
             Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
             CancellationToken cancellationToken)
-            => inner.PersistAsync(order, idempotencyRecordFactory, cancellationToken);
+            => inner.PersistAsync(orders, idempotencyRecordFactory, cancellationToken);
+
+        public Task AddFromOutboxAsync(Order order, CancellationToken cancellationToken)
+            => inner.AddFromOutboxAsync(order, cancellationToken);
     }
 
     private ServiceProvider BuildProvider()
@@ -129,8 +133,8 @@ public sealed class AdminOrderCreationPostgresTests(SalesPostgresFixture postgre
     private async Task ResetDatabaseAsync()
     {
         await using var db = postgres.CreateContext();
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderSyncRetryAudits\"");
-        await db.Database.ExecuteSqlRawAsync("DELETE FROM \"OrderIdempotencyRecords\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderSyncRetryAudits\"");
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OrderIdempotencyRecords\"");
         await db.Database.ExecuteSqlRawAsync("DELETE FROM sales.\"OutboxMessages\"");
         await db.Orders.ExecuteDeleteAsync();
         await db.OrderDrafts.ExecuteDeleteAsync();
@@ -142,11 +146,11 @@ public sealed class AdminOrderCreationPostgresTests(SalesPostgresFixture postgre
         await using var db = postgres.CreateContext();
         db.Counterparties.Add(Counterparty.Create(
             counterpartyId,
-            Guid.NewGuid(),
+            UserId.FromStorage(Guid.NewGuid()),
             "Create order customer",
             "create-order@example.com",
             "+380000000000",
-            1,
+            PriceTypeId.FromStorage(1),
             DateTimeOffset.UtcNow).Value);
         await db.SaveChangesAsync();
     }

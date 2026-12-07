@@ -260,10 +260,11 @@ public sealed class AdminOrderApiTests
             => Task.FromResult(state.IdempotencyRecords.GetValueOrDefault(idempotencyKey));
 
         public Task<bool> PersistAsync(
-            Order order,
+            IReadOnlyList<Order> orders,
             Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
             CancellationToken cancellationToken)
         {
+            var order = Assert.Single(orders);
             typeof(Order).GetProperty("Id", BindingFlags.Instance | BindingFlags.Public)!
                 .SetValue(order, OrderId.Create(42));
             state.Persisted = true;
@@ -273,6 +274,8 @@ public sealed class AdminOrderApiTests
             state.IdempotencyRecords[record.IdempotencyKey] = record;
             return Task.FromResult(true);
         }
+
+        public Task AddFromOutboxAsync(Order order, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class TestOrderProductReader : IOrderProductReader

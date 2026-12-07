@@ -11,7 +11,8 @@ public sealed record CompanyContactsValues(
     string ViberPhone,
     string MapUrl,
     string CityUk,
-    string CityRu);
+    string CityRu,
+    CompanyStoreValues? Store = null);
 
 /// <summary>
 /// The company's public contacts: the sales phone, email, messengers, map, and city that every site page
@@ -24,7 +25,7 @@ public sealed partial class CompanyContacts : IAggregateRoot
     public const int UrlMaxLength = 500;
     public const int CityMaxLength = 80;
 
-    public int Id { get; private set; }
+    public CompanyContactsId Id { get; private set; }
 
     /// <summary>Ukrainian number in E.164, for example <c>+380681234567</c>; the site formats it.</summary>
     public string SalesPhone { get; private set; } = null!;
@@ -36,6 +37,8 @@ public sealed partial class CompanyContacts : IAggregateRoot
     public string MapUrl { get; private set; } = null!;
     public string CityUk { get; private set; } = null!;
     public string CityRu { get; private set; } = null!;
+    /// <summary>The shop's address and opening hours for the <c>LocalBusiness</c> markup (spec content/012 R-02).</summary>
+    public CompanyStore Store { get; private set; } = CompanyStore.Empty();
     public DateTimeOffset UpdatedAt { get; private set; }
 
     /// <summary>Who saved the last change; empty for the row created by the migration.</summary>
@@ -45,7 +48,7 @@ public sealed partial class CompanyContacts : IAggregateRoot
 
     public static DomainResult<CompanyContacts> Create(CompanyContactsValues values, DateTimeOffset now)
     {
-        var contacts = new CompanyContacts { Id = SingletonId };
+        var contacts = new CompanyContacts { Id = CompanyContactsId.Create(SingletonId) };
         var applied = contacts.Apply(values, now);
         return applied.IsFailure ? applied.Error! : contacts;
     }
@@ -70,6 +73,8 @@ public sealed partial class CompanyContacts : IAggregateRoot
         var mapUrl = checks.Take(Checked(values.MapUrl, nameof(MapUrl), UrlMaxLength, IsValidHttpsUrl));
         var cityUk = checks.Take(Checked(values.CityUk, nameof(CityUk), CityMaxLength, _ => true));
         var cityRu = checks.Take(Checked(values.CityRu, nameof(CityRu), CityMaxLength, _ => true));
+        // An older admin form sends no shop; it then stays as it is (spec content/012 R-02).
+        var store = values.Store is { } typed ? checks.Take(CompanyStore.Create(typed)) : Store;
         if (checks.Error is { } error)
             return error;
 
@@ -80,6 +85,7 @@ public sealed partial class CompanyContacts : IAggregateRoot
         MapUrl = mapUrl;
         CityUk = cityUk;
         CityRu = cityRu;
+        Store = store;
         UpdatedAt = now;
         return DomainResult.Success();
     }
