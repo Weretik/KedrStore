@@ -6,15 +6,15 @@ The search title and description, in Ukrainian and Russian, of the site pages th
 
 ## Structure and relationships
 
-[PageSeo](../../../../src/Content/Content.Domain/Seo/PageSeo.cs) is one row per edited page, keyed by a name from [SitePages](../../../../src/Content/Content.Domain/Seo/SitePages.cs) (the list and its menu order). Values are trimmed and a blank one is stored as null. Handlers live in `Features/SiteSeo/{Public,Admin}`; the first save of a page creates its row.
+[PageSeo](../../../../src/Modules/Content/Content.Domain/Seo/PageSeo.cs) is one row per edited page, keyed by a name from [SitePages](../../../../src/Modules/Content/Content.Domain/Seo/SitePages.cs) (the list and its menu order). Values are trimmed and a blank one is stored as null. Handlers live in `Features/SiteSeo/{Public,Admin}`; the first save of a page creates its row.
 
 ## Code structure
 
 ```text
-src/Content/
+src/Modules/Content/
 ├── Content.Api/
-│   ├── Controllers/PageSeoController.cs        # public GET {lang}/page-seo
-│   ├── Controllers/AdminPageSeoController.cs   # GET list, PUT {page}
+│   ├── Endpoints/SiteSeo/ public group        # public GET {lang}/page-seo
+│   ├── Endpoints/SiteSeo/ admin group   # GET list, PUT {page}
 │   └── SiteSeo/PageSeoResponses.cs              # payloads and mapping
 ├── Content.Application/Features/SiteSeo/
 │   ├── Common/PageSeoDtos.cs
@@ -32,10 +32,10 @@ Table `content."PageSeo"`; see the [database map](../../architecture/data-model/
 
 ## Tests
 
-- Unit: [PageSeoTests](../../../../tests/UnitTests/Content/PageSeoTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~PageSeoTests"`.
-- Integration: [HTTP, access, validation](../../../../tests/IntegrationTests/Content/PageSeoApiTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~PageSeo"`.
+- Unit: [PageSeoTests](../../../../tests/UnitTests/Content/Pages/PageSeoTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~PageSeoTests"`.
+- Integration: [HTTP, access, validation](../../../../tests/IntegrationTests/Content/Seo/PageSeoApiTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~PageSeo"`.
 
 ## Related sources
 
 - [Specification](../../specs/content/010-page-seo/README.md)
-- [Contract](../../contracts/content/page-seo.openapi.yaml)
+- [Contract](../../contracts/openapi.json)

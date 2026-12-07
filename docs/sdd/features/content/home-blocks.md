@@ -6,9 +6,9 @@ The two editable lists of the site home page: the FAQ (question and answer in Uk
 
 ## Structure and relationships
 
-[HomeFaqItem](../../../../src/Content/Content.Domain/Home/HomeFaqItem.cs) and [HomeBrand](../../../../src/Content/Content.Domain/Home/HomeBrand.cs) are separate aggregates with a position. A brand stores `LogoMediaFileId` (a value, not a foreign key); its URL comes through the shared port [IMediaImageReader](../../../../src/Content/Content.Application/Contracts/MediaLibrary/IMediaImageReader.cs), the same one the gallery uses. A brand whose logo file was deleted is hidden on the site and marked `logoMissing` in the admin.
+[HomeFaqItem](../../../../src/Modules/Content/Content.Domain/Home/HomeFaqItem.cs) and [HomeBrand](../../../../src/Modules/Content/Content.Domain/Home/HomeBrand.cs) are separate aggregates with a position. A brand stores `LogoMediaFileId` (a value, not a foreign key); its URL comes through the shared port [IMediaImageReader](../../../../src/Modules/Content/Content.Application/Abstractions/Media/IMediaImageReader.cs), the same one the gallery uses. A brand whose logo file was deleted is hidden on the site and marked `logoMissing` in the admin.
 
-Handlers live in `Features/Home/{Public,Admin}`; every admin change answers with both lists ([HomeAdminBlocks](../../../../src/Content/Content.Application/Features/Home/Common/HomeAdminBlocks.cs)):
+Handlers live in `Features/Home/{Public,Admin}`; every admin change answers with both lists ([HomeAdminBlocks](../../../../src/Modules/Content/Content.Application/Features/Home/Shared/HomeAdminBlocks.cs)):
 
 - FAQ: create (to the end), update, delete, reorder (a stale list answers 409);
 - brands: the same, and a logo that is not in the library answers 400.
@@ -16,10 +16,10 @@ Handlers live in `Features/Home/{Public,Admin}`; every admin change answers with
 ## Code structure
 
 ```text
-src/Content/
+src/Modules/Content/
 ├── Content.Api/
-│   ├── Controllers/HomeBlocksController.cs        # public GET {lang}/home
-│   ├── Controllers/AdminHomeBlocksController.cs   # GET; faq, faq/{id}, faq/order; brands, brands/{id}, brands/order
+│   ├── Endpoints/Home/ public group        # public GET {lang}/home
+│   ├── Endpoints/Home/ admin group   # GET; faq, faq/{id}, faq/order; brands, brands/{id}, brands/order
 │   └── Home/HomeResponses.cs                      # responses, requests, mapping
 ├── Content.Application/Features/Home/
 │   ├── Common/                                    # DTOs, admin loader and reorder helper, validators
@@ -38,11 +38,11 @@ Tables `content."HomeFaqItems"` and `content."HomeBrands"`; see the [database ma
 
 ## Tests
 
-- Unit: [HomeBlocksTests](../../../../tests/UnitTests/Content/HomeBlocksTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~UnitTests.Content"`.
-- Integration: [HTTP, access, FAQ and brand editing](../../../../tests/IntegrationTests/Content/HomeBlocksApiTests.cs), [PostgreSQL seed](../../../../tests/IntegrationTests/Content/HomeBlocksPostgresTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~IntegrationTests.Content"`.
+- Unit: [HomeBlocksTests](../../../../tests/UnitTests/Content/Pages/HomeBlocksTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~UnitTests.Content"`.
+- Integration: [HTTP, access, FAQ and brand editing](../../../../tests/IntegrationTests/Content/Pages/HomeBlocksApiTests.cs), [PostgreSQL seed](../../../../tests/IntegrationTests/Content/Pages/HomeBlocksPostgresTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~IntegrationTests.Content"`.
 
 ## Related sources
 
 - [Specification](../../specs/content/006-home-blocks/README.md)
-- [Contract](../../contracts/content/home.openapi.yaml)
+- [Contract](../../contracts/openapi.json)
 - [Site gallery](gallery.md) (shares the media picture port)

@@ -1,6 +1,6 @@
 # Refresh the site now
 
-**Status:** implemented. **Spec:** [Content 007](../../specs/content/007-admin-polish/README.md). **Contract:** [site refresh](../../contracts/content/site-refresh.openapi.yaml).
+**Status:** implemented. **Spec:** [Content 007](../../specs/content/007-admin-polish/README.md). **Contract:** [site refresh](../../contracts/openapi.json).
 
 «Оновити сайт зараз» in the admin. The public site caches content and catalog reads for minutes to hours; this asks it to drop them so the next visit reads fresh data.
 
@@ -11,13 +11,13 @@
 ## Code structure
 
 ```text
-src/Content/
+src/Modules/Content/
 ├── Content.Application/Contracts/Site/ISiteCacheRefresher.cs      # port and SiteRefreshOutcome
 ├── Content.Application/Features/Site/Refresh/                     # RefreshSiteCommand and handler
 ├── Content.Infrastructure/Site/SiteCacheRefresher.cs              # HTTP call with the secret header
 ├── Content.Infrastructure/Site/SiteRevalidationOptions.cs         # SiteRevalidation:Url, Secret, tags
 ├── Content.Api/Site/SiteRefreshResponse.cs
-└── Content.Api/Controllers/AdminSiteRefreshController.cs          # outcome → 200/503/502
+└── Content.Api/Endpoints/Site/RefreshSiteEndpoint.cs           # outcome → 200/503/502
 ```
 
 ## Tests

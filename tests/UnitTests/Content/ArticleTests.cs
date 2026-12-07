@@ -1,8 +1,11 @@
-using BuildingBlocks.Domain.Exceptions;
-using Content.Application.Features.Articles.Admin.Create;
-using Content.Application.Features.Articles.Admin.Update;
-using Content.Application.Features.Articles.Common;
+using BuildingBlocks.Domain.Identifiers;
+using UnitTests.BuildingBlocks.Results;
+using Content.Application.Features.Articles.Commands.CreateArticle;
+using Content.Application.Features.Articles.Commands.UpdateArticle;
+using Content.Application.Features.Articles.Shared;
 using Content.Domain.Articles;
+using Content.Application.Features.Articles.Shared.Reading;
+using Content.Application.Features.Articles.Shared.Writing;
 
 namespace UnitTests.Content;
 
@@ -21,7 +24,7 @@ public sealed class ArticleTests
     [Fact]
     public void Create_KeepsBothLanguagesSortedAndTrimmed()
     {
-        var article = Article.Create("prykhovani-petli", Day, true, Texts("  Петлі  "), Now, " manager@classkedr.com.ua ");
+        var article = Article.Create("prykhovani-petli", Day, true, Texts("  Петлі  "), Now, " manager@classkedr.com.ua ").Value;
 
         Assert.Equal(["ru", "uk"], article.Translations.Select(t => t.Language));
         Assert.Equal("Петлі", article.Text("uk").Title);
@@ -36,27 +39,50 @@ public sealed class ArticleTests
     [InlineData("-start")]
     [InlineData("пробіл")]
     public void Create_RejectsInvalidSlug(string slug)
-        => Assert.Throws<DomainException>(() => Article.Create(slug, Day, true, Texts(), Now, Editor));
+        => DomainAssert.Fails(Article.Create(slug, Day, true, Texts(), Now, Editor));
 
     [Fact]
     public void Update_RequiresEachLanguageOnce()
     {
-        var article = Article.Create("a", Day, true, Texts(), Now, Editor);
+        var article = Article.Create("a", Day, true, Texts(), Now, Editor).Value;
         ArticleText[] onlyUk = [new("uk", "Т", "К", "<p>Т</p>"), new("uk", "Т2", "К", "<p>Т</p>")];
 
-        Assert.Throws<DomainException>(() => article.Update("a", Day, true, onlyUk, Now, Editor));
+        DomainAssert.Fails(article.Update("a", Day, true, onlyUk, Now, Editor));
+    }
+
+    [Fact]
+    public void SeoFields_AreOptionalTrimmedAndLimited_SpecContent012()
+    {
+        ArticleText[] texts =
+        [
+            new("uk", "Петлі", "Коротко.", "<p>Текст</p>", "  Приховані петлі оптом  ", "  "),
+            new("ru", "Петли", "Коротко.", "<p>Текст</p>"),
+        ];
+
+        var article = Article.Create("a", Day, true, texts, Now, Editor).Value;
+
+        Assert.Equal("Приховані петлі оптом", article.Text("uk").SeoTitle);
+        Assert.Null(article.Text("uk").MetaDescription);
+        Assert.Null(article.Text("ru").SeoTitle);
+
+        ArticleText[] tooLong =
+        [
+            new("uk", "Т", "К", "<p>Т</p>", new string('я', ArticleTranslation.SeoTitleMaxLength + 1)),
+            new("ru", "Т", "К", "<p>Т</p>", null, new string('я', ArticleTranslation.MetaDescriptionMaxLength + 1)),
+        ];
+        Assert.Equal("SeoTitle", DomainAssert.Fails(article.Update("a", Day, true, tooLong, Now, Editor)).Field);
     }
 
     [Fact]
     public void Cover_IsALibraryFileAndRemovable()
     {
-        var article = Article.Create("a", Day, true, Texts(), Now, Editor);
+        var article = Article.Create("a", Day, true, Texts(), Now, Editor).Value;
         Assert.Null(article.CoverMediaFileId);
 
-        article.SetCover(42, Now, Editor);
-        Assert.Equal(42, article.CoverMediaFileId);
+        article.SetCover(MediaFileId.FromStorage(42), Now, Editor);
+        Assert.Equal(42, article.CoverMediaFileId?.Value);
         Assert.Null(article.CoverVersion);
-        Assert.Throws<DomainException>(() => article.SetCover(0, Now, Editor));
+        DomainAssert.Fails(article.SetCover(MediaFileId.FromStorage(0), Now, Editor));
 
         article.RemoveCover(Now, "");
         Assert.Null(article.CoverMediaFileId);
@@ -66,10 +92,10 @@ public sealed class ArticleTests
     [Fact]
     public void Cover_SameFileAgainChangesNothing()
     {
-        var article = Article.Create("a", Day, true, Texts(), Now, Editor);
-        article.SetCover(42, Now, Editor);
+        var article = Article.Create("a", Day, true, Texts(), Now, Editor).Value;
+        article.SetCover(MediaFileId.FromStorage(42), Now, Editor);
 
-        article.SetCover(42, Now.AddDays(1), "other@classkedr.com.ua");
+        article.SetCover(MediaFileId.FromStorage(42), Now.AddDays(1), "other@classkedr.com.ua");
 
         Assert.Equal(Now, article.UpdatedAt);
         Assert.Equal(Editor, article.UpdatedBy);
@@ -97,7 +123,7 @@ public sealed class ArticleTests
     {
         var missingRu = new ArticleInput("Bad Slug", Day, true, [new ArticleTextInput("uk", "Т", "К", "<p>Т</p>")]);
 
-        var result = new CreateArticleCommandValidator().Validate(new CreateArticleCommand(missingRu));
+        var result = new CreateArticleValidator().Validate(new CreateArticleCommand(missingRu));
 
         Assert.Contains(result.Errors, e => e.PropertyName == "slug");
         Assert.Contains(result.Errors, e => e.PropertyName == "texts");
@@ -110,7 +136,7 @@ public sealed class ArticleTests
             [new ArticleTextInput("uk", "Т", "К", "<p>Т</p>"), new ArticleTextInput("ru", "Т", "К", "<p>Т</p>")],
             CoverMediaFileId: 5, RemoveCover: true);
 
-        var result = new UpdateArticleCommandValidator().Validate(new UpdateArticleCommand(1, input));
+        var result = new UpdateArticleValidator().Validate(new UpdateArticleCommand(1, input));
 
         Assert.Contains(result.Errors, e => e.PropertyName == "removeCover");
     }
@@ -121,7 +147,7 @@ public sealed class ArticleTests
         var input = new ArticleInput(null, Day, true,
             [new ArticleTextInput("uk", "Т", "К", "<p>Т</p>"), new ArticleTextInput("ru", "Т", "К", "<p>Т</p>")]);
 
-        Assert.True(new CreateArticleCommandValidator().Validate(new CreateArticleCommand(input)).IsValid);
-        Assert.False(new UpdateArticleCommandValidator().Validate(new UpdateArticleCommand(1, input)).IsValid);
+        Assert.True(new CreateArticleValidator().Validate(new CreateArticleCommand(input)).IsValid);
+        Assert.False(new UpdateArticleValidator().Validate(new UpdateArticleCommand(1, input)).IsValid);
     }
 }

@@ -1,13 +1,26 @@
-using Catalog.Application.Features.Products.GetSalesList;
-using Catalog.Application.Integrations.OneC.Options;
+using BuildingBlocks.Domain.Identifiers;
+using Catalog.Application.Features.Products.Queries.GetProductList;
+using Catalog.Application.Features.OneCSync.Mapping;
 using Catalog.Contracts.Pricing;
 using Catalog.Contracts.Products.GetList;
-using Catalog.Domain.Entities;
-using Catalog.Domain.ValueObjects;
-using Catalog.Infrastructure.DataBase;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Categories.Content;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Products.Prices;
+using Catalog.Domain.Slugs;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Groups;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Slugs;
+using Catalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 
 namespace IntegrationTests.Catalog.Persistence;
 
@@ -58,7 +71,7 @@ public sealed class SalesProductListTests
         Assert.All(result.Value.Value, row => Assert.NotNull(row.Price));
     }
 
-    private static GetProductListQueryHandler Handler(CatalogDbContext db) => new(
+    private static GetProductListHandler Handler(CatalogDbContext db) => new(
         db,
         new Snapshot<RootCategoryId>(new RootCategoryId
         {
@@ -74,10 +87,10 @@ public sealed class SalesProductListTests
         var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
-        db.Categories.Add(ProductCategory.Create(ProductCategoryId.From(1), Root, "Root", "root", CategoryPath.Root("1")));
-        db.Categories.Add(ProductCategory.Create(ProductCategoryId.From(2), Root, "Child", "child",
-            CategoryPath.From("n1.n2"), ProductCategoryId.From(1)));
-        db.Categories.Add(ProductCategory.Create(ProductCategoryId.From(3), Root, "Other", "other", CategoryPath.Root("3")));
+        db.Categories.Add(ProductCategory.Create(ProductCategoryId.Create(1), Root, "Root", "root", CategoryPath.Root("1")).Value);
+        db.Categories.Add(ProductCategory.Create(ProductCategoryId.Create(2), Root, "Child", "child",
+            CategoryPath.Create("n1.n2"), ProductCategoryId.Create(1)).Value);
+        db.Categories.Add(ProductCategory.Create(ProductCategoryId.Create(3), Root, "Other", "other", CategoryPath.Root("3")).Value);
 
         AddProduct(db, 11, 1, retail: 10);
         AddProduct(db, 12, 2, retail: 9, wholesale: 6);
@@ -89,15 +102,15 @@ public sealed class SalesProductListTests
 
     private static void AddProduct(CatalogDbContext db, int id, int categoryId, decimal retail, decimal? wholesale = null)
     {
-        var productId = ProductId.From(id);
+        var productId = ProductId.Create(id);
         db.Products.Add(Product.Create(productId, Root, $"Product {id}", $"product-{id}",
-            ProductCategoryId.From(categoryId), DateTimeOffset.UnixEpoch, stock: 5, qtyInPack: 1,
-            isNew: false, isSale: false));
-        db.ProductPrices.Add(ProductPrice.Create(Root, productId, PriceTypeId.From(Retail), new Money(retail, "UAH")));
+            ProductCategoryId.Create(categoryId), DateTimeOffset.UnixEpoch, stock: 5, qtyInPack: 1,
+            isNew: false, isSale: false).Value);
+        db.ProductPrices.Add(ProductPrice.Create(Root, productId, PriceTypeId.Create(Retail), Money.Create(retail, CurrencyCode.Uah).Value).Value);
         if (wholesale is not null)
         {
-            db.ProductPrices.Add(ProductPrice.Create(Root, productId, PriceTypeId.From(Wholesale),
-                new Money(wholesale.Value, "UAH")));
+            db.ProductPrices.Add(ProductPrice.Create(Root, productId, PriceTypeId.Create(Wholesale),
+                Money.Create(wholesale.Value, CurrencyCode.Uah).Value).Value);
         }
     }
 

@@ -1,6 +1,6 @@
 # 006 — Catalog attributes, variant groups, filters, and SEO
 
-**Module:** Catalog. **Status:** phases 1 (model + import), 2 (groups), 3 (admin), and 4 (.NET parser) implemented 2026-11-05; phases 5–7 moved to [spec 007](../007-site-models/README.md) on 2026-11-05 (filters per model, stages 5, 7, and 8). **Date:** 2026-11-05.
+**Module:** Catalog. **Status:** phases 1 (model + import), 2 (groups), 3 (admin), and 4 (.NET parser) implemented 2026-11-05; phases 5–7 moved to [spec 007](../007-site-models/README.md) on 2026-11-05 (filters per model, stages 5, 7, and 8); filters and SEO implemented there on 2026-11-06, only AI drafts (stage 8) remain. **Date:** 2026-11-05.
 
 The owner-facing plan with every decision is the Russian document [«Каталог: атрибути, варіанти, фільтри і SEO — SDD»](https://claude.ai/artifact/5QwjXyutiyQg4FyzhdaPJR). This file is its technical summary and the evidence log. Input files and their description: [docs/catalog-attributes](../../../../catalog-attributes/README.md).
 
@@ -97,7 +97,7 @@ Products get structured attributes (color, size, side, type, material, and so on
 ## Code (phase 1)
 
 ```text
-src/Catalog/
+src/Modules/Catalog/
 ├── Catalog.Domain/
 │   ├── Entities/Attributes/  # CatalogAttribute, AttributeValue, AttributeAlias, CategoryAttribute,
 │   │                         # ProductAttributeValue, ProductAttributeReview (+ reason)
@@ -114,7 +114,7 @@ src/Catalog/
 ## Code (phase 2)
 
 ```text
-src/Catalog/
+src/Modules/Catalog/
 ├── Catalog.Domain/Entities/Groups/   # ProductGroup, ProductGroupMember; CatalogEntityType.ProductGroup = 3
 ├── Catalog.Application/
 │   ├── Groups/                       # ProductGroupBuilder (R-07–R-11), ProductGroupKey, report
@@ -125,12 +125,12 @@ src/Catalog/
     └── Migrations/*_CatalogProductGroups.cs  # new tables only
 ```
 
-Contract: [product-groups.openapi.yaml](../../../contracts/catalog/product-groups.openapi.yaml). The import job ends with the group build, so the existing Cloud Run jobs `catalog-attributes-import-dry-run` and `-apply` also build the groups.
+Contract: [OpenAPI](../../../contracts/openapi.json). The import job ends with the group build, so the existing Cloud Run jobs `catalog-attributes-import-dry-run` and `-apply` also build the groups.
 
 ## Code (phase 3, backend)
 
 ```text
-src/Catalog/
+src/Modules/Catalog/
 ├── Catalog.Domain/Entities/Attributes/  # manual edits: kept automatic value, Decide, EditManually, swatch
 ├── Catalog.Contracts/Attributes/        # panel, dictionary, codes, filters DTOs
 ├── Catalog.Application/Features/
@@ -143,12 +143,12 @@ src/Catalog/
 └── Catalog.Infrastructure/Migrations/*_CatalogAttributesAdmin.cs  # 5 nullable columns, 1 FK
 ```
 
-Contract: [attributes.openapi.yaml](../../../contracts/catalog/attributes.openapi.yaml); `problemsOnly`, `problemReason`, and the row fields in [products.openapi.yaml](../../../contracts/catalog/products.openapi.yaml); counts in [admin-overview.openapi.yaml](../../../contracts/catalog/admin-overview.openapi.yaml).
+Contract: [OpenAPI](../../../contracts/openapi.json); `problemsOnly`, `problemReason`, and the row fields in [OpenAPI](../../../contracts/openapi.json); counts in [OpenAPI](../../../contracts/openapi.json).
 
 ## Code (phase 4)
 
 ```text
-src/Catalog/Catalog.Application/
+src/Modules/Catalog/Catalog.Application/
 ├── Attributes/Recognition/   # port of extract_attributes.py v2.0: dictionary (+ owner decisions), category paths,
 │                             # name observations, product kinds, measurements, base name, CSV-shaped row
 ├── Attributes/Import/RecognizedProductWriter.cs  # shared by the import and the recognizer (values, reviews, filters)

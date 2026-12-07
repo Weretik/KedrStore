@@ -2,15 +2,15 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using IntegrationTests.TestSupport.Api;
-using Media.Application.Contracts.Persistence;
-using Media.Infrastructure.DataBase;
+using Media.Application.Abstractions.Persistence;
+using Media.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Work.Application.Contracts.Persistence;
-using Work.Infrastructure.DataBase;
+using Work.Application.Abstractions.Persistence;
+using Work.Infrastructure.Persistence;
 
 namespace IntegrationTests.Work;
 
@@ -89,7 +89,7 @@ public sealed class WorkApiTests
         Assert.Equal(1, report.GetProperty("openTasks").GetArrayLength());
         var activity = report.GetProperty("activity").EnumerateArray().ToList();
         Assert.Equal(2, activity.Count);
-        var update = activity.Single(entry => entry.GetProperty("operation").GetString() == "Update");
+        var update = activity.Single(entry => entry.GetProperty("operation").GetString() == "updateAdminMediaFolder");
         Assert.Equal("MediaFolders", update.GetProperty("area").GetString());
         Assert.Equal($"id={folderId}", update.GetProperty("target").GetString());
         Assert.Equal(2, update.GetProperty("count").GetInt32());

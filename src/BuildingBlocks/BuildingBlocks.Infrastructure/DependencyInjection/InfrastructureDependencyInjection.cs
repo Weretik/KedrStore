@@ -1,7 +1,6 @@
-﻿using BuildingBlocks.Application.Contracts;
-using BuildingBlocks.Application.Notifications;
-using BuildingBlocks.Infrastructure.DomainEvents;
-using BuildingBlocks.Infrastructure.Services;
+﻿using BuildingBlocks.Application.Users;
+using BuildingBlocks.Infrastructure.Notifications;
+using BuildingBlocks.Infrastructure.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -15,13 +14,8 @@ public static class InfrastructureDependencyInjection
     {
         services.AddTelegramServices(configuration);
 
-        // Domain Events
-        services.AddScoped<IDomainEventContext, EfDomainEventContext>();
-        services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>();
-
         // Identity context services
         services.AddHttpContextAccessor();
-        services.AddScoped<IPermissionService, ClaimPermissionService>();
         services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>();
 
         return services;

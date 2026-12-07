@@ -4,14 +4,14 @@
 
 ~~~text
 HTTP request
-  → Controller binding
+  → Minimal API endpoint binding (request record)
   → ISender.Send(request, cancellationToken)
   → Mediator pipeline
   → Command/query handler
   → Domain + Application abstractions
   → Infrastructure adapter / database
   → Ardalis.Result
-  → HTTP response through ToActionResult
+  → HTTP response through ToHttpResult (errors as ProblemDetails)
 ~~~
 
 ## CQRS rules

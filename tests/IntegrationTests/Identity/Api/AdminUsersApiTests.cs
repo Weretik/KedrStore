@@ -1,9 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Identity.Application.Services;
-using Identity.Domain.Authorization;
-using Identity.Infrastructure.Entities;
+using Identity.Application.Abstractions.Accounts;
+using Identity.Application.Abstractions.Sessions;
+using Identity.Contracts.Users;
+using Identity.Contracts.Authorization;
+using Identity.Infrastructure.Persistence.Roles;
+using Identity.Infrastructure.Persistence.Sessions;
+using Identity.Infrastructure.Persistence.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using IntegrationTests.TestSupport.Database;
@@ -180,6 +184,12 @@ public sealed class AdminUsersApiTests(IdentityPostgresFixture fixture)
             var row = Assert.Single(rows.RootElement.EnumerateArray(), item => item.GetProperty("id").GetGuid() == customer.Id);
             Assert.True(row.GetProperty("isCustomer").GetBoolean());
         }
+
+        // Database rules 2.1: every word counts, in any order.
+        var words = $"{customer.Email[6..12]} {customer.Email[..5].ToLowerInvariant()}";
+        using var byWords = await adminClient.GetAsync($"/api/admin/users/candidates?search={Uri.EscapeDataString(words)}");
+        using (var rows = JsonDocument.Parse(await byWords.Content.ReadAsStringAsync()))
+            Assert.Contains(rows.RootElement.EnumerateArray(), item => item.GetProperty("id").GetGuid() == customer.Id);
 
         using var granted = await adminClient.PostAsJsonAsync($"/api/admin/users/{customer.Id}/staff-access", new
         {

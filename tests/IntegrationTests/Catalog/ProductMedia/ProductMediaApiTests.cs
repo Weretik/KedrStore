@@ -1,18 +1,32 @@
+using BuildingBlocks.Domain.Identifiers;
+using Catalog.Application.Features.Products.Shared;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Catalog.Application.Contracts.Persistence;
-using Catalog.Application.Contracts.Projections;
-using Catalog.Domain.Entities;
-using Catalog.Domain.ValueObjects;
-using Catalog.Infrastructure.DataBase;
+using Catalog.Application.Abstractions.Persistence;
+using Catalog.Application.Abstractions.Persistence;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Categories.Content;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Products.Prices;
+using Catalog.Domain.Slugs;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Groups;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Slugs;
+using Catalog.Infrastructure.Persistence;
 using IntegrationTests.Identity.Avatars;
 using IntegrationTests.Media;
 using IntegrationTests.TestSupport.Api;
-using Media.Application.Contracts.Persistence;
-using Media.Application.Contracts.Storage;
-using Media.Infrastructure.DataBase;
+using Media.Application.Abstractions.Persistence;
+using Media.Application.Abstractions.Storage;
+using Media.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -81,7 +95,7 @@ public sealed class ProductMediaApiTests
 
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/admin/media/files/{b.Id}")).StatusCode);
         var product = await ReloadAsync(catalog);
-        Assert.Equal([a.Id], product.Photos.Select(link => link.MediaFileId));
+        Assert.Equal([a.Id], product.Photos.Select(link => link.MediaFileId.Value));
         Assert.Equal(a.Url, product.Photo);
     }
 
@@ -95,13 +109,31 @@ public sealed class ProductMediaApiTests
         using var list = JsonDocument.Parse(await manager.GetStringAsync("/api/admin/products?withoutPhoto=true"));
 
         var ids = list.RootElement.GetProperty("value").EnumerateArray().Select(row => row.GetProperty("id").GetInt32());
-        Assert.Equal([732], ids);
+        Assert.Equal([732, 733], ids);
+    }
+
+    [Theory]
+    [InlineData("withoutPhoto=true&hasStock=true", new[] { 732 })]
+    [InlineData("withoutPhoto=true&hasStock=false", new[] { 733 })]
+    [InlineData("hasStock=true", new[] { 731, 732 })]
+    public async Task AdminList_HasStock_FiltersByActualStock(string query, int[] expected)
+    {
+        await using var catalog = SeedCatalog();
+        using var factory = CreateFactory(catalog, new FakeMediaStorage());
+        using var manager = factory.CreateClientWithRole("Manager");
+
+        using var list = JsonDocument.Parse(await manager.GetStringAsync($"/api/admin/products?{query}"));
+
+        var rows = list.RootElement.GetProperty("value").EnumerateArray().ToList();
+        Assert.Equal(expected, rows.Select(row => row.GetProperty("id").GetInt32()));
+        Assert.All(rows, row => Assert.Equal(row.GetProperty("id").GetInt32() == 733 ? 0m : 5m,
+            row.GetProperty("stock").GetDecimal()));
     }
 
     private static async Task<Product> ReloadAsync(CatalogDbContext catalog)
     {
         catalog.ChangeTracker.Clear();
-        return await catalog.Products.SingleAsync(product => product.Id == ProductId.From(731));
+        return await catalog.Products.SingleAsync(product => product.Id == ProductId.Create(731));
     }
 
     private static async Task<(long Id, string Url)> UploadAsync(HttpClient client, string fileName)
@@ -125,15 +157,18 @@ public sealed class ProductMediaApiTests
     {
         var db = new CatalogDbContext(new DbContextOptionsBuilder<CatalogDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-        db.Categories.Add(ProductCategory.Create(ProductCategoryId.From(10), "000005513", "Завіси", "zavisy",
-            CategoryPath.From("n10")));
-        foreach (var (id, photo) in new[] { (731, "https://images-kedr.cdn.express/products/731.jpg"), (732, "") })
+        db.Categories.Add(ProductCategory.Create(ProductCategoryId.Create(10), "000005513", "Завіси", "zavisy",
+            CategoryPath.Create("n10")).Value);
+        foreach (var (id, photo, stock) in new[]
+                 {
+                     (731, "https://images-kedr.cdn.express/products/731.jpg", 5m), (732, "", 5m), (733, "", 0m)
+                 })
         {
-            var product = Product.Create(ProductId.From(id), "000005513", $"Завіса {id}", $"zavisa-{id}",
-                ProductCategoryId.From(10), Now, 5, 1, false, false, true);
+            var product = Product.Create(ProductId.Create(id), "000005513", $"Завіса {id}", $"zavisa-{id}",
+                ProductCategoryId.Create(10), Now, stock, 1, false, false, true).Value;
             db.Products.Add(product);
             db.ProductListProjections.Add(ProductListProjection.Create(product.Id, product.Name, product.Name,
-                product.ProductSlug, photo, ProductCategoryId.From(10), "zavisy", inStock: true, isSale: false,
+                product.ProductSlug, photo, ProductCategoryId.Create(10), "zavisy", inStock: true, isSale: false,
                 isNew: false, exportToSite: true, retailPrice: 100));
         }
 

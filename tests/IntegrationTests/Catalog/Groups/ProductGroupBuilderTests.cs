@@ -1,17 +1,73 @@
+using BuildingBlocks.Domain.Identifiers;
 using Microsoft.EntityFrameworkCore;
-using global::Catalog.Application.Features.Groups.Common;
-using global::Catalog.Application.Features.Groups.Create;
-using global::Catalog.Application.Features.Groups.SetForProduct;
-using global::Catalog.Application.Features.Groups.SetMain;
-using global::Catalog.Application.Slugs;
+using global::Catalog.Application.Features.Groups.Shared;
+using global::Catalog.Application.Features.Groups.Commands.CreateProductGroup;
+using global::Catalog.Application.Features.Groups.Commands.SetProductGroup;
+using global::Catalog.Application.Features.Groups.Commands.SetProductGroupMain;
+using global::Catalog.Application.Features.Slugs.Shared;
 using global::Catalog.Contracts.Groups;
-using global::Catalog.Domain.Entities.Attributes;
-using global::Catalog.Domain.Enums;
-using global::Catalog.Domain.Entities.Groups;
-using global::Catalog.Domain.ValueObjects;
-using global::Catalog.Infrastructure.DataBase;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Infrastructure.Adapters.Media;
+using global::Catalog.Infrastructure.Contracts.Products;
+using global::Catalog.Infrastructure.Contracts.Reference;
+using global::Catalog.Infrastructure.Contracts.Sales;
+using global::Catalog.Infrastructure.DependencyInjection;
+using global::Catalog.Infrastructure.Integrations.Html;
+using global::Catalog.Infrastructure.Integrations.OneC;
+using global::Catalog.Infrastructure.Persistence;
+using global::Catalog.Infrastructure.Persistence.Attributes;
+using global::Catalog.Infrastructure.Persistence.Categories;
+using global::Catalog.Infrastructure.Persistence.Categories.Content;
+using global::Catalog.Infrastructure.Persistence.Groups;
+using global::Catalog.Infrastructure.Persistence.PriceTypes;
+using global::Catalog.Infrastructure.Persistence.Products;
+using global::Catalog.Infrastructure.Persistence.Products.Prices;
+using global::Catalog.Infrastructure.Persistence.Slugs;
+using global::Infrastructure;
 using static IntegrationTests.Catalog.Attributes.AttributeImportTestSupport;
 using static IntegrationTests.Catalog.Import.CatalogImportTestSupport;
+using Catalog.Domain.Groups.Members;
+using Catalog.Domain.Attributes.ValueObjects;
+using Catalog.Domain.Attributes.Enums;
 
 namespace IntegrationTests.Catalog.Groups;
 
@@ -88,7 +144,7 @@ public sealed class ProductGroupBuilderTests
             apply: true);
         Assert.Equal([1, 3], (await MembersAsync(db)).Select(member => member.ProductId.Value));
 
-        var product = await db.Products.SingleAsync(item => item.Id == ProductId.From(3));
+        var product = await db.Products.SingleAsync(item => item.Id == ProductId.Create(3));
         product.MarkDeleted(DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         var report = await GroupBuilder(db).RunAsync(apply: true, CancellationToken.None);
@@ -98,7 +154,7 @@ public sealed class ProductGroupBuilderTests
         Assert.Single(await db.ProductGroups.AsNoTracking().ToListAsync());
         Assert.Equal([1], (await MembersAsync(db)).Select(member => member.ProductId.Value));
 
-        var first = await db.Products.SingleAsync(item => item.Id == ProductId.From(1));
+        var first = await db.Products.SingleAsync(item => item.Id == ProductId.Create(1));
         first.UpdateFromOneC(first.Name, first.CategoryId, 1, exportToSite: false, false, false, DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         var offSite = await GroupBuilder(db).RunAsync(apply: true, CancellationToken.None);
@@ -112,9 +168,9 @@ public sealed class ProductGroupBuilderTests
     public async Task MainProduct_PrefersSiteAndStock_AndPersonsChoiceStaysWhileOnSite()
     {
         await using var db = await CatalogAsync((1, 10), (2, 10), (3, 10));
-        var first = await db.Products.SingleAsync(item => item.Id == ProductId.From(1));
+        var first = await db.Products.SingleAsync(item => item.Id == ProductId.Create(1));
         first.UpdateFromOneC(first.Name, first.CategoryId, 1, exportToSite: false, false, false, DateTimeOffset.UtcNow);
-        (await db.Products.SingleAsync(item => item.Id == ProductId.From(3))).UpdateStock(5);
+        (await db.Products.SingleAsync(item => item.Id == ProductId.Create(3))).UpdateStock(5);
         await db.SaveChangesAsync();
 
         await RunAsync(db, Dictionary, Csv(
@@ -122,7 +178,7 @@ public sealed class ProductGroupBuilderTests
         var group = await db.ProductGroups.AsNoTracking().SingleAsync();
         Assert.Equal(3, group.MainProductId?.Value);
 
-        var setMain = new SetProductGroupMainCommandHandler(db, new TestRepository<ProductGroup>(db),
+        var setMain = new SetProductGroupMainHandler(db, new TestRepository<ProductGroup>(db),
             new ProductGroupReader(db), TimeProvider.System);
         var notOnSite = await setMain.Handle(
             new SetProductGroupMainCommand(group.Id.Value, new SetProductGroupMainRequest { ProductId = 1 }),
@@ -137,7 +193,7 @@ public sealed class ProductGroupBuilderTests
         db.ChangeTracker.Clear();
         Assert.True((await db.ProductGroups.SingleAsync()).IsMainManual);
 
-        var second = await db.Products.SingleAsync(item => item.Id == ProductId.From(2));
+        var second = await db.Products.SingleAsync(item => item.Id == ProductId.Create(2));
         second.UpdateFromOneC(second.Name, second.CategoryId, 1, exportToSite: false, false, false, DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         await GroupBuilder(db).RunAsync(apply: true, CancellationToken.None);
@@ -157,7 +213,7 @@ public sealed class ProductGroupBuilderTests
 
         var report = await RunAsync(db, Dictionary, Csv3("L"), apply: true);
         Assert.Equal(2, report.Groups.ProductsWithSameVariants);
-        var review = await db.ProductAttributeReviews.SingleAsync(item => item.ProductId == ProductId.From(1));
+        var review = await db.ProductAttributeReviews.SingleAsync(item => item.ProductId == ProductId.Create(1));
         var reason = Assert.Single(review.Reasons);
         Assert.Equal(AttributeReviewReason.SameVariants, reason.Code);
         Assert.Contains("#2", reason.Text, StringComparison.Ordinal);
@@ -171,11 +227,11 @@ public sealed class ProductGroupBuilderTests
 
         await RunAsync(db, Dictionary, Csv3("R"), apply: true);
         var fixedReview = await db.ProductAttributeReviews.AsNoTracking()
-            .SingleAsync(item => item.ProductId == ProductId.From(2));
+            .SingleAsync(item => item.ProductId == ProductId.Create(2));
         Assert.Empty(fixedReview.Reasons);
         Assert.Equal(AttributeReviewState.Clear, fixedReview.State);
         var accepted = await db.ProductAttributeReviews.AsNoTracking()
-            .SingleAsync(item => item.ProductId == ProductId.From(1));
+            .SingleAsync(item => item.ProductId == ProductId.Create(1));
         Assert.Equal(AttributeReviewState.Accepted, accepted.State);
     }
 
@@ -188,8 +244,8 @@ public sealed class ProductGroupBuilderTests
         await RunAsync(db, Dictionary, csv, apply: true);
         var handle = (await db.ProductGroups.AsNoTracking().SingleAsync(group => group.Name == "Ручка")).Id;
 
-        var create = new CreateProductGroupCommandHandler(db, new TestRepository<ProductGroup>(db), new SlugService(db),
-            Pins(db), GroupBuilder(db), new ProductGroupReader(db), TimeProvider.System);
+        var create = new CreateProductGroupHandler(db, new TestRepository<ProductGroup>(db), new SlugService(db),
+            Pins(db), GroupBuilder(db), new ProductGroupReader(db), TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
         var created = await create.Handle(new CreateProductGroupCommand(new CreateProductGroupRequest
         {
             CategoryId = 10, Name = "Засувки KEDR", ProductIds = [3, 4]
@@ -204,8 +260,8 @@ public sealed class ProductGroupBuilderTests
         }), CancellationToken.None);
         Assert.False(wrongCategory.IsSuccess);
 
-        var move = new SetProductGroupCommandHandler(db, new TestRepository<ProductGroupMember>(db), Pins(db),
-            GroupBuilder(db), new ProductGroupReader(db), TimeProvider.System);
+        var move = new SetProductGroupHandler(db, new TestRepository<ProductGroupMember>(db), Pins(db),
+            GroupBuilder(db), new ProductGroupReader(db), TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
         var outOfGroups = await move.Handle(new SetProductGroupCommand(2, new SetProductGroupRequest()),
             CancellationToken.None);
         Assert.True(outOfGroups.Value.IsPinned);
@@ -215,8 +271,8 @@ public sealed class ProductGroupBuilderTests
         // the pins.
         await RunAsync(db, Dictionary, csv, apply: true);
         var members = await MembersAsync(db);
-        Assert.Contains(members, member => member.ProductId == ProductId.From(1) && member.GroupId == handle);
-        Assert.Contains(members, member => member.ProductId == ProductId.From(2) && member.IsPinned && member.GroupId == null);
+        Assert.Contains(members, member => member.ProductId == ProductId.Create(1) && member.GroupId == handle);
+        Assert.Contains(members, member => member.ProductId == ProductId.Create(2) && member.IsPinned && member.GroupId == null);
         Assert.Equal(2, members.Count(member => member.GroupId == ProductGroupId.Create(created.Value.Id)));
 
         var back = await move.Handle(new SetProductGroupCommand(2, new SetProductGroupRequest { Automatic = true }),

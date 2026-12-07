@@ -6,33 +6,33 @@ Three read-only endpoints feed the admin home page «Огляд». Each module c
 
 ## Structure and relationships
 
-- Sales: [WorkspaceOverviewReader](../../../../src/Sales/Sales.Infrastructure/Orders/Admin/Read/WorkspaceOverviewReader.cs) counts today's orders (Kyiv day from [WorkspaceDateRange](../../../../src/Sales/Sales.Api/Controllers/WorkspaceDateRange.cs)), drafts and retryable 1C problems, and lists the newest orders.
-- Catalog: [GetAdminCatalogOverviewQueryHandler](../../../../src/Catalog/Catalog.Application/Features/Overview/GetAdminCatalogOverviewQueryHandler.cs) reads the product list projection and category texts with the same «filled» rule as the category list.
-- Content: [GetAdminContentOverviewQueryHandler](../../../../src/Content/Content.Application/Features/Overview/GetAdminContentOverviewQueryHandler.cs) counts article drafts, legacy covers and document drafts.
+- Sales: [WorkspaceOverviewReader](../../../../src/Modules/Sales/Sales.Infrastructure/Orders/Admin/Read/WorkspaceOverviewReader.cs) counts today's orders (Kyiv day from [WorkspaceDateRange](../../../../src/Modules/Sales/Sales.Application/Features/OrderWorkspace/Shared/WorkspaceDateRange.cs)), drafts and retryable 1C problems, and lists the newest orders.
+- Catalog: [GetAdminCatalogOverviewHandler](../../../../src/Modules/Catalog/Catalog.Application/Features/Overview/Queries/GetAdminCatalogOverview/GetAdminCatalogOverviewHandler.cs) reads the product list projection and category texts with the same «filled» rule as the category list.
+- Content: [GetAdminContentOverviewHandler](../../../../src/Modules/Content/Content.Application/Features/Overview/Queries/GetAdminContentOverview/GetAdminContentOverviewHandler.cs) counts article drafts, legacy covers and document drafts.
 
 ## Code structure
 
 ```text
-src/Sales/
-├── Sales.Api/Controllers/AdminOrderWorkspaceController.cs     # GET overview
-├── Sales.Application/Contracts/Orders/{IWorkspaceOverviewReader,WorkspaceOverviewContracts}.cs
-├── Sales.Application/Features/Orders/AdminWorkspace/Overview/
+src/Modules/Sales/
+├── Sales.Api/Endpoints/OrderWorkspace/GetWorkspaceOverviewEndpoint.cs  # GET overview
+├── Sales.Application/Abstractions/Orders/{IWorkspaceOverviewReader,WorkspaceOverviewContracts}.cs
+├── Sales.Application/Features/OrderWorkspace/Queries/GetWorkspaceOverview/
 └── Sales.Infrastructure/Orders/Admin/Read/WorkspaceOverviewReader.cs
-src/Catalog/
-├── Catalog.Api/Controllers/AdminCatalogOverviewController.cs
-├── Catalog.Application/Features/Overview/
+src/Modules/Catalog/
+├── Catalog.Api/Endpoints/Overview/GetAdminCatalogOverviewEndpoint.cs
+├── Catalog.Application/Features/Overview/Queries/GetAdminCatalogOverview/
 └── Catalog.Contracts/Overview/AdminCatalogOverviewResponse.cs
-src/Content/
-├── Content.Api/Controllers/AdminContentOverviewController.cs
+src/Modules/Content/
+├── Content.Api/Endpoints/Overview/GetAdminContentOverviewEndpoint.cs
 └── Content.Application/Features/Overview/
 ```
 
 ## Tests
 
-- Integration: [orders](../../../../tests/IntegrationTests/Sales/Persistence/WorkspaceOverviewReaderTests.cs), [catalog](../../../../tests/IntegrationTests/Catalog/Api/AdminCatalogOverviewApiTests.cs), [content](../../../../tests/IntegrationTests/Content/ContentOverviewApiTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~Overview"`.
-- Unit: [Kyiv day](../../../../tests/UnitTests/Sales/Api/WorkspaceDateRangeTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~WorkspaceDateRangeTests"`.
+- Integration: [orders](../../../../tests/IntegrationTests/Sales/Persistence/Workspace/WorkspaceOverviewReaderTests.cs), [catalog](../../../../tests/IntegrationTests/Catalog/Api/AdminCatalogOverviewApiTests.cs), [content](../../../../tests/IntegrationTests/Content/ContentOverviewApiTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~Overview"`.
+- Unit: [Kyiv day](../../../../tests/UnitTests/Sales/Application/Workspace/WorkspaceDateRangeTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~WorkspaceDateRangeTests"`.
 
 ## Related sources
 
 - [Specification](../../specs/platform/003-admin-overview/README.md)
-- Contracts: [orders](../../contracts/sales/admin-overview.openapi.yaml), [catalog](../../contracts/catalog/admin-overview.openapi.yaml), [content](../../contracts/content/admin-overview.openapi.yaml)
+- Contracts: [orders](../../contracts/openapi.json), [catalog](../../contracts/openapi.json), [content](../../contracts/openapi.json)

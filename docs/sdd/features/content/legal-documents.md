@@ -6,7 +6,7 @@ The texts of four site pages: the public offer, the privacy policy, the returns 
 
 ## Structure and relationships
 
-The [public controller](../../../../src/Content/Content.Api/Controllers/LegalDocumentsController.cs) and [admin controller](../../../../src/Content/Content.Api/Controllers/AdminLegalDocumentsController.cs) turn the URL kind (`public-offer`, `privacy-policy`, `returns-policy`, `delivery-payment`; [LegalDocumentKinds](../../../../src/Content/Content.Application/Features/Documents/Common/LegalDocumentKinds.cs)) into the enum and answer 404 for anything else. [LegalDocumentVersion](../../../../src/Content/Content.Domain/Documents/LegalDocumentVersion.cs) is the aggregate: status Draft → Published → Archived, both language texts owned by it, and only a draft accepts new texts. Handlers live in `Features/Documents/{Public,Admin}`:
+The [public and admin endpoint groups](../../../../src/Modules/Content/Content.Api/Endpoints/Documents/DocumentsEndpoints.cs) (one `<UseCase>Endpoint` per operation) turn the URL kind (`public-offer`, `privacy-policy`, `returns-policy`, `delivery-payment`; [LegalDocumentKinds](../../../../src/Modules/Content/Content.Application/Features/Documents/Shared/LegalDocumentKinds.cs)) into the enum and answer 404 for anything else. [LegalDocumentVersion](../../../../src/Modules/Content/Content.Domain/Documents/LegalDocumentVersion.cs) is the aggregate: status Draft → Published → Archived, both language texts owned by it, and only a draft accepts new texts. Handlers live in `Features/Documents/{Public,Admin}`:
 
 - create draft — 409 when a draft exists; copies the published texts when no texts are sent;
 - update draft — sanitizes the HTML with the article sanitizer, 409 for a non-draft;
@@ -20,10 +20,10 @@ The HTML may contain `{site}`, `{email}` and `{phone}`; the site replaces them w
 ## Code structure
 
 ```text
-src/Content/
+src/Modules/Content/
 ├── Content.Api/
-│   ├── Controllers/LegalDocumentsController.cs        # public GET {lang}/documents/{kind}
-│   ├── Controllers/AdminLegalDocumentsController.cs   # list, versions, draft CRUD, publish
+│   ├── Endpoints/Documents/ public group        # public GET {lang}/documents/{kind}
+│   ├── Endpoints/Documents/ admin group   # list, versions, draft CRUD, publish
 │   └── Documents/LegalDocumentResponses.cs            # responses, requests, mapping
 ├── Content.Application/Features/Documents/
 │   ├── Common/                                        # DTOs, kinds, texts validator, specs, editor name + sanitizing
@@ -42,10 +42,10 @@ Tables `content."LegalDocumentVersions"` and `content."LegalDocumentTexts"`; see
 
 ## Tests
 
-- Unit: [LegalDocumentVersionTests](../../../../tests/UnitTests/Content/LegalDocumentVersionTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~UnitTests.Content"`.
-- Integration: [HTTP, access, draft → publish → history](../../../../tests/IntegrationTests/Content/LegalDocumentsApiTests.cs), [PostgreSQL seed and unique indexes](../../../../tests/IntegrationTests/Content/LegalDocumentsPostgresTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~IntegrationTests.Content"`.
+- Unit: [LegalDocumentVersionTests](../../../../tests/UnitTests/Content/Documents/LegalDocumentVersionTests.cs) and [GalleryAndDocumentValidatorsTests](../../../../tests/UnitTests/Content/Documents/GalleryAndDocumentValidatorsTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~UnitTests.Content"`.
+- Integration: [HTTP, access, draft → publish → history](../../../../tests/IntegrationTests/Content/Documents/LegalDocumentsApiTests.cs), [PostgreSQL seed and unique indexes](../../../../tests/IntegrationTests/Content/Documents/LegalDocumentsPostgresTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~IntegrationTests.Content"`.
 
 ## Related sources
 
 - [Specification](../../specs/content/004-legal-documents/README.md)
-- [Contract](../../contracts/content/documents.openapi.yaml)
+- [Contract](../../contracts/openapi.json)

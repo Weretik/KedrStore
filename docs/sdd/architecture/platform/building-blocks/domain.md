@@ -8,25 +8,27 @@ BuildingBlocks.Domain/
 │   ├── IEntity<TId>, IEntityId<T>
 │   ├── IAggregateRoot
 │   ├── IAuditableEntity, ISoftDelete
-│   ├── IDomainEvent, IHasDomainEvents
-│   └── IDomainError, DomainError
+│   └── ErrorType, DomainError
 ├── Entity/
 │   ├── BaseEntity<TId>
 │   └── BaseAuditableEntity<TId>
-└── Exceptions/
-    └── DomainException
+├── Identifiers/                 ids other modules store: UserId, MediaFileId, ProductId, ProductCategoryId, PriceTypeId
+└── Results/
+    └── DomainResult, DomainResult<T>, DomainChecks
 ~~~
 
 ## Existing patterns
 
-- `BaseEntity<TId>` contains identity, same-concrete-type and non-transient-ID equality, and methods for accumulating domain events.
+- `BaseEntity<TId>` contains identity, same-concrete-type and non-transient-ID equality.
 - `BaseAuditableEntity<TId>` adds `CreatedAt`, `UpdatedAt`, `IsDeleted`, and explicit change-marking methods.
-- `DomainError` is the standard error value with a code and message.
-- `DomainException` carries `IDomainError`; `ExceptionBehavior` maps it to `Result.Invalid` for handlers that return Result.
-- `IAggregateRoot` marks aggregate roots; `IHasDomainEvents` defines the event lifecycle contract.
+- `DomainError(Code, Message, Type, Field)` is the one business error: a stable English code, a Ukrainian message without the field name, an `ErrorType` (`Validation`, `NotFound`, `Conflict`, `Forbidden`, `Unexpected`), and the input field when there is one.
+- A business rule returns `DomainResult` or `DomainResult<T>`; `DomainChecks` collects several field checks and keeps the first error. The handler turns a failure into its use-case result with `ToResult()` from `BuildingBlocks.Application.Results`.
+- Exceptions in Domain only report programming errors (`Argument*Exception`, `InvalidOperationException`); `ThrowIfFailure()` marks a check whose input the code built itself. `DomainErrorHandlingTests` enforces this.
+- `IAggregateRoot` marks aggregate roots.
+- `Identifiers/` holds the ids that more than one module stores ([ADR-0017](../../decisions/0017-shared-kernel-ids-across-modules.md)); `BuildingBlocks.Infrastructure` maps them with `AddKernelIds()`. An id used only inside its module stays beside its root.
 
 ## Usage
 
-Inherit an aggregate/entity from the corresponding base only when its ID and event lifecycle fit. Create an event through `AddDomainEvent` after a domain operation is complete. Do not dispatch it in Domain.
+Inherit an aggregate/entity from the corresponding base only when its ID fits.
 
 Do not add EF attributes, HTTP concepts, repository implementations, or transport-layer DTOs here.

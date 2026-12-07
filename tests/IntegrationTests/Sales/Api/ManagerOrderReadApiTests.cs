@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Sales.Application.Contracts.Orders;
-using Sales.Application.Features.Orders.GetById.DTOs;
-using Sales.Application.Features.Orders.GetList.DTOs;
-using Sales.Domain.Orders.Enums;
+using Sales.Application.Abstractions.Orders;
+using Sales.Application.Features.Orders.Queries.GetOrderById;
+using Sales.Application.Features.Orders.Queries.GetOrderList;
+using Sales.Application.Abstractions.Orders.Sync;
 
 using IntegrationTests.TestSupport.Api;
 
@@ -31,6 +31,9 @@ public sealed class ManagerOrderReadApiTests
         var row = body.RootElement.GetProperty("value")[0];
         Assert.Equal("SO-42", row.GetProperty("orderNumber").GetString());
         Assert.Equal("Accepted", row.GetProperty("syncStatus").GetString());
+        // Spec sales/010 SC-08: the order's currency and checkout.
+        Assert.Equal("USD", row.GetProperty("currency").GetString());
+        Assert.Equal(CheckoutId, row.GetProperty("checkoutId").GetGuid());
         Assert.False(row.TryGetProperty("comment", out _));
         Assert.False(row.TryGetProperty("lines", out _));
         Assert.Equal("cp-1", state.LastListRequest?.CounterpartyId);
@@ -80,6 +83,9 @@ public sealed class ManagerOrderReadApiTests
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("Manager note", body.RootElement.GetProperty("comment").GetString());
         Assert.Equal(25m, body.RootElement.GetProperty("totalAmount").GetDecimal());
+        Assert.Equal("USD", body.RootElement.GetProperty("currency").GetString());
+        var linked = Assert.Single(body.RootElement.GetProperty("linkedOrders").EnumerateArray());
+        Assert.Equal(("SO-41", "UAH"), (linked.GetProperty("orderNumber").GetString(), linked.GetProperty("currency").GetString()));
         Assert.Equal(2, body.RootElement.GetProperty("lines")[0].GetProperty("quantity").GetInt32());
         Assert.False(body.RootElement.GetProperty("lines")[0].TryGetProperty("unitPrice", out _));
         Assert.Equal("Accepted", body.RootElement.GetProperty("sync").GetProperty("status").GetString());
@@ -119,6 +125,8 @@ public sealed class ManagerOrderReadApiTests
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
     }
 
+    private static readonly Guid CheckoutId = Guid.Parse("019ad3a4-0000-7000-8000-000000000001");
+
     private static TestOrderReadState CreateState()
     {
         var createdAt = new DateTimeOffset(2026, 9, 10, 10, 30, 0, TimeSpan.Zero);
@@ -131,7 +139,9 @@ public sealed class ManagerOrderReadApiTests
             1,
             25m,
             OneCOrderSyncStatus.Accepted,
-            "1C-42");
+            "1C-42",
+            "USD",
+            CheckoutId);
         var detail = new OrderDetailDto(
             42,
             "SO-42",
@@ -140,7 +150,10 @@ public sealed class ManagerOrderReadApiTests
             "Manager note",
             [new OrderLineDto("p-1", "Product", 2, 25m)],
             25m,
-            new OrderSyncDto(OneCOrderSyncStatus.Accepted, "1C-42", createdAt.AddMinutes(1)));
+            new OrderSyncDto(OneCOrderSyncStatus.Accepted, "1C-42", createdAt.AddMinutes(1)),
+            "USD",
+            CheckoutId,
+            [new LinkedOrderDto(41, "SO-41", "UAH")]);
         return new TestOrderReadState
         {
             Page = new PagedResult<List<OrderListItemDto>>(new PagedInfo(2, 5, 3, 11), [row]),

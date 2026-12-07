@@ -1,18 +1,25 @@
-using Catalog.Domain.Entities;
-using Ardalis.Specification.EntityFrameworkCore;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Categories.Content;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Products.Prices;
+using Catalog.Domain.Slugs;
+using BuildingBlocks.Infrastructure.Persistence;
 using BuildingBlocks.Domain.Abstractions;
-using Catalog.Application.Contracts.Persistence;
-using Catalog.Application.Contracts.Projections;
-using Catalog.Application.Integrations.OneC.Contracts;
-using Catalog.Application.Integrations.OneC.DTOs;
-using Catalog.Application.Integrations.OneC.Jobs;
-using Catalog.Application.Integrations.OneC.Options;
-using Catalog.Application.Integrations.OneC.Sync;
-using Catalog.Application.Slugs;
-using Catalog.Infrastructure.DataBase;
+using Catalog.Application.Abstractions.Persistence;
+using Catalog.Application.Abstractions.Integrations;
+using Catalog.Application.Features.OneCSync.Source;
+using Catalog.Application.Features.OneCSync.Jobs;
+using Catalog.Application.Features.OneCSync.Mapping;
+using Catalog.Application.Features.OneCSync.Sync;
+using Catalog.Application.Features.Slugs.Shared;
+using Catalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Catalog.Application.Features.OneCSync.Source.Prices;
+using Catalog.Application.Features.OneCSync.Sync.Translations;
 
 namespace IntegrationTests.Catalog.Import;
 
@@ -30,10 +37,14 @@ internal static class CatalogImportTestSupport
             new TestRepository<Product>(db),
             new TestRepository<ProductCategory>(db),
             new SlugService(db),
-            new ProductTranslationImporter(new TestRepository<ProductTranslation>(db), NullLogger<ProductTranslationImporter>.Instance),
+            new ProductTranslationImporter(new TestRepository<Product>(db), NullLogger<ProductTranslationImporter>.Instance),
             new OptionsSnapshot<RootCategoryId>(Options()),
             new NoopProjectionRebuilder(),
             NullLogger<SyncOneCProductDetailsJob>.Instance);
+
+    public static SyncOneCPricesJob PricesJob(CatalogDbContext db, FakeOneC oneC)
+        => new(oneC, new TestRepository<ProductPrice>(db), db, new NoopProjectionRebuilder(),
+            NullLogger<SyncOneCPricesJob>.Instance);
 
     public static SyncOneCCategoryJob CategoryJob(CatalogDbContext db, FakeOneC oneC)
         => new(
@@ -52,13 +63,14 @@ internal static class CatalogImportTestSupport
         CosmosCategoryId = 920000
     };
 
-    public sealed class TestRepository<T>(CatalogDbContext db) : RepositoryBase<T>(db), ICatalogRepository<T>
+    public sealed class TestRepository<T>(CatalogDbContext db) : UnitOfWorkRepositoryBase<T>(db), ICatalogRepository<T>
         where T : class, IAggregateRoot;
 
     public sealed class FakeOneC : IOneCClient
     {
         public List<OneCCategoryDto> Categories { get; set; } = [];
         public List<OneCProductDto> Products { get; set; } = [];
+        public List<OneCPriceDto> Prices { get; set; } = [];
 
         public Task<IReadOnlyList<OneCCategoryDto>> GetCategoriesAsync(string rootCategoryId, CancellationToken cancellationToken)
             => Task.FromResult<IReadOnlyList<OneCCategoryDto>>(Categories);
@@ -70,7 +82,7 @@ internal static class CatalogImportTestSupport
             => throw new NotSupportedException();
 
         public Task<IReadOnlyList<OneCPriceDto>> GetProductPricesAsync(string rootCategoryId, CancellationToken cancellationToken)
-            => throw new NotSupportedException();
+            => Task.FromResult<IReadOnlyList<OneCPriceDto>>(Prices);
 
         public Task<IReadOnlyList<OneCPriceTypeDto>> GetPriceTypesAsync(CancellationToken cancellationToken)
             => throw new NotSupportedException();

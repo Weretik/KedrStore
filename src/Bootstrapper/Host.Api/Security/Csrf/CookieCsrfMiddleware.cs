@@ -1,7 +1,9 @@
-using Identity.Api.Cookies;
+using Identity.Api.Endpoints.Auth;
 using Identity.Infrastructure.DependencyInjection;
-using Identity.Infrastructure.Options;
+using Identity.Infrastructure.Sessions;
 using Microsoft.Extensions.Options;
+using Identity.Api.Endpoints.Auth.Shared;
+using Identity.Infrastructure.Sessions.Options;
 
 namespace Host.Api.Security.Csrf;
 
@@ -40,6 +42,6 @@ public sealed class CookieCsrfMiddleware(
         }
 
         context.Response.StatusCode = StatusCodes.Status400BadRequest;
-        return context.Response.WriteAsync("Invalid CSRF token.");
+        return context.Response.WriteAsync("Сесія застаріла, оновіть сторінку.");
     }
 }

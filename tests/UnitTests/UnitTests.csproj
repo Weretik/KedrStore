@@ -1,38 +1,38 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
 
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="coverlet.collector" Version="10.1.0">
+        <PackageReference Include="coverlet.collector">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-        <PackageReference Include="xunit" Version="2.9.3" />
-        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.runner.visualstudio">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Slugify.Core" Version="5.2.0" />
+        <PackageReference Include="Slugify.Core" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\Catalog\Catalog.Application\Catalog.Application.csproj" />
-      <ProjectReference Include="..\..\src\Sales\Sales.Domain\Sales.Domain.csproj" />
-      <ProjectReference Include="..\..\src\Sales\Sales.Application\Sales.Application.csproj" />
-      <ProjectReference Include="..\..\src\Sales\Sales.Api\Sales.Api.csproj" />
-      <ProjectReference Include="..\..\src\Content\Content.Application\Content.Application.csproj" />
-      <ProjectReference Include="..\..\src\Content\Content.Domain\Content.Domain.csproj" />
-      <ProjectReference Include="..\..\src\Media\Media.Application\Media.Application.csproj" />
-      <ProjectReference Include="..\..\src\Work\Work.Application\Work.Application.csproj" />
-      <ProjectReference Include="..\..\src\Work\Work.Api\Work.Api.csproj" />
+      <ProjectReference Include="..\..\src\BuildingBlocks\BuildingBlocks.Observability\BuildingBlocks.Observability.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Catalog\Catalog.Application\Catalog.Application.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Sales\Sales.Domain\Sales.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Sales\Sales.Application\Sales.Application.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Sales\Sales.Api\Sales.Api.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Identity\Identity.Application\Identity.Application.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Content\Content.Application\Content.Application.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Content\Content.Domain\Content.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Media\Media.Application\Media.Application.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Work\Work.Application\Work.Application.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Work\Work.Api\Work.Api.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Scheduling\Scheduling.Application\Scheduling.Application.csproj" />
     </ItemGroup>
 
     <ItemGroup>

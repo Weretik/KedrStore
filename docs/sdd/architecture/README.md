@@ -6,10 +6,12 @@ KedrStore is a modular backend built on ASP.NET Core and .NET 10. Current approa
 
 ### Overview
 
+- [C4 diagrams](c4/README.md) — system context, containers, and backend components.
 - [System map](overview/system-map.md) — hosts, modules, and dependency direction.
+- [Quality targets](overview/quality-targets.md) — speed (P95/P99), availability, data freshness, RPO/RTO, cost and scale in numbers, with current values, gaps and the measurement plan; every review and audit starts here.
 - [Project structure](overview/project-structure.md) — solution tree and layers.
 - [Layer boundaries](overview/layers.md) — responsibilities and forbidden dependencies.
-- [Module map](overview/modules.md) — Catalog, Sales, Identity, Content, Media, and BuildingBlocks responsibilities.
+- [Module map](overview/modules.md) — Catalog, Sales, Content, Media, Work, Scheduling, Identity, and BuildingBlocks: projects and what each `Contracts` offers.
 - [Database map](data-model/README.md) — feature table trees and key relationships.
 - [Product glossary](../../product/glossary.md) — catalog, doors, hardware, and Cosmos terms.
 
@@ -34,7 +36,7 @@ KedrStore is a modular backend built on ASP.NET Core and .NET 10. Current approa
 - [Direct NuGet dependencies](platform/nuget-packages.md)
 - [Build and delivery tools](platform/tooling-and-delivery.md)
 - [BuildingBlocks guide](platform/building-blocks/README.md)
-- [Architectural decisions](decisions/README.md)
+- [Architectural decisions](decisions/README.md) — ADRs and the list of key decisions every backend must record
 
 ### Identity and access control
 

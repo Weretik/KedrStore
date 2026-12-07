@@ -3,7 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Sales.Application.Contracts.Orders;
+using Sales.Application.Abstractions.Orders;
 
 namespace IntegrationTests.Platform.Api;
 
@@ -94,7 +94,7 @@ public sealed class ApiContractTests : IClassFixture<WebApplicationFactory<Progr
         Assert.True(paths.TryGetProperty("/api/admin/site-models", out var siteModels));
         Assert.True(siteModels.TryGetProperty("get", out var siteModelsGet));
         AssertOperationId(siteModelsGet, "getAdminSiteModels");
-        AssertOperationHasQueryParameter(siteModelsGet, "Problem");
+        AssertOperationHasQueryParameter(siteModelsGet, "problem");
         Assert.True(siteModels.TryGetProperty("post", out _));
         Assert.True(paths.TryGetProperty("/api/admin/site-models/health", out _));
         Assert.True(paths.TryGetProperty("/api/admin/site-models/showcase", out _));
@@ -105,6 +105,9 @@ public sealed class ApiContractTests : IClassFixture<WebApplicationFactory<Progr
         Assert.True(paths.TryGetProperty("/api/admin/site-models/{id}/products/{productId}", out _));
         Assert.True(paths.TryGetProperty("/api/admin/site-models/{id}/texts/{language}", out _));
         Assert.True(paths.TryGetProperty("/api/admin/site-models/{id}/fill-from-names", out _));
+        Assert.True(paths.TryGetProperty("/api/admin/site-models/{id}/category", out var siteModelCategory));
+        Assert.True(siteModelCategory.TryGetProperty("put", out var siteModelCategoryPut));
+        AssertOperationId(siteModelCategoryPut, "changeAdminSiteModelCategory");
         Assert.True(paths.TryGetProperty("/api/catalog/{lang}/models", out _));
         Assert.True(paths.TryGetProperty("/api/catalog/{lang}/{categorySlug}/models", out _));
         Assert.True(paths.TryGetProperty("/api/catalog/{lang}/model/{modelSlug}", out _));
@@ -123,9 +126,9 @@ public sealed class ApiContractTests : IClassFixture<WebApplicationFactory<Progr
 
         Assert.False(paths.TryGetProperty("/api/admin/products/missing-photos", out _));
         Assert.True(adminProducts.TryGetProperty("get", out var adminProductsGet));
-        AssertOperationHasQueryParameter(adminProductsGet, "WithoutPhoto");
-        AssertOperationHasQueryParameter(adminProductsGet, "ProblemsOnly");
-        AssertOperationHasQueryParameter(adminProductsGet, "ProblemReason");
+        AssertOperationHasQueryParameter(adminProductsGet, "withoutPhoto");
+        AssertOperationHasQueryParameter(adminProductsGet, "problemsOnly");
+        AssertOperationHasQueryParameter(adminProductsGet, "problemReason");
 
         Assert.True(paths.TryGetProperty("/api/admin/products/{id}/media", out var productMedia));
         Assert.True(productMedia.TryGetProperty("get", out var productMediaGet));

@@ -1,11 +1,26 @@
-using Catalog.Application.Features.Category.Stats;
-using Catalog.Application.Features.Category;
-using Catalog.Application.Integrations.OneC.DTOs;
-using Catalog.Application.Integrations.OneC.Mappers;
-using Catalog.Application.Integrations.OneC.Specifications;
-using Catalog.Application.Integrations.OneC.Sync;
-using Catalog.Domain.Entities;
-using Catalog.Domain.ValueObjects;
+using BuildingBlocks.Domain.Identifiers;
+using Catalog.Application.Features.Categories.Shared;
+using Catalog.Application.Features.Categories.Shared;
+using Catalog.Application.Features.OneCSync.Source;
+using Catalog.Application.Features.OneCSync.Mapping;
+using Catalog.Application.Features.OneCSync.Sync;
+using Catalog.Application.Features.OneCSync.Sync;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Categories.Content;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Products.Prices;
+using Catalog.Domain.Slugs;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Groups;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Slugs;
+using Catalog.Application.Features.Categories.Shared.Stats;
+using Catalog.Application.Features.OneCSync.Sync.Categories;
 
 namespace UnitTests.Catalog.Sync;
 
@@ -34,12 +49,48 @@ public sealed class ImportSyncTests
     }
 
     [Fact]
+    public void CategoryNameMap_ResolvesBy1CFolderPathThenName_IgnoringOurOwnGroups()
+    {
+        // Our database also holds the configured group «Ручки» and a manual category: 1C does not know them.
+        var active = new[]
+        {
+            new CategoryNameRow(5915, "На планці"), new CategoryNameRow(5853, "R-08/R-10"),
+            new CategoryNameRow(7001, "На планці"), new CategoryNameRow(900003, "Ручки"),
+            new CategoryNameRow(800000001, "Ручки")
+        };
+        var oneC = new[]
+        {
+            new OneCCategoryDto(5900, 5513, "Ручки", "Фурнітура/Ручки"),
+            new OneCCategoryDto(5915, 5900, "На планці", "Фурнітура/Ручки/На планці"),
+            new OneCCategoryDto(5853, 5900, "R-08/R-10", "Фурнітура/Ручки/R-08/R-10"),
+            new OneCCategoryDto(7001, 7000, "На планці", "Фурнітура/Засувки/На планці")
+        };
+
+        var map = new CategoryNameMap(active, oneC);
+
+        Assert.Equal(5915, map.Resolve(" фурнітура / ручки / на планці "));
+        Assert.Equal(5853, map.Resolve("R-08/R-10"));
+        Assert.Null(map.Resolve("Ручки"));
+        Assert.Equal(["Ручки"], map.MissingNames);
+        Assert.Null(map.Resolve("На планці"));
+        Assert.Equal(["На планці"], map.AmbiguousNames);
+    }
+
+    [Fact]
+    public void CategoryNameMap_WithoutTheFolderListFallsBackToOurNames()
+    {
+        var map = new CategoryNameMap([new CategoryNameRow(10, "Замки")], []);
+
+        Assert.Equal(10, map.Resolve("Замки"));
+    }
+
+    [Fact]
     public void MapProduct_LeavesCategoryEmptyWhenNameDoesNotResolve()
     {
         var map = new CategoryNameMap([new CategoryNameRow(10, "Замки")]);
         var source = new[]
         {
-            new OneCProductDto(1, " Замок ", "Замки", "", false, false, true, 1),
+            new OneCProductDto(1, " Замок ", "Замки", " MVM ", false, false, true, 1),
             new OneCProductDto(2, "Ручка", "Ручки", "", false, false, true, 1)
         };
 
@@ -47,6 +98,7 @@ public sealed class ImportSyncTests
 
         Assert.Equal(10, mapped[0].CategoryId);
         Assert.Equal("Замок", mapped[0].Name);
+        Assert.Equal("MVM", mapped[0].Manufacturer);
         Assert.Null(mapped[1].CategoryId);
     }
 
@@ -73,5 +125,5 @@ public sealed class ImportSyncTests
     }
 
     private static ProductCategory Category(int id, string path)
-        => ProductCategory.Create(ProductCategoryId.From(id), "R", $"Category {id}", $"category-{id}", CategoryPath.From(path));
+        => ProductCategory.Create(ProductCategoryId.Create(id), "R", $"Category {id}", $"category-{id}", CategoryPath.Create(path)).Value;
 }

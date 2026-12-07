@@ -6,7 +6,7 @@ Authorized product list for sales.
 
 ## Structure and relationships
 
-[Sales CatalogController](../../../../src/Sales/Sales.Api/Controllers/CatalogController.cs) serves `GET /api/sales/{lang}/catalog/products`; the [handler](../../../../src/Sales/Sales.Application/Features/Catalog/GetList/GetCatalogListQueryHandler.cs) builds a read result through Catalog contracts. [Price policy](../../../../src/Sales/Sales.Infrastructure/Pricing/DefaultPricePolicyProvider.cs) belongs to Sales. This is a separate use case from the anonymous public catalog.
+[GetCatalogListEndpoint](../../../../src/Modules/Sales/Sales.Api/Endpoints/Catalog/GetCatalogList/GetCatalogListEndpoint.cs) in the [Catalog group](../../../../src/Modules/Sales/Sales.Api/Endpoints/Catalog/CatalogEndpoints.cs) serves `GET /api/sales/{lang}/catalog/products`; the [handler](../../../../src/Modules/Sales/Sales.Application/Features/Catalog/Queries/GetCatalogList/GetCatalogListHandler.cs) builds a read result through Catalog contracts. [Price policy](../../../../src/Modules/Sales/Sales.Infrastructure/Pricing/DefaultPricePolicyProvider.cs) belongs to Sales. This is a separate use case from the anonymous public catalog.
 
 ## Code structure
 
@@ -15,8 +15,8 @@ The tree lists verified entry points and key components, not every supporting fi
 ```text
 src/
 └── Sales/
-    ├── Sales.Api/Controllers/CatalogController.cs  # HTTP entry point
-    ├── Sales.Application/Features/Catalog/GetList/GetCatalogListQueryHandler.cs  # use-case handler
+    ├── Sales.Api/Endpoints/Catalog/GetCatalogListEndpoint.cs  # HTTP entry point
+    ├── Sales.Application/Features/Catalog/Queries/GetCatalogList/GetCatalogListHandler.cs  # use-case handler
     └── Sales.Infrastructure/Pricing/DefaultPricePolicyProvider.cs  # infrastructure implementation
 ```
 
@@ -24,7 +24,7 @@ src/
 
 ```mermaid
 flowchart LR
-    A["Sales CatalogController"] --> B["GetCatalogListQueryHandler"]
+    A["GetCatalogListEndpoint"] --> B["GetCatalogListHandler"]
     B --> C["Catalog contracts"]
     B --> D["DefaultPricePolicyProvider"]
     C --> E["Manager catalog"]
@@ -37,4 +37,4 @@ No dedicated automated tests yet.
 
 ## Related sources
 
-[Contract](../../contracts/sales/catalog.openapi.yaml) · [Public catalog](../catalog/public-products.md).
+[Contract](../../contracts/openapi.json) · [Public catalog](../catalog/public-products.md).

@@ -4,7 +4,7 @@
 
 ```powershell
 $env:DOTNET_ENVIRONMENT = 'Development'
-dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs/Host.Jobs.csproj -- --job=<name>
+dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj -- --job=<name>
 ```
 
 | Job | Argument | Purpose |
@@ -21,17 +21,17 @@ dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs/Host.Jobs.csproj -- --
 | `counterparties` | — | Sales counterparties |
 | `counterparty-category-price-types` | — | Sales customer pricing rules |
 | `sales-customers-full` | — | Counterparties first, then pricing rules |
-| `sync-one-c-orders` | — | One ready-to-run batch of saved Sales manager orders |
+| `tasks` | `--tasks=<key>:<runId>,...` | Tasks of «Фонові задачі» the scheduler tick claimed, one after another; only the tick starts it (Cloud Run job `kedr-tasks`), a run id unknown to the database is skipped ([runbook](background-tasks.md)) |
 
 Example:
 
 ```powershell
-dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs/Host.Jobs.csproj -- --job=stocks --rootId=<one-c-root-id>
+dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj -- --job=stocks --rootId=<one-c-root-id>
 ```
 
 Repeat `--rootId` for multiple roots. Exit code `0` and `[SUCCESS] Job finished OK` mean no exception occurred; separately check the number of imported records. Exit code `1` means a job, argument, or execution error; code `2` means a required `--rootId` is missing. For `migrate`, verify the result using the [migration guide](../data/migrations-and-seeding.md).
 
-See the [Sales/1C runbook](sales-one-c-runbook.md#manager-order-delivery) for order delivery prerequisites, result interpretation, stopping, and dead-letter handling.
+Orders to 1C are not a Host.Jobs command: they go through the Sales outbox ([Sales/1C runbook](sales-one-c-runbook.md#manager-order-delivery)).
 
 ## Manual 1C write smoke test
 
@@ -39,7 +39,7 @@ This command performs a real `CreateSiteRequest` write. Use only a test 1C endpo
 
 ```powershell
 $env:DOTNET_ENVIRONMENT = 'Development'
-dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs/Host.Jobs.csproj -- --job=one-c-smoke-write --counterpartyId=000000298 --productId=8190 --quantity=10 --amount=1000 --orderNumber=TEST-SO-20260818-001 --comment='TEST: manual SOAP verification.'
+dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj -- --job=one-c-smoke-write --counterpartyId=000000298 --productId=8190 --quantity=10 --amount=1000 --orderNumber=TEST-SO-20260818-001 --comment='TEST: manual SOAP verification.'
 ```
 
 Numeric product IDs are left-padded with zeroes to nine characters: `8190` is sent as `000008190`. A confirmed 1C document ID yields exit code `0`; a business rejection yields code `3`.

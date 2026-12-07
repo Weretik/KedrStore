@@ -14,7 +14,8 @@ Use double underscores in environment variable keys: for example, `ConnectionStr
 | `ADMIN_DEFAULT_PASSWORD` | Password used only to create the initial administrator through the migration job | Yes |
 | `OneCSoap:Endpoint`, `Username`, `Password` | 1C SOAP integration | Endpoint is environment-specific; credentials are secret |
 | `Telegram:BotToken`, `ChatId` | Telegram integration | Yes |
-| `Sales:OneCOrderSync` | Batch size, intervals, attempt limit, Kyiv sending window, and recovery for stale `Sent` state | No |
+| `Sales:OneCOrderSync` | Kyiv sending window for orders to 1C (`SendingWindowStart`, `SendingWindowEnd`; defaults 07:00 and 20:00), read by `Host.Api` for the outbox tick | No |
+| `Sales:SiteOrders:CounterpartyId` | The 1C counterparty every site order is placed on (default `000001588`, «РОЗНИЦА ХАЛТУРИНА»); must exist in the synced customers, or the site order's 1C attempt fails and retries | No |
 | `Cors:AllowedOrigins` / `AllowedOriginsCsv` | Allowed browser origins for the API | No, but environment-specific |
 | `Identity:SessionCookies` | Cookie names, paths, lifetime, `Secure`, SameSite, and the CSRF cookie domain (`CsrfCookieDomain`, set in `appsettings.Production.json`) | No |
 | `MediaStorage:PublicBaseUrl`, `Ftp:Host`, `Port`, `Username`, `Password` | Media library CDN over FTP (user with the CDN root as home); password from GCP secret `cdn-media-ftp-password`. Without it uploads answer 503 | Password only |
@@ -35,4 +36,4 @@ Do not put real passwords, tokens, or production connection strings in `appsetti
 
 ## Cookies and CORS
 
-Refresh authentication uses cookies with credentials, so CORS has an explicit allow-list; wildcard origins are not used. The current refresh cookie has `Secure: true` and `SameSite: None`. In production the API is served on `api.classkedr.com.ua`, the same site as the frontends, and the CSRF cookie is set for the parent domain so the frontends can read it. Test refresh over HTTPS or make an intentional local override that is not carried into a shared environment.
+Refresh authentication uses cookies with credentials, so CORS has an explicit allow-list; wildcard origins are not used. The CSRF cookie has `Secure: true` and `SameSite: Lax`; Lax is enough because the API and the frontends share one site. In production the API is served on `api.classkedr.com.ua`, the same site as the frontends, and the CSRF cookie is set for the parent domain so the frontends can read it. Test refresh over HTTPS or make an intentional local override that is not carried into a shared environment.

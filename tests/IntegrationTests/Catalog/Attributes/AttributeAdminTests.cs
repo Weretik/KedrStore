@@ -1,22 +1,71 @@
+using BuildingBlocks.Domain.Identifiers;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.EntityFrameworkCore;
-using global::Catalog.Application.Features.Attributes.Common;
-using global::Catalog.Application.Features.Attributes.Create;
-using global::Catalog.Application.Features.Attributes.DecideCode;
-using global::Catalog.Application.Features.Attributes.SetCategoryFilters;
-using global::Catalog.Application.Features.ProductAttributes.AcceptReview;
-using global::Catalog.Application.Features.ProductAttributes.Common;
-using global::Catalog.Application.Features.ProductAttributes.ReopenReview;
-using global::Catalog.Application.Features.ProductAttributes.Restore;
-using global::Catalog.Application.Features.ProductAttributes.Set;
+using global::Catalog.Application.Features.Attributes.Shared;
+using global::Catalog.Application.Features.Attributes.Commands.CreateCatalogAttribute;
+using global::Catalog.Application.Features.Attributes.Commands.DecideAttributeCode;
+using global::Catalog.Application.Features.Attributes.Commands.SetCategoryAttributeFilters;
+using global::Catalog.Application.Features.ProductAttributes.Commands.AcceptProductReview;
+using global::Catalog.Application.Features.ProductAttributes.Shared;
+using global::Catalog.Application.Features.ProductAttributes.Commands.ReopenProductReview;
+using global::Catalog.Application.Features.ProductAttributes.Commands.RestoreProductAttribute;
+using global::Catalog.Application.Features.ProductAttributes.Commands.SetProductAttribute;
 using global::Catalog.Contracts.Attributes;
-using global::Catalog.Domain.Entities.Attributes;
-using global::Catalog.Domain.Enums;
-using global::Catalog.Domain.ValueObjects;
-using global::Catalog.Infrastructure.DataBase;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Infrastructure.Adapters.Media;
+using global::Catalog.Infrastructure.Contracts.Products;
+using global::Catalog.Infrastructure.Contracts.Reference;
+using global::Catalog.Infrastructure.Contracts.Sales;
+using global::Catalog.Infrastructure.DependencyInjection;
+using global::Catalog.Infrastructure.Integrations.Html;
+using global::Catalog.Infrastructure.Integrations.OneC;
+using global::Catalog.Infrastructure.Persistence;
+using global::Catalog.Infrastructure.Persistence.Attributes;
+using global::Catalog.Infrastructure.Persistence.Categories;
+using global::Catalog.Infrastructure.Persistence.Categories.Content;
+using global::Catalog.Infrastructure.Persistence.Groups;
+using global::Catalog.Infrastructure.Persistence.PriceTypes;
+using global::Catalog.Infrastructure.Persistence.Products;
+using global::Catalog.Infrastructure.Persistence.Products.Prices;
+using global::Catalog.Infrastructure.Persistence.Slugs;
+using global::Infrastructure;
 using IntegrationTests.TestSupport.Content;
 using static IntegrationTests.Catalog.Attributes.AttributeImportTestSupport;
 using static IntegrationTests.Catalog.Import.CatalogImportTestSupport;
+using Catalog.Domain.Attributes.ProductValues;
+using Catalog.Domain.Attributes.ValueObjects;
+using Catalog.Domain.Attributes.Aliases;
+using Catalog.Application.Features.Attributes.Shared.Readers;
+using Catalog.Domain.Attributes.Enums;
 
 namespace IntegrationTests.Catalog.Attributes;
 
@@ -50,22 +99,21 @@ public sealed class AttributeAdminTests
     {
         var color = AttributeId.Create(await AttributeIdAsync(db, "color"));
         return await db.ProductAttributeValues.AsNoTracking()
-            .Where(value => value.ProductId == ProductId.From(productId) && value.AttributeId == color)
+            .Where(value => value.ProductId == ProductId.Create(productId) && value.AttributeId == color)
             .OrderBy(value => value.Position).ToListAsync();
     }
 
     private static async Task<IReadOnlyList<AttributeReviewReason>> ReasonsAsync(CatalogDbContext db, int productId)
-        => (await db.ProductAttributeReviews.AsNoTracking().SingleAsync(review => review.ProductId == ProductId.From(productId)))
+        => (await db.ProductAttributeReviews.AsNoTracking().SingleAsync(review => review.ProductId == ProductId.Create(productId)))
             .Reasons;
 
     [Fact]
     public async Task YesNoAttribute_IsCreatedWithTheValuesTakAndNi()
     {
         await using var db = await ImportedAsync();
-        var create = new CreateCatalogAttributeCommandHandler(db, new TestRepository<CatalogAttribute>(db),
-            new TestRepository<AttributeValue>(db),
+        var create = new CreateCatalogAttributeHandler(db, new TestRepository<CatalogAttribute>(db),
             new CatalogAttributeReader(db, new global::IntegrationTests.Catalog.ProductMedia.FakeProductMediaLibrary()),
-            TimeProvider.System);
+            TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
         var result = await create.Handle(new CreateCatalogAttributeCommand(new CreateCatalogAttributeRequest(
             "Пакування", null, CreateCatalogAttributeCommand.YesNo, null, null, null, true, false, 100)),
@@ -81,8 +129,8 @@ public sealed class AttributeAdminTests
     {
         await using var db = await ImportedAsync();
         var color = await AttributeIdAsync(db, "color");
-        var set = new SetProductAttributeCommandHandler(db, new TestRepository<ProductAttributeValue>(db),
-            GroupBuilder(db), new ProductAttributesReader(db), TimeProvider.System);
+        var set = new SetProductAttributeHandler(db, new TestRepository<ProductAttributeValue>(db),
+            GroupBuilder(db), new ProductAttributesReader(db), TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
         // Product 1 becomes chrome like product 2: same color and side → «Однакові варіанти».
         var result = await set.Handle(new SetProductAttributeCommand(1, color,
@@ -99,8 +147,8 @@ public sealed class AttributeAdminTests
         var kept = Assert.Single(await ColorsAsync(db, 1));
         Assert.Equal((AttributeValueSource.Manual, await ValueIdAsync(db, "CR")), (kept.Source, kept.ValueId!.Value.Value));
 
-        var restore = new RestoreProductAttributeCommandHandler(db, new TestRepository<ProductAttributeValue>(db),
-            GroupBuilder(db), new ProductAttributesReader(db), TimeProvider.System);
+        var restore = new RestoreProductAttributeHandler(db, new TestRepository<ProductAttributeValue>(db),
+            GroupBuilder(db), new ProductAttributesReader(db), TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
         var restored = await restore.Handle(new RestoreProductAttributeCommand(1, color), CancellationToken.None);
         Assert.True(restored.IsSuccess);
         db.ChangeTracker.Clear();
@@ -114,15 +162,15 @@ public sealed class AttributeAdminTests
     public async Task SetValue_RejectsAValueOfAnotherAttribute_AndAnEmptyList()
     {
         await using var db = await ImportedAsync();
-        var set = new SetProductAttributeCommandHandler(db, new TestRepository<ProductAttributeValue>(db),
-            GroupBuilder(db), new ProductAttributesReader(db), TimeProvider.System);
+        var set = new SetProductAttributeHandler(db, new TestRepository<ProductAttributeValue>(db),
+            GroupBuilder(db), new ProductAttributesReader(db), TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
         var wrong = await set.Handle(new SetProductAttributeCommand(1, await AttributeIdAsync(db, "color"),
             new SetProductAttributeRequest([new SetProductAttributeValueRequest(await ValueIdAsync(db, "L"), null)])),
             CancellationToken.None);
         Assert.False(wrong.IsSuccess);
 
-        var validator = new SetProductAttributeCommandValidator();
+        var validator = new SetProductAttributeValidator();
         Assert.False(validator.Validate(new SetProductAttributeCommand(1, 1, new SetProductAttributeRequest([]))).IsValid);
         Assert.False(validator.Validate(new SetProductAttributeCommand(1, 1,
             new SetProductAttributeRequest([new SetProductAttributeValueRequest(1, 2m)]))).IsValid);
@@ -132,7 +180,7 @@ public sealed class AttributeAdminTests
     public async Task AcceptedProduct_StaysAcceptedAfterImport_UntilReopened()
     {
         await using var db = await ImportedAsync();
-        var accept = new AcceptProductReviewCommandHandler(db,
+        var accept = new AcceptProductReviewHandler(db,
             new TestRepository<ProductAttributeReview>(db), new ProductAttributesReader(db), new TestContentEditor(),
             TimeProvider.System);
 
@@ -141,10 +189,10 @@ public sealed class AttributeAdminTests
             (accepted.Value.Review.State, accepted.Value.Review.AcceptedBy));
 
         await RunAsync(db, Dictionary, Rows, apply: true);
-        var review = await db.ProductAttributeReviews.AsNoTracking().SingleAsync(item => item.ProductId == ProductId.From(3));
+        var review = await db.ProductAttributeReviews.AsNoTracking().SingleAsync(item => item.ProductId == ProductId.Create(3));
         Assert.Equal(AttributeReviewState.Accepted, review.State);
 
-        var reopen = new ReopenProductReviewCommandHandler(db, new TestRepository<ProductAttributeReview>(db),
+        var reopen = new ReopenProductReviewHandler(db, new TestRepository<ProductAttributeReview>(db),
             new ProductAttributesReader(db), TimeProvider.System);
         var reopened = await reopen.Handle(new ReopenProductReviewCommand(3), CancellationToken.None);
         Assert.Equal("needs_review", reopened.Value.Review.State);
@@ -161,9 +209,9 @@ public sealed class AttributeAdminTests
         Assert.Contains(before, code => code.RawValue == "AL" && code.ValueId is null);
         Assert.False(Assert.Single(await ColorsAsync(db, 2)).IsConfirmed);
 
-        var decide = new DecideAttributeCodeCommandHandler(db, new TestRepository<AttributeAlias>(db),
-            new TestRepository<AttributeAliasCategoryValue>(db), new TestRepository<AttributeAliasMeaning>(db), codes,
-            RecognitionJob(db), TimeProvider.System, NullLogger<DecideAttributeCodeCommandHandler>.Instance);
+        var decide = new DecideAttributeCodeHandler(db, new TestRepository<AttributeAlias>(db),
+            codes,
+            RecognitionJob(db), TimeProvider.System, NullLogger<DecideAttributeCodeHandler>.Instance);
         var result = await decide.Handle(new DecideAttributeCodeCommand(cp.AliasId,
             new DecideAttributeCodeRequest(await ValueIdAsync(db, "CR"))), CancellationToken.None);
 
@@ -188,13 +236,13 @@ public sealed class AttributeAdminTests
     {
         await using var db = await ImportedAsync();
         // A review reason that names the code, as the recognizer writes it.
-        var mention = await db.ProductAttributeReviews.SingleAsync(item => item.ProductId == ProductId.From(2));
+        var mention = await db.ProductAttributeReviews.SingleAsync(item => item.ProductId == ProductId.Create(2));
         mention.SetSameVariants("Код «CP»", DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         var codes = new UnresolvedCodeReader(db, new CodeMeaningReader(db));
         Assert.Equal(1, Assert.Single(await codes.ListAsync(CancellationToken.None), code => code.RawValue == "CP").ProductCount);
 
-        var product = await db.Products.SingleAsync(item => item.Id == ProductId.From(2));
+        var product = await db.Products.SingleAsync(item => item.Id == ProductId.Create(2));
         product.UpdateFromOneC(product.Name, product.CategoryId, 1, exportToSite: false, false, false, DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
 
@@ -206,19 +254,19 @@ public sealed class AttributeAdminTests
     {
         await using var db = await ImportedAsync();
         var reader = new CategoryFilterReader(db);
-        var filters = await reader.ReadAsync(ProductCategoryId.From(10), CancellationToken.None);
+        var filters = await reader.ReadAsync(ProductCategoryId.Create(10), CancellationToken.None);
         var color = Assert.Single(filters!, filter => filter.Code == "color");
         Assert.True(color.IsFilterable);
         Assert.Equal(3, color.ProductCount);
 
-        var set = new SetCategoryAttributeFiltersCommandHandler(db, new TestRepository<CategoryAttribute>(db), reader,
+        var set = new SetCategoryAttributeFiltersHandler(db, new TestRepository<CategoryAttribute>(db), reader,
             TimeProvider.System);
         var result = await set.Handle(new SetCategoryAttributeFiltersCommand(10, new SetCategoryAttributeFiltersRequest(
             [new SetCategoryAttributeFilterRequest(color.AttributeId, false, 5)])), CancellationToken.None);
         Assert.True(result.IsSuccess);
 
         await RunAsync(db, Dictionary, Rows, apply: true);
-        var after = Assert.Single((await reader.ReadAsync(ProductCategoryId.From(10), CancellationToken.None))!,
+        var after = Assert.Single((await reader.ReadAsync(ProductCategoryId.Create(10), CancellationToken.None))!,
             filter => filter.Code == "color");
         Assert.Equal((false, 5, true), (after.IsFilterable, after.SortOrder, after.IsEditedManually));
     }

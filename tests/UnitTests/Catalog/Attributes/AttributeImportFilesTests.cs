@@ -1,7 +1,20 @@
-using Catalog.Application.Attributes.Import;
-using Catalog.Domain.Entities.Attributes;
-using Catalog.Domain.Enums;
-using Catalog.Domain.ValueObjects;
+using BuildingBlocks.Domain.Identifiers;
+using Catalog.Application.Features.Attributes.Shared.Import;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Groups;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Groups;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Slugs;
+using Catalog.Application.Features.Attributes.Shared.Import.Files;
+using Catalog.Domain.Attributes.ValueObjects;
+using Catalog.Domain.Attributes.Enums;
+using Catalog.Domain.Attributes.ProductValues;
 
 namespace UnitTests.Catalog.Attributes;
 
@@ -42,7 +55,7 @@ public sealed class AttributeImportFilesTests
     public void AcceptedReview_StaysAccepted_UntilReopened()
     {
         var now = DateTimeOffset.UtcNow;
-        var review = ProductAttributeReview.Create(ProductId.From(1), "Ручка", [new("unresolved_color", null)], now);
+        var review = ProductAttributeReview.Create(ProductId.Create(1), "Ручка", [new("unresolved_color", null)], now);
         review.Accept("admin@classkedr.com.ua", now);
 
         review.ApplyAutomatic("Ручка", [new("unresolved_color", null), new("no_name", null)], now);
@@ -56,8 +69,8 @@ public sealed class AttributeImportFilesTests
     public void ManualValue_IsNotChangedByAutomaticSources()
     {
         var now = DateTimeOffset.UtcNow;
-        var value = ProductAttributeValue.CreateManual(ProductId.From(1), AttributeId.Create(1), 0,
-            AttributeValueId.Create(5), null, now);
+        var value = ProductAttributeValue.CreateManual(ProductId.Create(1), AttributeId.Create(1), 0,
+            AttributeValueId.Create(5), null, now).Value;
 
         Assert.False(value.ApplyAutomatic(AttributeValueId.Create(6), null, true, AttributeValueSource.Parser, now));
         Assert.Equal(AttributeValueId.Create(5), value.ValueId);

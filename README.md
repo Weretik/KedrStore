@@ -94,7 +94,7 @@ More: [architecture](docs/sdd/architecture/README.md), [feature map](docs/sdd/fe
 KedrStore/                     backend (.NET), this repository
   src/Bootstrapper/Host.Api    HTTP API host
   src/Bootstrapper/Host.Jobs   one-shot job runner: --job=migrate, --job=full, --job=sync-one-c-orders, ...
-  src/<Module>/<Module>.{Api,Application,Domain,Infrastructure}
+  src/Modules/<Module>/<Module>.{Api,Application,Contracts,Domain,Infrastructure}
   src/BuildingBlocks/*         shared primitives, Mediator pipeline, 1C SOAP transport
   tests/{UnitTests,IntegrationTests,ArchitectureTests}
   deploy/cloudflare/api-proxy  API proxy Worker
@@ -115,14 +115,14 @@ Requirements: .NET SDK 10 (see `global.json`), PostgreSQL (tests use 18).
    ```powershell
    cd KedrStore
    dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=kedr;Username=kedr;Password=<local-password>" --project src/Bootstrapper/Host.Api/Host.Api.csproj
-   dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=kedr;Username=kedr;Password=<local-password>" --project src/Bootstrapper/Host.Jobs/Host.Jobs/Host.Jobs.csproj
-   dotnet user-secrets set "ADMIN_DEFAULT_PASSWORD" "<first-admin-password>" --project src/Bootstrapper/Host.Jobs/Host.Jobs/Host.Jobs.csproj
+   dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=kedr;Username=kedr;Password=<local-password>" --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj
+   dotnet user-secrets set "ADMIN_DEFAULT_PASSWORD" "<first-admin-password>" --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj
    ```
 
 3. Create the schema and the first administrator. The API never migrates at startup:
 
    ```powershell
-   dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs/Host.Jobs.csproj -- --job=migrate
+   dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj -- --job=migrate
    ```
 
 4. Start the API on `https://localhost:7230` (Swagger and `/health` are available):

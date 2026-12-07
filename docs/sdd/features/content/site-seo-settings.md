@@ -6,17 +6,17 @@ One set of site-wide SEO codes that every site page carries: the Google Analytic
 
 ## Structure and relationships
 
-The [public controller](../../../../src/Content/Content.Api/Controllers/SiteSeoSettingsController.cs) and [admin controller](../../../../src/Content/Content.Api/Controllers/AdminSiteSeoSettingsController.cs) dispatch to one query and one command. [SiteSeoSettings](../../../../src/Content/Content.Domain/Seo/SiteSeoSettings.cs) is a single-row aggregate (`Id = 1`, guarded by a check constraint) created empty by the migration and only replaced. Ids are upper-cased; for a verification code a pasted meta tag is reduced to its `content`. The picture is a media-library file ID read through `IMediaImageReader`; the save refuses a file that is not in the library, and a file deleted later is returned to the admin as `missing` and left out of the public answer.
+The [public and admin endpoint groups](../../../../src/Modules/Content/Content.Api/Endpoints/SeoSettings/SeoSettingsEndpoints.cs) (one `<UseCase>Endpoint` per operation) dispatch to one query and one command. [SiteSeoSettings](../../../../src/Modules/Content/Content.Domain/Seo/SiteSeoSettings.cs) is a single-row aggregate (`Id = 1`, guarded by a check constraint) created empty by the migration and only replaced. Ids are upper-cased; for a verification code a pasted meta tag is reduced to its `content`. The picture is a media-library file ID read through `IMediaImageReader`; the save refuses a file that is not in the library, and a file deleted later is returned to the admin as `missing` and left out of the public answer.
 
 Access: `GET /api/content/seo-settings` is anonymous; `/api/admin/content/seo-settings` needs `CanManageContent` (Manager, Seo, or Admin).
 
 ## Code structure
 
 ```text
-src/Content/
+src/Modules/Content/
 ├── Content.Api/
-│   ├── Controllers/SiteSeoSettingsController.cs       # public GET
-│   ├── Controllers/AdminSiteSeoSettingsController.cs  # admin GET and PUT
+│   ├── Endpoints/SeoSettings/ public group       # public GET
+│   ├── Endpoints/SeoSettings/ admin group  # admin GET and PUT
 │   └── SeoSettings/SiteSeoSettingsResponses.cs        # responses, request, mapping
 ├── Content.Application/Features/SeoSettings/
 │   ├── Common/SiteSeoSettingsDtos.cs                  # input, details, picture lookup
@@ -34,10 +34,10 @@ Table `content."SiteSeoSettings"`; see the [database map](../../architecture/dat
 
 ## Tests
 
-- Unit: [SiteSeoSettingsTests](../../../../tests/UnitTests/Content/SiteSeoSettingsTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~SiteSeoSettingsTests"`.
-- Integration: [HTTP, access, validation](../../../../tests/IntegrationTests/Content/SiteSeoSettingsApiTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~SiteSeoSettings"` (in-memory, no Docker).
+- Unit: [SiteSeoSettingsTests](../../../../tests/UnitTests/Content/Pages/SiteSeoSettingsTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~SiteSeoSettingsTests"`.
+- Integration: [HTTP, access, validation](../../../../tests/IntegrationTests/Content/Seo/SiteSeoSettingsApiTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~SiteSeoSettings"` (in-memory, no Docker).
 
 ## Related sources
 
 - [Specification](../../specs/content/011-site-seo-settings/README.md)
-- [Contract](../../contracts/content/seo-settings.openapi.yaml)
+- [Contract](../../contracts/openapi.json)

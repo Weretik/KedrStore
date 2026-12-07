@@ -1,7 +1,16 @@
-using BuildingBlocks.Domain.Exceptions;
-using Catalog.Domain.Entities.Groups;
-using Catalog.Domain.Enums;
-using Catalog.Domain.ValueObjects;
+using BuildingBlocks.Domain.Identifiers;
+using UnitTests.BuildingBlocks.Results;
+using Catalog.Domain.Groups;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Groups;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Attributes;
+using Catalog.Domain.Categories;
+using Catalog.Domain.Groups;
+using Catalog.Domain.PriceTypes;
+using Catalog.Domain.Products;
+using Catalog.Domain.Products.Media;
+using Catalog.Domain.Slugs;
 
 namespace UnitTests.Catalog.Groups;
 
@@ -13,7 +22,7 @@ public sealed class SiteModelDomainTests
     [Fact]
     public void Accept_PinsTheProposal_AndDropsItsKey_Once()
     {
-        var model = ProductGroup.CreateAutomatic(ProductCategoryId.From(10), "Ручка", "ручка", "ruchka", Now);
+        var model = ProductGroup.CreateAutomatic(ProductCategoryId.Create(10), "Ручка", "ручка", "ruchka", Now).Value;
         Assert.Equal(ProductGroupStatus.Proposed, model.Status);
 
         Assert.True(model.Accept("manager@example.com", Now));
@@ -28,9 +37,22 @@ public sealed class SiteModelDomainTests
     [Fact]
     public void ManualModel_IsAcceptedAtOnce()
     {
-        var model = ProductGroup.CreateManual(ProductCategoryId.From(10), "Ручка KEDR", "ruchka-kedr", Now);
+        var model = ProductGroup.CreateManual(ProductCategoryId.Create(10), "Ручка KEDR", "ruchka-kedr", Now).Value;
 
         Assert.True(model.IsAccepted);
+    }
+
+    [Fact]
+    public void ChangeCategory_MovesTheModel_AndTheSameCategoryChangesNothing_R22()
+    {
+        var model = ProductGroup.CreateManual(ProductCategoryId.Create(10), "Ручка KEDR", "ruchka-kedr", Now).Value;
+        var later = Now.AddHours(1);
+
+        Assert.False(model.ChangeCategory(ProductCategoryId.Create(10), later));
+        Assert.Equal(Now, model.UpdatedAt);
+
+        Assert.True(model.ChangeCategory(ProductCategoryId.Create(12), later));
+        Assert.Equal((ProductCategoryId.Create(12), later), (model.CategoryId, model.UpdatedAt));
     }
 
     [Fact]
@@ -39,12 +61,12 @@ public sealed class SiteModelDomainTests
         var text = ProductGroupText.Create(ProductGroupId.Create(1), "uk", Now);
         Assert.False(text.IsComplete);
 
-        Assert.True(text.Update("  Ручка ", null, "", "Опис для пошуку", Now));
+        Assert.True(text.Update("  Ручка ", null, "", "Опис для пошуку", Now).Value);
         Assert.Equal(("Ручка", string.Empty), (text.ShortDescription, text.Description));
         Assert.True(text.IsComplete);
-        Assert.False(text.Update("Ручка", " ", null, "Опис для пошуку", Now));
+        Assert.False(text.Update("Ручка", " ", null, "Опис для пошуку", Now).Value);
 
-        Assert.Throws<DomainException>(() => text.Update(new string('x', 501), null, null, null, Now));
-        Assert.Throws<DomainException>(() => ProductGroupText.Create(ProductGroupId.Create(1), "en", Now));
+        DomainAssert.Fails(text.Update(new string('x', 501), null, null, null, Now));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ProductGroupText.Create(ProductGroupId.Create(1), "en", Now));
     }
 }

@@ -1,30 +1,96 @@
+using IntegrationTests.Platform.Caching;
+using BuildingBlocks.Domain.Identifiers;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
-using BuildingBlocks.Application.Contracts;
-using global::Catalog.Application.Features.Groups.Common;
-using global::Catalog.Application.Features.SiteModels.Accept;
-using global::Catalog.Application.Features.SiteModels.Common;
-using global::Catalog.Application.Features.SiteModels.Create;
-using global::Catalog.Application.Features.SiteModels.FillFromNames;
-using global::Catalog.Application.Features.SiteModels.Get;
-using global::Catalog.Application.Features.SiteModels.GetHealth;
-using global::Catalog.Application.Features.SiteModels.GetCategories;
-using global::Catalog.Application.Features.SiteModels.GetList;
-using global::Catalog.Application.Features.SiteModels.GetShowcase;
-using global::Catalog.Application.Features.SiteModels.RemoveProduct;
-using global::Catalog.Application.Features.SiteModels.SetAxes;
-using global::Catalog.Application.Features.SiteModels.SetTexts;
-using global::Catalog.Application.Attributes.Import;
-using global::Catalog.Application.Slugs;
+using BuildingBlocks.Application.Users;
+using global::Catalog.Application.Features.Groups.Shared;
+using global::Catalog.Application.Features.SiteModels.Commands.AcceptSiteModels;
+using global::Catalog.Application.Features.SiteModels.Shared;
+using global::Catalog.Application.Features.SiteModels.Commands.CreateSiteModel;
+using global::Catalog.Application.Features.SiteModels.Commands.FillSiteModelFromNames;
+using global::Catalog.Application.Features.SiteModels.Queries.GetSiteModel;
+using global::Catalog.Application.Features.SiteModels.Queries.GetSiteModelHealth;
+using global::Catalog.Application.Features.SiteModels.Queries.GetSiteModelCategories;
+using global::Catalog.Application.Features.SiteModels.Queries.GetSiteModels;
+using global::Catalog.Application.Features.SiteModels.Queries.GetSiteShowcase;
+using global::Catalog.Application.Features.SiteModels.Commands.RemoveSiteModelProduct;
+using global::Catalog.Application.Features.SiteModels.Commands.SetSiteModelAxes;
+using global::Catalog.Application.Features.SiteModels.Commands.SetSiteModelText;
+using global::Catalog.Application.Features.Attributes.Shared.Import;
+using global::Catalog.Application.Features.Slugs.Shared;
 using global::Catalog.Contracts.SiteModels;
-using global::Catalog.Domain.Entities;
-using global::Catalog.Domain.Entities.Attributes;
-using global::Catalog.Domain.Entities.Groups;
-using global::Catalog.Domain.Enums;
-using global::Catalog.Domain.ValueObjects;
-using global::Catalog.Infrastructure.DataBase;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Domain;
+using global::Catalog.Domain.Attributes;
+using global::Catalog.Domain.Categories;
+using global::Catalog.Domain.Categories.Content;
+using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.PriceTypes;
+using global::Catalog.Domain.Products;
+using global::Catalog.Domain.Products.Media;
+using global::Catalog.Domain.Products.Prices;
+using global::Catalog.Domain.Slugs;
+using global::Catalog.Infrastructure.Adapters.Media;
+using global::Catalog.Infrastructure.Contracts.Products;
+using global::Catalog.Infrastructure.Contracts.Reference;
+using global::Catalog.Infrastructure.Contracts.Sales;
+using global::Catalog.Infrastructure.DependencyInjection;
+using global::Catalog.Infrastructure.Integrations.Html;
+using global::Catalog.Infrastructure.Integrations.OneC;
+using global::Catalog.Infrastructure.Persistence;
+using global::Catalog.Infrastructure.Persistence.Attributes;
+using global::Catalog.Infrastructure.Persistence.Categories;
+using global::Catalog.Infrastructure.Persistence.Categories.Content;
+using global::Catalog.Infrastructure.Persistence.Groups;
+using global::Catalog.Infrastructure.Persistence.PriceTypes;
+using global::Catalog.Infrastructure.Persistence.Products;
+using global::Catalog.Infrastructure.Persistence.Products.Prices;
+using global::Catalog.Infrastructure.Persistence.Slugs;
+using global::Infrastructure;
 using static IntegrationTests.Catalog.Attributes.AttributeImportTestSupport;
 using static IntegrationTests.Catalog.Import.CatalogImportTestSupport;
+using Catalog.Application.Features.SiteModels.Shared.State;
+using Catalog.Domain.Groups.Members;
+using Catalog.Domain.Attributes.ProductValues;
 
 namespace IntegrationTests.Catalog.SiteModels;
 
@@ -45,8 +111,8 @@ public sealed class SiteModelTests
         AddCategory(db, Parent);
         foreach (var child in new[] { Final, OtherFinal })
         {
-            var category = ProductCategory.Create(ProductCategoryId.From(child), Root, $"Категорія {child}",
-                $"katehoriia-{child}", CategoryPath.From($"n{Parent}.n{child}"), ProductCategoryId.From(Parent));
+            var category = ProductCategory.Create(ProductCategoryId.Create(child), Root, $"Категорія {child}",
+                $"katehoriia-{child}", CategoryPath.Create($"n{Parent}.n{child}"), ProductCategoryId.Create(Parent)).Value;
             category.SetShownOnSite(true, DateTimeOffset.UtcNow);
             db.Categories.Add(category);
         }
@@ -56,7 +122,7 @@ public sealed class SiteModelTests
 
         foreach (var id in offSite ?? [])
         {
-            var product = await db.Products.SingleAsync(item => item.Id == ProductId.From(id));
+            var product = await db.Products.SingleAsync(item => item.Id == ProductId.Create(id));
             product.UpdateFromOneC(product.Name, product.CategoryId, 1, exportToSite: false, false, false,
                 DateTimeOffset.UtcNow);
         }
@@ -67,52 +133,52 @@ public sealed class SiteModelTests
 
     private sealed class Handlers(CatalogDbContext db)
     {
-        public SiteModelStateReader State { get; } = new(db);
+        public SiteModelStateReader State { get; } = new(db, NoReadCache.Instance);
         public SiteModelReader Reader => new(State);
 
-        public SiteModelChanges Changes => new(db, new TestRepository<ProductGroupAxis>(db),
+        public SiteModelChanges Changes => new(db, new TestRepository<ProductGroup>(db),
             new ProductGroupPins(db, new TestRepository<ProductGroupMember>(db)), GroupBuilder(db), State);
 
-        public AcceptSiteModelsCommandHandler Accept => new(db, new TestRepository<ProductGroup>(db), new Manager(),
-            Changes, State, TimeProvider.System);
+        public AcceptSiteModelsHandler Accept => new(db, new Manager(),
+            Changes, State, TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
-        public CreateSiteModelCommandHandler Create => new(new TestRepository<ProductGroup>(db), new SlugService(db),
-            Changes, Reader, TimeProvider.System);
+        public CreateSiteModelHandler Create => new(new TestRepository<ProductGroup>(db), new SlugService(db),
+            Changes, Reader, TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
-        public SetSiteModelAxesCommandHandler SetAxes => new(db, new TestRepository<ProductGroupAxis>(db), Reader);
+        public SetSiteModelAxesHandler SetAxes => new(db, new TestRepository<ProductGroup>(db), Reader);
 
-        public SetSiteModelTextCommandHandler SetText => new(db, new TestRepository<ProductGroupText>(db), Reader,
+        public SetSiteModelTextHandler SetText => new(db, new TestRepository<ProductGroupText>(db), Reader,
             TimeProvider.System);
 
-        public FillSiteModelFromNamesCommandHandler Fill => new(db, new TestRepository<ProductAttributeValue>(db),
-            State, Changes, Reader, TimeProvider.System);
+        public FillSiteModelFromNamesHandler Fill => new(db, new TestRepository<ProductAttributeValue>(db),
+            State, Changes, Reader, TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));
 
-        public RemoveSiteModelProductCommandHandler Remove => new(db, Changes, Reader, TimeProvider.System);
+        public RemoveSiteModelProductHandler Remove => new(db, Changes, Reader, TimeProvider.System);
 
         public async Task<SiteModelDto> GetAsync(int id)
-            => (await new GetSiteModelQueryHandler(Reader).Handle(new GetSiteModelQuery(id), CancellationToken.None))
+            => (await new GetSiteModelHandler(Reader).Handle(new GetSiteModelQuery(id), CancellationToken.None))
                 .Value;
 
         public async Task<SiteModelHealthDto> HealthAsync()
-            => (await new GetSiteModelHealthQueryHandler(State).Handle(new GetSiteModelHealthQuery(),
+            => (await new GetSiteModelHealthHandler(State).Handle(new GetSiteModelHealthQuery(),
                 CancellationToken.None)).Value;
 
         public async Task<SiteShowcaseListDto> ShowcaseAsync(GetSiteShowcaseRequest request)
-            => (await new GetSiteShowcaseQueryHandler(State).Handle(new GetSiteShowcaseQuery(request),
+            => (await new GetSiteShowcaseHandler(State).Handle(new GetSiteShowcaseQuery(request),
                 CancellationToken.None)).Value;
 
         public async Task<List<SiteModelCategoryDto>> CategoriesAsync()
-            => (await new GetSiteModelCategoriesQueryHandler(State).Handle(new GetSiteModelCategoriesQuery(),
+            => (await new GetSiteModelCategoriesHandler(State).Handle(new GetSiteModelCategoriesQuery(),
                 CancellationToken.None)).Value;
 
         public async Task<SiteModelListDto> ListAsync(GetSiteModelsRequest request)
-            => (await new GetSiteModelsQueryHandler(State).Handle(new GetSiteModelsQuery(request),
+            => (await new GetSiteModelsHandler(State).Handle(new GetSiteModelsQuery(request),
                 CancellationToken.None)).Value;
     }
 
     private static async Task<ProductGroup> ModelOfAsync(CatalogDbContext db, int productId)
     {
-        var member = await db.ProductGroupMembers.AsNoTracking().SingleAsync(row => row.ProductId == ProductId.From(productId));
+        var member = await db.ProductGroupMembers.AsNoTracking().SingleAsync(row => row.ProductId == ProductId.Create(productId));
         return await db.ProductGroups.AsNoTracking().SingleAsync(group => group.Id == member.GroupId);
     }
 
@@ -137,7 +203,7 @@ public sealed class SiteModelTests
         Assert.All(models, model => Assert.Equal(ProductGroupStatus.Proposed, model.Status));
         Assert.Equal([1, 2], await ProductsOfAsync(db, models[0].Id));
         Assert.Equal([3], await ProductsOfAsync(db, models[1].Id));
-        Assert.False(await db.ProductGroupMembers.AnyAsync(row => row.ProductId == ProductId.From(4)));
+        Assert.False(await db.ProductGroupMembers.AnyAsync(row => row.ProductId == ProductId.Create(4)));
 
         var second = await RunAsync(db, Dictionary, csv, apply: true);
         Assert.Equal(0, second.Groups.Groups.Created + second.Groups.Groups.Updated + second.Groups.Groups.Removed);
@@ -173,7 +239,7 @@ public sealed class SiteModelTests
     }
 
     [Fact]
-    public async Task PersonCreatesModel_InFinalCategory_WithProductsOfThatCategoryOnly_SC_M03()
+    public async Task PersonCreatesModel_InFinalCategory_WithoutProductsOfAnotherAcceptedModel_SC_M03()
     {
         await using var db = await CatalogAsync([1, 2, 3, 4, 5], inOtherCategory: [5]);
         await RunAsync(db, Dictionary, Csv(Row(1, "Ручка", "AB", "L"), Row(2, "Ручка", "CR", "L"),
@@ -190,7 +256,7 @@ public sealed class SiteModelTests
             }), CancellationToken.None);
 
         Assert.False((await CreateAsync(Parent, 1)).IsSuccess);
-        Assert.False((await CreateAsync(Final, 1, 5)).IsSuccess);
+        // Since stage 9 a product of another 1C category may join (R-23); one of another accepted model may not.
         Assert.False((await CreateAsync(Final, 1, 3)).IsSuccess);
 
         var created = await CreateAsync(Final, 1);
@@ -279,7 +345,7 @@ public sealed class SiteModelTests
         var chrome = await db.AttributeValues.AsNoTracking()
             .SingleAsync(value => value.AttributeId == color.Id && value.Code == "CR");
         var row = await db.ProductAttributeValues
-            .SingleAsync(value => value.ProductId == ProductId.From(2) && value.AttributeId == color.Id);
+            .SingleAsync(value => value.ProductId == ProductId.Create(2) && value.AttributeId == color.Id);
         row.SetManually(chrome.Id, null, DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
@@ -367,7 +433,7 @@ public sealed class SiteModelTests
         await using var db = await CatalogAsync([1, 2, 3], inOtherCategory: [3]);
         await RunAsync(db, Dictionary, Csv(Row(1, "Завіса", "AB", "L"), Row(2, "Завіса", "AB", "R"),
             Row(3, "Ручка", "AB", "L")), apply: true);
-        var other = await db.Categories.SingleAsync(category => category.Id == ProductCategoryId.From(OtherFinal));
+        var other = await db.Categories.SingleAsync(category => category.Id == ProductCategoryId.Create(OtherFinal));
         other.SetShownOnSite(false, DateTimeOffset.UtcNow);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();

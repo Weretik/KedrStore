@@ -1,18 +1,34 @@
-using Host.Api.DependencyInjection.ServiceRegistration.Web;
+using BuildingBlocks.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Host.Api.Http.OpenApi;
+using Catalog.Api.DependencyInjection;
+using Content.Api.DependencyInjection;
+using Identity.Api.DependencyInjection;
+using Media.Api.DependencyInjection;
+using Sales.Api.DependencyInjection;
+using Work.Api.DependencyInjection;
+using Scheduling.Api.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddSerilog();
+// Fail at startup, in every environment, when a Singleton holds a Scoped service (a captive DbContext) or a
+// registration is missing. Development enables this by default; production must too.
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+
+builder.AddObservability();
 builder.Services.AddHostServices(builder.Configuration);
+builder.Services.WithoutBackgroundWorkForBuildTimeDocument();
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
-    app.UseSwagger();
-    app.UseSwaggerUI();
-    app.MapOpenApi().AllowAnonymous();
+    app.MapApiDocument();
 /*
     try
     {
@@ -30,7 +46,7 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler(opt => { });
+    app.UseExceptionHandler();
     app.UseStatusCodePages();
     app.UseHsts();
 }
@@ -45,8 +61,20 @@ app.UseRateLimiter();
 app.UseCookieCsrfProtection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseWorkActivity();
 
-app.MapControllers();
-app.MapHealthChecks("/health").AllowAnonymous();
+app.MapCatalogEndpoints();
+app.MapContentEndpoints();
+app.MapIdentityEndpoints();
+app.MapMediaEndpoints();
+app.MapSalesEndpoints();
+app.MapWorkEndpoints();
+app.MapSchedulingEndpoints();
+// Liveness answers without dependencies; readiness also checks PostgreSQL (operations: diagnostics).
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains(DatabaseHealthCheck.ReadyTag),
+}).AllowAnonymous();
 
 app.Run();

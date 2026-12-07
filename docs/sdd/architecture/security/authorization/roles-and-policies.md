@@ -10,38 +10,39 @@ Authentication answers **who is calling**; authorization answers **whether that 
 
 Checked 2026-10-28, after the [authentication rollout](../../../specs/identity/001-authentication-rollout/README.md); the Seo role added 2026-11-06.
 
-| Controller | Routes | Access |
+| Endpoints | Routes | Access |
 | --- | --- | --- |
-| `AdminOrderWorkspaceController` | `/api/admin/order-workspace` | `CanManageOrders` |
-| `AdminOrdersController` | `/api/admin/orders` | `CanManageOrders` |
-| `AdminCustomersController` | `/api/admin/customers` | `CanManageOrders` |
-| `AdminProductsController` | `/api/admin/products` | `CanManageProducts`; slug and `deleted=true` need `CanManageSiteCatalog` |
-| `AdminCategoriesController` | `/api/categories` | `CanManageProducts`; slug, content, «show on site», and `deleted=true` need `CanManageSiteCatalog` |
-| `AdminCatalogAttributesController` | `/api/admin/catalog-attributes` | `CanManageProducts`; every change needs `CanManageSiteCatalog` |
-| `AdminProductGroupsController` | `/api/admin/product-groups` | `CanManageProducts`; group slug needs `CanManageSiteCatalog` |
-| `AdminArticlesController` | `/api/admin/articles` | `CanManageContent` |
-| `CompanyContactsController` | `/api/content/contacts` | public (site contacts) |
-| `AdminCompanyContactsController` | `/api/admin/content/contacts` | `CanManageContent` |
-| `CompanyRequisitesController` | `/api/content/requisites` | public (requisites page) |
-| `AdminCompanyRequisitesController` | `/api/admin/content/requisites` | `RequireAdminRole` |
-| `LegalDocumentsController` | `/api/content/{lang}/documents/{kind}` | public (offer, privacy, returns, delivery pages) |
-| `AdminLegalDocumentsController` | `/api/admin/content/documents` | `CanManageContent` |
-| `AdminMediaFoldersController`, `AdminMediaFilesController` | `/api/admin/media/folders`, `/api/admin/media/files` | `CanManageMedia`; delete needs `RequireAdminRole` |
-| `AdminUsersController` | `/api/admin/users` | `CanManageUsers`; name, email, password and avatar edits only for Manager and Seo targets (403 for Admin) |
-| `WorkTasksController` | `/api/work` | `RequireManagerRole`; only the caller's own tasks and report |
-| `AdminWorkController` | `/api/admin/work` | `RequireAdminRole` |
-| `ProfileController` | `/api/profile` | `RequireManagerRole`; `email` and `password` need `RequireAdminRole` |
-| `CatalogController` (Sales) | `/api/sales/{lang}/catalog` | any signed-in user |
-| `CategoriesController`, `ProductsController` | `/api/catalog/{lang}` | public |
-| `ArticlesController` | `/api/content/{lang}/articles`, `/api/content/articles/{id}/cover` | public (site articles) |
-| `OrderController` | `POST /api/orders` (quick order) | public, rate-limited |
-| `CookieAuthController`, `MobileAuthController`, `AuthSessionController` | login, refresh | public, rate-limited; logout and `me` need a session |
+| Sales endpoints, tags `AdminOrderWorkspace`, `AdminOrders`, `AdminCustomers` | `/api/admin/order-workspace`, `/api/admin/orders`, `/api/admin/customers` | `CanManageOrders` on each group |
+| Catalog endpoints, tag `AdminProducts` | `/api/admin/products` | `CanManageProducts`; slug and `deleted=true` need `CanManageSiteCatalog` |
+| Catalog endpoints, tag `AdminCategories` | `/api/categories` | `CanManageProducts`; slug, content, «show on site», and `deleted=true` need `CanManageSiteCatalog` |
+| Catalog endpoints, tag `AdminCatalogAttributes` | `/api/admin/catalog-attributes` | `CanManageProducts`; every change needs `CanManageSiteCatalog` |
+| Catalog endpoints, tag `AdminPriceTypes` | `/api/admin/price-types` | `CanManageProducts` (list and currency change, spec sales/010) |
+| Catalog endpoints, tag `AdminProductGroups` | `/api/admin/product-groups` | `CanManageProducts`; group slug needs `CanManageSiteCatalog` |
+| Content endpoints, tag `AdminArticles` | `/api/admin/articles` | `CanManageContent` |
+| Content endpoints, tag `CompanyContacts` | `/api/content/contacts` | public (site contacts) |
+| Content endpoints, tag `AdminCompanyContacts` | `/api/admin/content/contacts` | `CanManageContent` |
+| Content endpoints, tag `CompanyRequisites` | `/api/content/requisites` | public (requisites page) |
+| Content endpoints, tag `AdminCompanyRequisites` | `/api/admin/content/requisites` | `RequireAdminRole` |
+| Content endpoints, tag `LegalDocuments` | `/api/content/{lang}/documents/{kind}` | public (offer, privacy, returns, delivery pages) |
+| Content endpoints, tag `AdminLegalDocuments` | `/api/admin/content/documents` | `CanManageContent` |
+| Media endpoints, tags `AdminMediaFolders`, `AdminMediaFiles` | `/api/admin/media/folders`, `/api/admin/media/files` | `CanManageMedia`; delete needs `RequireAdminRole` |
+| Identity endpoints, tag `AdminUsers` | `/api/admin/users` | `CanManageUsers`; name, email, password and avatar edits only for Manager and Seo targets (403 for Admin) |
+| Work endpoints, tag `WorkTasks` | `/api/work` | `RequireManagerRole` on the group; only the caller's own tasks and report |
+| Work endpoints, tag `AdminWork` | `/api/admin/work` | `RequireAdminRole` on the group |
+| Scheduling endpoints, tag `AdminScheduledTasks` | `/api/admin/scheduling/tasks` | `RequireAdminRole` on the group |
+| Scheduler tick | `POST /internal/scheduler/tick` | anonymous for the auth middleware; only Cloud Scheduler's Google OIDC token (`Scheduler:Audience`, `Scheduler:SchedulerServiceAccount`) passes, otherwise `401`; `404` until configured |
+| Identity endpoints, tag `Profile` | `/api/profile` | `RequireManagerRole`; `email` and `password` need `RequireAdminRole` |
+| Sales endpoints, tag `Catalog` | `/api/sales/{lang}/catalog` | any signed-in user |
+| Catalog endpoints, tags `Categories`, `Products` | `/api/catalog/{lang}` | public |
+| Content endpoints, tag `Articles` | `/api/content/{lang}/articles`, `/api/content/articles/{id}/cover` | public (site articles) |
+| Sales endpoints, tag `Order` | `POST /api/orders` (quick order) | public, rate-limited |
+| Identity endpoints, tags `CookieAuth`, `MobileAuth`, `AuthSession` | login, refresh | public, rate-limited; logout and `me` need a session |
 
-A new endpoint in an admin controller inherits the controller's policy. A public endpoint needs `[AllowAnonymous]` and a reason in its contract.
+A new endpoint in an admin controller or endpoint group inherits its policy (`RequireAuthorization` on the `MapGroup`). A public endpoint needs `[AllowAnonymous]` (`.AllowAnonymous()` on an endpoint) and a reason in its contract.
 
 ## Roles
 
-Role constants are defined in `Identity.Domain/Authorization/RoleNames.cs`.
+Role constants are defined in `Identity.Contracts/Authorization/RoleNames.cs` (other modules reference only `Identity.Contracts`).
 
 | Role | Current meaning | Created by `Host.Jobs --job=migrate` |
 | --- | --- | --- |
@@ -55,7 +56,7 @@ Role constants are defined in `Identity.Domain/Authorization/RoleNames.cs`.
 
 ## Access policies
 
-Policy names are defined in `Identity.Application/Security/Policies/PolicyNames.cs`; role requirements are configured by `Host.Api` in `AuthorizationPoliciesRegistrationExtensions`.
+Policy names are defined in `Identity.Contracts/Authorization/PolicyNames.cs`; role requirements are configured by `Host.Api` in `AuthorizationPoliciesRegistrationExtensions`.
 
 | Policy | Allowed roles |
 | --- | --- |

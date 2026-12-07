@@ -1,21 +1,25 @@
 # 1C catalog import
 
-**Static code check:** 2026-10-30. **Module:** Catalog.
+**Static code check:** 2026-11-30. **Module:** Catalog.
 
 Background import of categories, product details, prices, price types, and stock.
 
 ## Structure and relationships
 
-[Host.Jobs](../../../../src/Bootstrapper/Host.Jobs/Host.Jobs/Program.cs) runs the [full job](../../../../src/Catalog/Catalog.Application/Integrations/OneC/Jobs/SyncOneCFullJob.cs) and individual jobs. The [client contract](../../../../src/Catalog/Catalog.Application/Integrations/OneC/Contracts/IOneCClient.cs) isolates 1C; [OneCClient](../../../../src/Catalog/Catalog.Infrastructure/Integrations/OneC/Client/OneCClient.cs) implements access; [CatalogEfRepository](../../../../src/Catalog/Catalog.Infrastructure/Repositories/CatalogEfRepository.cs) persists data.
+[Host.Jobs](../../../../src/Bootstrapper/Host.Jobs/Program.cs) runs the [full job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCFullJob.cs) and individual jobs. The [client contract](../../../../src/Modules/Catalog/Catalog.Application/Abstractions/Integrations/IOneCClient.cs) isolates 1C; [OneCClient](../../../../src/Modules/Catalog/Catalog.Infrastructure/Integrations/OneC/OneCClient.cs) implements access; [CatalogEfRepository](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/CatalogEfRepository.cs) persists data.
 
-The [category job](../../../../src/Catalog/Catalog.Application/Integrations/OneC/Jobs/SyncOneCCategoryJob.cs) and [product details job](../../../../src/Catalog/Catalog.Application/Integrations/OneC/Jobs/SyncOneCProductDetailsJob.cs) load every row of the root once (deleted ones included), compare in memory, and save once:
+The [category job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCCategoryJob.cs) and [product details job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCProductDetailsJob.cs) load every row of the root once (deleted ones included), compare in memory, and save once:
 
-- a row changes only when a 1C field changed;
-- a row missing from a non-empty 1C response is soft-deleted, unless that would delete more than 30% of the root's active rows ([MassDeletionGuard](../../../../src/Catalog/Catalog.Application/Integrations/OneC/Sync/MassDeletionGuard.cs));
+- a row changes only when a 1C field changed; a product's 1C fields are its name, category, pack quantity, site/new/sale flags, and «Производитель» (`Manufacturer`, trimmed and cut to 100 characters, the brand of the Google Merchant feed, [spec 013](../../specs/catalog/013-merchant-feed/README.md));
+- a row missing from a non-empty 1C response is soft-deleted, unless that would delete more than 30% of the root's active rows ([MassDeletionGuard](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/MassDeletionGuard.cs));
 - a returning row is restored with its old slug;
-- a slug is created once, for new rows only, through [SlugService](../../../../src/Catalog/Catalog.Application/Slugs/SlugService.cs), and is never rewritten by the import.
+- a slug is created once, for new rows only, through [SlugService](../../../../src/Modules/Catalog/Catalog.Application/Features/Slugs/Shared/SlugService.cs), and is never rewritten by the import.
 
-Products find their category by name through [CategoryNameMap](../../../../src/Catalog/Catalog.Application/Integrations/OneC/Sync/CategoryNameMap.cs): a missing or ambiguous name keeps the current category (or skips a new product) and is reported in one warning. Each phase logs its duration and counters through [ImportCounters](../../../../src/Catalog/Catalog.Application/Integrations/OneC/Sync/ImportCounters.cs). The projection rebuild leaves out products of deleted categories.
+The price type job updates only a type's name; a new type gets USD when its name holds `$`, otherwise UAH, and staff change it later in [price types](price-types.md). A price takes the currency of its price type (1C sends none); a price of a type not yet synced is skipped with a warning (spec [sales/010](../../specs/sales/010-price-type-currency-split-orders/README.md)).
+
+The price job leaves alone the prices the owner's Excel file locked (`ProductPrice.LockedFromOneCAt`, [retail prices from a file](retail-price-file.md)): it neither changes nor removes them and logs how many it kept.
+
+Products find their category by name through [CategoryNameMap](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/Categories/CategoryNameMap.cs): a missing or ambiguous name keeps the current category (or skips a new product) and is reported in one warning. Each phase logs its duration and counters through [ImportCounters](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Sync/ImportCounters.cs). The projection rebuild leaves out products of deleted categories.
 
 ## Code structure
 
@@ -23,7 +27,7 @@ The tree lists verified entry points and key components, not every supporting fi
 
 ```text
 src/
-├── Bootstrapper/Host.Jobs/Host.Jobs/Program.cs  # runs the job (incl. migrate-slugs)
+├── Bootstrapper/Host.Jobs/Program.cs  # runs the job (incl. migrate-slugs)
 └── Catalog/
     ├── Catalog.Application/
     │   ├── Integrations/OneC/

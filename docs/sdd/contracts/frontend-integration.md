@@ -1,10 +1,10 @@
 # Frontend integration with the KedrStore API
 
-The versioned OpenAPI entry point is [openapi.yaml](openapi.yaml). Generate types and clients from this file; do not copy DTOs from backend source code.
+The versioned OpenAPI entry point is [openapi.json](openapi.json). Generate types and clients from this file; do not copy DTOs from backend source code.
 
 ## Authentication
 
-Each client signs in its own way; see the [session contract](identity/session.openapi.yaml).
+Each client signs in its own way; see the session operations in [openapi.json](openapi.json).
 
 **Admin and storefront (browser).** Call `POST /api/auth/cookie/login` with `credentials: 'include'`. The API sets the HttpOnly session cookie `__Host-kedr.session` and the readable `kedr.csrf` cookie; no token reaches JavaScript. Send every request with `credentials: 'include'`. Every request that is not `GET`, `HEAD`, or `OPTIONS` must carry `X-CSRF-Token` equal to the current `kedr.csrf` cookie, otherwise `400`. `GET /api/auth/session/me` returns the user and reissues a missing CSRF cookie. Sign out with `POST /api/auth/cookie/logout`.
 
@@ -12,14 +12,15 @@ Each client signs in its own way; see the [session contract](identity/session.op
 
 The earlier `/api/auth/session/login|refresh|logout` endpoints were removed on 2026-10-28; only `/api/auth/session/me` remains under that path.
 
-The host has a fallback policy that requires authentication. Public endpoints are those explicitly marked anonymous in a controller. `401` means not signed in: show the login page. `403` means signed in without the needed role: show a "no access" message.
+The host has a fallback policy that requires authentication. Public endpoints are those explicitly marked anonymous on their endpoint group. `401` means not signed in: show the login page. `403` means signed in without the needed role: show a "no access" message.
 
 ## HTTP rules
 
 - JSON property names use ASP.NET Core camelCase.
 - Lists have the shape `{ pagedInfo, value }`. `pagedInfo` contains `pageNumber`, `pageSize`, `totalPages`, and `totalRecords`; `value` is an array of rows.
-- Validation errors return `400` with the existing Ardalis validation error array. Do not couple logic to localized error text.
-- `404` has no response body. `409` returns an array of conflict messages. `401` means authentication is missing/invalid; `403` means an authenticated user lacks permission.
+- Every error is `application/problem+json` (RFC 9457): `title`, `status`, `detail` (the first message, Ukrainian), `traceId`, and `code`: the rule's own code (for example `invalid_lines`) or `validation`, `invalid_request` (unreadable body), `unauthorized`, `forbidden`, `not_found`, `conflict`, `unavailable`, `unexpected`. Branch on `code`, not on the localized text.
+- A `400` with field errors also has `errors`: `{ field: [messages] }`.
+- The order checkout `409` keeps `code` (`quote_changed` or `idempotency_conflict`) and `quote` at the top level. `401` means authentication is missing/invalid; `403` means an authenticated user lacks permission.
 - Decimal values are JSON numbers. Identifiers are integers unless the schema explicitly defines `uuid` or `string`.
 
 ## Endpoint map

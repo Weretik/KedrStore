@@ -4,9 +4,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using IntegrationTests.Identity.Avatars;
 using IntegrationTests.TestSupport.Api;
-using Media.Application.Contracts.Persistence;
-using Media.Application.Contracts.Storage;
-using Media.Infrastructure.DataBase;
+using Media.Application.Abstractions.Persistence;
+using Media.Application.Abstractions.Storage;
+using Media.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -50,7 +50,8 @@ public sealed class MediaApiTests
         Assert.StartsWith("https://images-kedr.cdn.express/library/", url);
         var firstKey = Assert.Single(cdn.Files.Keys);
 
-        using var list = JsonDocument.Parse(await manager.GetStringAsync($"/api/admin/media/files?folderId={folder}&search=73"));
+        // The search itself runs ILIKE, which needs PostgreSQL: MediaPostgresTests covers it.
+        using var list = JsonDocument.Parse(await manager.GetStringAsync($"/api/admin/media/files?folderId={folder}"));
         Assert.Equal(1, list.RootElement.GetProperty("totalCount").GetInt32());
 
         using var replace = await manager.PutAsync($"/api/admin/media/files/{id}/content",
@@ -85,6 +86,40 @@ public sealed class MediaApiTests
         using var offlineManager = offline.CreateClientWithRole("Manager");
         Assert.Equal(HttpStatusCode.ServiceUnavailable,
             (await offlineManager.PostAsync("/api/admin/media/files", Form(TestImages.Create(10, 10), "a.jpg", null))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Upload_WithoutFile_AnswersValidationProblem()
+    {
+        using var factory = CreateFactory(new FakeMediaStorage());
+        using var manager = factory.CreateClientWithRole("Manager");
+        using var form = new MultipartFormDataContent { { new StringContent("1"), "folderId" } };
+
+        using var response = await manager.PostAsync("/api/admin/media/files", form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("validation", problem.RootElement.GetProperty("code").GetString());
+    }
+
+    /// <summary>Platform spec 005, SC-008: the host's cookie CSRF check still guards the moved form endpoints.</summary>
+    [Fact]
+    public async Task Upload_WithSessionCookieButWithoutCsrfHeader_IsRefused()
+    {
+        var cdn = new FakeMediaStorage();
+        using var factory = CreateFactory(cdn);
+        using var manager = factory.CreateClientWithRole("Manager");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/admin/media/files")
+        {
+            Content = Form(TestImages.Create(10, 10), "a.jpg", null),
+        };
+        request.Headers.Add("Cookie", "__Host-kedr.session=stolen");
+
+        using var response = await manager.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Сесія застаріла, оновіть сторінку.", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

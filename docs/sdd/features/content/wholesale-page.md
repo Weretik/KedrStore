@@ -6,15 +6,15 @@ The editable copy of the site page «Співпраця» (wholesale offer) in U
 
 ## Structure and relationships
 
-[WholesalePage](../../../../src/Content/Content.Domain/Wholesale/WholesalePage.cs) is a single-row aggregate; each language is a [WholesalePageText](../../../../src/Content/Content.Domain/Wholesale/WholesalePageText.cs) value (exactly three steps, 1–12 questions, plain trimmed texts with limits) stored as one jsonb document. Handlers live in `Features/Wholesale/{Public,Admin}`; the admin update validates both texts per field ([WholesaleTextValidator](../../../../src/Content/Content.Application/Features/Wholesale/Common/WholesaleTextValidator.cs)).
+[WholesalePage](../../../../src/Modules/Content/Content.Domain/Wholesale/WholesalePage.cs) is a single-row aggregate; each language is a [WholesalePageText](../../../../src/Modules/Content/Content.Domain/Wholesale/WholesalePageText.cs) value (exactly three steps, 1–12 questions, plain trimmed texts with limits) stored as one jsonb document. Handlers live in `Features/Wholesale/{Public,Admin}`; the admin update validates both texts per field ([WholesaleTextValidator](../../../../src/Modules/Content/Content.Application/Features/Wholesale/Commands/UpdateWholesalePage/WholesaleTextValidator.cs)).
 
 ## Code structure
 
 ```text
-src/Content/
+src/Modules/Content/
 ├── Content.Api/
-│   ├── Controllers/WholesalePageController.cs        # public GET {lang}/wholesale
-│   ├── Controllers/AdminWholesalePageController.cs   # GET, PUT
+│   ├── Endpoints/Wholesale/ public group        # public GET {lang}/wholesale
+│   ├── Endpoints/Wholesale/ admin group   # GET, PUT
 │   └── Wholesale/WholesaleResponses.cs                # payloads and mapping
 ├── Content.Application/Features/Wholesale/
 │   ├── Common/                                        # DTOs, mapper, per-field validator
@@ -33,10 +33,10 @@ Table `content."WholesalePages"`; see the [database map](../../architecture/data
 
 ## Tests
 
-- Unit: [WholesalePageTests](../../../../tests/UnitTests/Content/WholesalePageTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~WholesalePageTests"`.
-- Integration: [HTTP, access, validation](../../../../tests/IntegrationTests/Content/WholesalePageApiTests.cs), [PostgreSQL seed and jsonb](../../../../tests/IntegrationTests/Content/WholesalePagePostgresTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~Wholesale"`.
+- Unit: [WholesalePageTests](../../../../tests/UnitTests/Content/Pages/WholesalePageTests.cs) — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~WholesalePageTests"`.
+- Integration: [HTTP, access, validation](../../../../tests/IntegrationTests/Content/Pages/WholesalePageApiTests.cs), [PostgreSQL seed and jsonb](../../../../tests/IntegrationTests/Content/Pages/WholesalePagePostgresTests.cs) — `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~Wholesale"`.
 
 ## Related sources
 
 - [Specification](../../specs/content/009-wholesale-page/README.md)
-- [Contract](../../contracts/content/wholesale.openapi.yaml)
+- [Contract](../../contracts/openapi.json)

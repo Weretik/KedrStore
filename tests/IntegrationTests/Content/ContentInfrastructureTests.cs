@@ -1,8 +1,8 @@
-using Content.Application.Contracts.Images;
+using Content.Application.Abstractions.Media;
 using Content.Domain.Articles;
-using Content.Infrastructure.Html;
-using Content.Infrastructure.Images;
-using Content.Infrastructure.Seed;
+using Content.Infrastructure.Integrations.Html;
+using Content.Infrastructure.Integrations.Images;
+using Content.Infrastructure.Persistence.Seed;
 using IntegrationTests.Identity.Avatars;
 using SkiaSharp;
 
@@ -69,7 +69,7 @@ public sealed class ContentInfrastructureTests
         {
             var article = Article.Create(legacy.Slug, legacy.PublishedOn, true,
                 legacy.Texts.Select(t => new ArticleText(t.Language, t.Title, t.Excerpt, t.BodyHtml)).ToList(),
-                DateTimeOffset.UnixEpoch, "seed");
+                DateTimeOffset.UnixEpoch, "seed").Value;
             Assert.Equal(2, article.Translations.Count);
 
             var name = $"Content.Infrastructure.Seed.Covers.article-{legacy.Id}.webp";

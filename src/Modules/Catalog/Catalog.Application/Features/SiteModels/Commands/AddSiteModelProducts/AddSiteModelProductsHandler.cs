@@ -1,0 +1,36 @@
+using Catalog.Application.Abstractions.Persistence;
+using Catalog.Application.Features.SiteModels.Shared;
+using Catalog.Contracts.SiteModels;
+using Catalog.Domain.Groups;
+using Catalog.Application.Features.SiteModels.Shared.State;
+
+namespace Catalog.Application.Features.SiteModels.Commands.AddSiteModelProducts;
+
+/// <summary>
+/// Adds products of any 1C category (R-23); a product leaves the proposed model it was in, a product of another
+/// accepted model is refused (R-04). The products are pinned.
+/// </summary>
+public sealed class AddSiteModelProductsHandler(
+    IReadCatalogDbContext db,
+    SiteModelChanges changes,
+    SiteModelReader reader,
+    TimeProvider clock)
+    : ICommandHandler<AddSiteModelProductsCommand, Result<SiteModelDto>>
+{
+    public async ValueTask<Result<SiteModelDto>> Handle(AddSiteModelProductsCommand command,
+        CancellationToken cancellationToken)
+    {
+        var modelId = ProductGroupId.Create(command.ModelId);
+        if (!await db.ProductGroups.AnyAsync(group => group.Id == modelId, cancellationToken))
+            return Result.NotFound();
+
+        var productIds = command.Request.ProductIds.Select(ProductId.Create).ToList();
+        if (await changes.CheckProductsAsync(productIds, modelId, cancellationToken) is { } error)
+            return error;
+
+        await changes.PinAsync(productIds, modelId, clock.GetUtcNow(), cancellationToken);
+        await changes.TidyAsync(cancellationToken);
+
+        return Result.Success((await reader.ReadAsync(command.ModelId, cancellationToken))!);
+    }
+}

@@ -6,17 +6,17 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Sales.Application.Contracts.Catalog;
-using Sales.Application.Contracts.Orders;
-using Sales.Application.Contracts.Persistence;
-using Sales.Application.Features.Orders.GetSyncStatus.DTOs;
-using Sales.Application.Integrations.OneC.Contracts;
-using Sales.Application.Integrations.OneC.DTOs;
-using Sales.Domain.Orders.Entities;
-using Sales.Domain.Orders.Enums;
-using Sales.Domain.Orders.ValueObjects;
+using Sales.Application.Abstractions.Catalog;
+using Sales.Application.Abstractions.Orders;
+using Sales.Application.Abstractions.Persistence;
+using Sales.Application.Features.Orders.Queries.GetOrderSyncStatus;
+using Sales.Application.Abstractions.Integrations.OneC;
+using Sales.Domain.Orders;
+using Sales.Application.Abstractions.Orders.Sync;
 
 using IntegrationTests.TestSupport.Api;
+using Sales.Application.Abstractions.Orders.Sync;
+using Sales.Domain.Orders.ValueObjects;
 
 namespace IntegrationTests.Sales.Api;
 
@@ -37,7 +37,7 @@ public sealed class AdminOrderApiTests
         Assert.Equal("SO-TEST-0001", body.RootElement.GetProperty("orderNumber").GetString());
         Assert.Equal("Pending", body.RootElement.GetProperty("syncStatus").GetString());
         Assert.Equal(0, state.OneCCallCount);
-        Assert.Equal(OneCOrderSyncStatus.Pending, state.LastSynchronization?.Status);
+        Assert.True(state.Persisted);
     }
 
     [Fact]
@@ -153,9 +153,9 @@ public sealed class AdminOrderApiTests
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        Assert.Equal("RetryScheduled", body.RootElement.GetProperty("syncStatus").GetString());
+        Assert.Equal("Pending", body.RootElement.GetProperty("syncStatus").GetString());
         Assert.Equal("The 1C reference data was corrected", state.RetryReason);
-        Assert.Equal(OneCOrderSyncStatus.RetryScheduled, state.RetryStatus);
+        Assert.Equal(OneCOrderSyncStatus.Pending, state.RetryStatus);
         Assert.Equal(0, state.OneCCallCount);
     }
 
@@ -195,31 +195,6 @@ public sealed class AdminOrderApiTests
         using var response = await client.PostAsync("/api/admin/orders/42/sync/retry", content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
-    public void OpenApiContract_DeclaresTheTestedOperationAndResponses()
-    {
-        var contractPath = Path.Combine(FindRepositoryRoot(), "docs", "sdd", "contracts", "sales", "admin-order-one-c-sync.openapi.yaml");
-        var contract = File.ReadAllText(contractPath);
-
-        Assert.Contains("/api/admin/orders:", contract, StringComparison.Ordinal);
-        Assert.Contains("operationId: createAdminOrder", contract, StringComparison.Ordinal);
-        Assert.Contains("name: Idempotency-Key", contract, StringComparison.Ordinal);
-        Assert.Contains("'201':", contract, StringComparison.Ordinal);
-        Assert.Contains("'200':", contract, StringComparison.Ordinal);
-        Assert.Contains("'400':", contract, StringComparison.Ordinal);
-        Assert.Contains("'404':", contract, StringComparison.Ordinal);
-        Assert.Contains("'409':", contract, StringComparison.Ordinal);
-        Assert.Contains("syncStatus: { type: string, enum: [Pending]", contract, StringComparison.Ordinal);
-        Assert.Contains("/api/admin/orders/{orderId}/sync-status:", contract, StringComparison.Ordinal);
-        Assert.Contains("operationId: getAdminOrderSyncStatus", contract, StringComparison.Ordinal);
-        Assert.Contains("/api/admin/orders/{orderId}/sync/retry:", contract, StringComparison.Ordinal);
-        Assert.Contains("operationId: retryAdminOrderSync", contract, StringComparison.Ordinal);
-        Assert.Contains("RetryOrderSyncRequest:", contract, StringComparison.Ordinal);
-        Assert.Contains("'202':", contract, StringComparison.Ordinal);
-        Assert.Contains("OrderSyncStatusResponse:", contract, StringComparison.Ordinal);
-        Assert.Contains("oneCDocumentNumber: { type: [string, 'null'], maxLength: 128", contract, StringComparison.Ordinal);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(TestOrderState state)
@@ -265,25 +240,12 @@ public sealed class AdminOrderApiTests
         return content;
     }
 
-    private static string FindRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "KedrStore.sln")))
-                return directory.FullName;
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Repository root was not found.");
-    }
 
     private sealed class TestOrderState
     {
         public Dictionary<string, CreateOrderIdempotencyRecord> IdempotencyRecords { get; } = new(StringComparer.Ordinal);
         public Dictionary<long, GetOrderSyncStatusResult> SyncStatuses { get; } = [];
-        public OneCOrderSync? LastSynchronization { get; set; }
+        public bool Persisted { get; set; }
         public int OneCCallCount { get; set; }
         public OneCOrderSyncStatus RetryStatus { get; set; } = OneCOrderSyncStatus.BusinessError;
         public string? RetryReason { get; set; }
@@ -297,25 +259,23 @@ public sealed class AdminOrderApiTests
         public Task<CreateOrderIdempotencyRecord?> FindIdempotencyRecordAsync(string operation, string idempotencyKey, CancellationToken cancellationToken)
             => Task.FromResult(state.IdempotencyRecords.GetValueOrDefault(idempotencyKey));
 
-        public Task PersistAsync(
-            Order order,
-            Func<OrderId, OneCOrderSync> synchronizationFactory,
+        public Task<bool> PersistAsync(
+            IReadOnlyList<Order> orders,
             Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
             CancellationToken cancellationToken)
         {
+            var order = Assert.Single(orders);
             typeof(Order).GetProperty("Id", BindingFlags.Instance | BindingFlags.Public)!
                 .SetValue(order, OrderId.Create(42));
-            state.LastSynchronization = synchronizationFactory(order.Id);
+            state.Persisted = true;
             state.SyncStatuses[order.Id.Value] = new GetOrderSyncStatusResult(
-                order.Id.Value,
-                order.OrderNumber,
-                state.LastSynchronization.Status,
-                state.LastSynchronization.OneCDocumentNumber,
-                state.LastSynchronization.AcceptedAtUtc);
+                order.Id.Value, order.OrderNumber, OneCOrderSyncStatus.Pending, null, null);
             var record = idempotencyRecordFactory(order.Id);
             state.IdempotencyRecords[record.IdempotencyKey] = record;
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
+
+        public Task AddFromOutboxAsync(Order order, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class TestOrderProductReader : IOrderProductReader
@@ -368,7 +328,7 @@ public sealed class AdminOrderApiTests
             }
 
             state.RetryReason = reason;
-            state.RetryStatus = OneCOrderSyncStatus.RetryScheduled;
+            state.RetryStatus = OneCOrderSyncStatus.Pending;
             return Task.FromResult(new OrderSyncRetryStoreResult(
                 OrderSyncRetryStoreOutcome.Scheduled,
                 orderId,

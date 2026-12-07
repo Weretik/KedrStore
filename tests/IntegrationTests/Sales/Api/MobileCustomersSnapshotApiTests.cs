@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Identifiers;
 using System.Net;
 using System.Text.Json;
 using IntegrationTests.TestSupport.Api;
@@ -6,9 +7,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Sales.Application.Contracts.Persistence;
-using Sales.Domain.Customers.Entities;
-using Sales.Infrastructure.DataBase;
+using Sales.Application.Abstractions.Persistence;
+using Sales.Domain.Customers;
+using Sales.Infrastructure.Persistence;
 
 namespace IntegrationTests.Sales.Api;
 
@@ -58,7 +59,7 @@ public sealed class MobileCustomersSnapshotApiTests
         using var notModified = await manager.SendAsync(again);
         Assert.Equal(HttpStatusCode.NotModified, notModified.StatusCode);
 
-        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-2", 30, 14));
+        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-2", ProductCategoryId.FromStorage(30), PriceTypeId.FromStorage(14)).Value);
         db.SaveChanges();
 
         using var changed = new HttpRequestMessage(HttpMethod.Get, Route);
@@ -88,14 +89,14 @@ public sealed class MobileCustomersSnapshotApiTests
         var db = new SalesDbContext(new DbContextOptionsBuilder<SalesDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
-        db.Counterparties.Add(Counterparty.Create("c-2", Guid.NewGuid(), "ФОП Бета", "b@example.com", null, 14, Now));
-        db.Counterparties.Add(Counterparty.Create("c-1", Guid.NewGuid(), "ТОВ Альфа", "a@example.com", "+380501112233", 12, Now));
-        var gone = Counterparty.Create("c-3", Guid.NewGuid(), "Видалений", "d@example.com", null, 12, Now);
+        db.Counterparties.Add(Counterparty.Create("c-2", UserId.FromStorage(Guid.NewGuid()), "ФОП Бета", "b@example.com", null, PriceTypeId.FromStorage(14), Now).Value);
+        db.Counterparties.Add(Counterparty.Create("c-1", UserId.FromStorage(Guid.NewGuid()), "ТОВ Альфа", "a@example.com", "+380501112233", PriceTypeId.FromStorage(12), Now).Value);
+        var gone = Counterparty.Create("c-3", UserId.FromStorage(Guid.NewGuid()), "Видалений", "d@example.com", null, PriceTypeId.FromStorage(12), Now).Value;
         gone.MarkAsDeleted(Now);
         db.Counterparties.Add(gone);
-        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-1", 20, 15));
-        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-1", 10, 14));
-        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-3", 10, 14));
+        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-1", ProductCategoryId.FromStorage(20), PriceTypeId.FromStorage(15)).Value);
+        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-1", ProductCategoryId.FromStorage(10), PriceTypeId.FromStorage(14)).Value);
+        db.CounterpartyCategoryPriceTypes.Add(CounterpartyCategoryPriceType.Create("c-3", ProductCategoryId.FromStorage(10), PriceTypeId.FromStorage(14)).Value);
 
         db.SaveChanges();
         return db;

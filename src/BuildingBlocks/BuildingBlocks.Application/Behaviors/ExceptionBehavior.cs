@@ -1,5 +1,7 @@
 ﻿using BuildingBlocks.Application.Logging;
-using BuildingBlocks.Domain.Exceptions;
+using BuildingBlocks.Application.Logging.Failures;
+using BuildingBlocks.Application.Results;
+using Microsoft.EntityFrameworkCore;
 
 namespace BuildingBlocks.Application.Behaviors;
 
@@ -25,9 +27,10 @@ public sealed class ExceptionBehavior<TMessage, TResponse>(
 
             throw;
         }
-        catch (Exception ex) when (ex is IExpectedApplicationException)
+        catch (DbUpdateConcurrencyException) when (IsResult())
         {
-            throw;
+            // Another save changed the row between this command's read and its write (database rules 4).
+            return Failure(nameof(Result.Conflict), new[] { RowVersions.ChangedMessage });
         }
         catch (Exception ex) when (IsCritical(ex))
         {
@@ -37,60 +40,32 @@ public sealed class ExceptionBehavior<TMessage, TResponse>(
             UnhandledLog.Critical(logger, messageType, exType, ex);
             throw;
         }
-        catch (DomainException ex)
-        {
-            var messageType = typeof(TMessage).Name;
-
-            DomainLog.RuleViolated(logger, messageType, ex.Error.Code);
-
-            var validationError = new ValidationError(
-                ex.Error.Code,
-                ex.Error.Message
-            );
-
-            if (typeof(TResponse) == typeof(Result))
-                return (TResponse)(object)Result.Invalid([validationError]);
-
-            if (typeof(TResponse).IsGenericType &&
-                typeof(TResponse).GetGenericTypeDefinition() == typeof(Result<>))
-            {
-                var typeResponse = typeof(TResponse).GetGenericArguments()[0];
-                var method = typeof(Result<>)
-                    .MakeGenericType(typeResponse)
-                    .GetMethod(nameof(Result<object>.Invalid), [typeof(IEnumerable<ValidationError>)]);
-
-                var result = method!.Invoke(null, [new[] { validationError }]);
-                return (TResponse)result!;
-            }
-            throw;
-        }
         catch (Exception ex)
         {
             var messageType = typeof(TMessage).Name;
             var exType = ex.GetType().Name;
             UnhandledLog.Error(logger, messageType, exType, ex);
 
-            const string errorMessage = "Виникла невідома помилка.";
-
-            if (typeof(TResponse) == typeof(Result))
-            {
-                var result = Result.Error(errorMessage);
-                return (TResponse)(object)result;
-            }
-            if(typeof(TResponse).IsGenericType &&
-               typeof(TResponse).GetGenericTypeDefinition() == typeof(Result<>))
-            {
-                var method = typeof(Result<>)
-                    .MakeGenericType(typeof(TResponse).GetGenericArguments()[0])
-                    .GetMethod("Error", [typeof(string)]);
-
-                ArgumentNullException.ThrowIfNull(method);
-                var result = method.Invoke(null, [errorMessage]);
-                return (TResponse)result!;
-            }
+            if (IsResult())
+                return Failure(nameof(Result.Error), "Виникла невідома помилка.");
 
             throw;
         }
+    }
+
+    private static bool IsResult()
+        => typeof(TResponse) == typeof(Result)
+           || (typeof(TResponse).IsGenericType && typeof(TResponse).GetGenericTypeDefinition() == typeof(Result<>));
+
+    /// <summary>
+    /// A failed <c>Result</c> or <c>Result&lt;T&gt;</c> from its static factory <paramref name="factory"/>
+    /// (<c>Error(string)</c> or <c>Conflict(params string[])</c>).
+    /// </summary>
+    private static TResponse Failure(string factory, object argument)
+    {
+        var method = typeof(TResponse).GetMethod(factory, [argument.GetType()]);
+        ArgumentNullException.ThrowIfNull(method);
+        return (TResponse)method.Invoke(null, [argument])!;
     }
 
     private static bool IsCritical(Exception ex)
