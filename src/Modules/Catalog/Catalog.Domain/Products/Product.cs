@@ -8,6 +8,8 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
 {
     public const decimal MaximumStock = 10_000m;
     public const int NameMaxLength = 300;
+    /// <summary>A longer 1C manufacturer is cut, so a long text never stops the product sync (spec catalog/013).</summary>
+    public const int ManufacturerMaxLength = 100;
 
     #region Properties
     public string ProductTypeIdOneC { get; private set; } = null!;
@@ -23,6 +25,8 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
     public bool IsNew { get; private set; }
     public bool ExportToSite { get; private set; }
     public int QuantityInPack { get; private set; }
+    /// <summary>«Производитель» from 1C, the brand of the Google Merchant feed; empty when 1C has none (spec catalog/013).</summary>
+    public string Manufacturer { get; private set; } = string.Empty;
     public DateTimeOffset? DeletedAt { get; private set; }
     #endregion
 
@@ -34,7 +38,7 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
     /// <summary>A new product starts without photos and scheme; they are linked from the media library (R-32).</summary>
     public static DomainResult<Product> Create(ProductId id, string productTypeIdOneC, string name, string productSlug,
         ProductCategoryId categoryId, DateTimeOffset createdDate, decimal stock, int qtyInPack, bool isNew, bool isSale,
-        bool exportToSite = false)
+        bool exportToSite = false, string? manufacturer = null)
     {
         var checks = new DomainChecks();
         if (id.Value <= 0)
@@ -59,6 +63,7 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
             IsSale = isSale,
             ExportToSite = exportToSite,
             ProductTypeIdOneC = productTypeIdOneC,
+            Manufacturer = NormalizeManufacturer(manufacturer),
         };
         product.MarkAsCreated(createdDate);
         return product;
@@ -67,11 +72,13 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
     /// <summary>
     /// Applies 1C-owned fields. The slug and the media links are not 1C-owned and never change here (R-32).
     /// Returns whether anything changed; <see cref="BaseAuditableEntity{TId}.UpdatedAt"/> moves only then.
+    /// A <c>null</c> manufacturer keeps the stored one.
     /// </summary>
     public DomainResult<bool> UpdateFromOneC(string name, ProductCategoryId categoryId,
-        int qtyInPack, bool exportToSite, bool isNew, bool isSale, DateTimeOffset now)
+        int qtyInPack, bool exportToSite, bool isNew, bool isSale, DateTimeOffset now, string? manufacturer = null)
     {
-        var changed = !string.Equals(Name, name?.Trim(), StringComparison.Ordinal) ||
+        var newManufacturer = manufacturer is null ? Manufacturer : NormalizeManufacturer(manufacturer);
+        var changed = !string.Equals(Manufacturer, newManufacturer, StringComparison.Ordinal) || !string.Equals(Name, name?.Trim(), StringComparison.Ordinal) ||
                       CategoryId != categoryId ||
                       QuantityInPack != qtyInPack ||
                       ExportToSite != exportToSite ||
@@ -94,6 +101,7 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
         ExportToSite = exportToSite;
         IsNew = isNew;
         IsSale = isSale;
+        Manufacturer = newManufacturer;
         MarkAsUpdated(now);
         return true;
     }
@@ -150,6 +158,12 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
 
     private static DomainResult CheckQuantityInPack(int qtyInPack)
         => qtyInPack < 0 ? ProductErrors.QuantityInPackNegative() : DomainResult.Success();
+
+    private static string NormalizeManufacturer(string? manufacturer)
+    {
+        var trimmed = manufacturer?.Trim() ?? string.Empty;
+        return trimmed.Length > ManufacturerMaxLength ? trimmed[..ManufacturerMaxLength].TrimEnd() : trimmed;
+    }
     #endregion
 
     #region Markers

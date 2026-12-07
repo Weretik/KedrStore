@@ -6,12 +6,13 @@ See the feature card's “Code structure” section for actual file paths and ro
 
 ## Catalog
 
-- [Catalog categories](catalog/categories.md) — public list and details by slug, plus separate admin reads.
+- [Catalog categories](catalog/categories.md) — public list and details by slug, admin reads, and managing the tree by hand (manual categories, move, order, models).
 - [Public products](catalog/public-products.md) — anonymous lists by language/category and details by slug.
-- [Public site models](catalog/public-site-models.md) — anonymous model cards with filters, search, the model page, and old product addresses (spec 007 stage 5).
+- [Public site models](catalog/public-site-models.md) — anonymous model cards with filters, search, the model page, old product addresses (spec 007 stage 5), and the Google Merchant feed products (spec 013).
 - [Admin products](catalog/admin-products.md) — paged lists with server filters (including `withoutPhoto` and `hasStock`), full list, and product details by slug.
 - [Product photos and schemes](catalog/product-media.md) — photos in order and a scheme linked from the media library, auto-link in the CDN sync run.
 - [1C catalog import](catalog/one-c-import.md) — background import of categories, product details, prices, price types, and stock.
+- [Price types and their currency](catalog/price-types.md) — admin «Типи цін»: the 1C price types with the currency staff set (`UAH` or `USD`), re-stamping the type's prices (spec sales/010).
 - [Retail prices from an Excel file](catalog/retail-price-file.md) — the owner's 1C price list sets the site's retail price type (11) by code, optionally locked from the 1C price sync (spec 010).
 - [Catalog attributes](catalog/attributes.md) — attribute dictionary, product attribute values, review state, the CSV import, and variant groups with their admin API, and the site models (spec 007) with theirs.
 - [Product and stock projection](catalog/stock-projection.md) — separate read model for product lists and its updates.
@@ -35,6 +36,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 - [Page «Співпраця»](content/wholesale-page.md) — the wholesale offer texts in uk/ru: hero, company, three steps, questions.
 - [Search texts of the site pages](content/page-seo.md) — optional uk/ru search title and description of eleven site pages; the site keeps its own otherwise.
 - [Site SEO settings](content/site-seo-settings.md) — Google Analytics, Tag Manager, Search Console and Bing codes and the link-preview picture every site page carries.
+- [Site redirects](content/site-redirects.md) — «Переадресації»: old address → new address, which the site answers with a 301; Manager, Seo and Admin edit.
 - [Refresh the site now](content/site-refresh.md) — «Оновити сайт зараз»: asks the public site to drop its cached content and catalog.
 
 ## Media
@@ -61,6 +63,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 - [Admin «Огляд» data](platform/admin-overview.md) — orders, catalog and content problems for the admin home page, one read endpoint per module.
 - [Offline app data snapshots](platform/mobile-offline-sync.md) — whole catalog and customers for the offline manager app, with `ETag`/`304` and compression.
 - [Request tracing and log correlation](platform/request-tracing.md) — production requests as traces in Google Cloud Trace, JSON logs linked to them.
+- [«SEO-огляд» data](platform/seo-review.md) — category, model and article pages whose search texts need work, one read endpoint per module.
 - [Read cache (HybridCache)](platform/read-cache.md) — expensive public reads kept in memory for a short time, dropped by tag after a command; today the category tree.
 
 Planned capabilities from SDDs and technical classes without separate scenarios are not shown here as completed features.

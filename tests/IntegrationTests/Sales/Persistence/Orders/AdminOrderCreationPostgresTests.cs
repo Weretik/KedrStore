@@ -107,10 +107,10 @@ public sealed class AdminOrderCreationPostgresTests(SalesPostgresFixture postgre
             return Task.FromResult<CreateOrderIdempotencyRecord?>(null);
         }
 
-        public Task<bool> PersistAsync(Order order,
+        public Task<bool> PersistAsync(IReadOnlyList<Order> orders,
             Func<OrderId, CreateOrderIdempotencyRecord> idempotencyRecordFactory,
             CancellationToken cancellationToken)
-            => inner.PersistAsync(order, idempotencyRecordFactory, cancellationToken);
+            => inner.PersistAsync(orders, idempotencyRecordFactory, cancellationToken);
 
         public Task AddFromOutboxAsync(Order order, CancellationToken cancellationToken)
             => inner.AddFromOutboxAsync(order, cancellationToken);

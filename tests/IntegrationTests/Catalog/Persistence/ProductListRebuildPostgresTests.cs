@@ -11,7 +11,7 @@ using IntegrationTests.TestSupport.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 
 namespace IntegrationTests.Catalog.Persistence;
 
@@ -76,7 +76,7 @@ public sealed class ProductListRebuildPostgresTests(CatalogPostgresFixture postg
         await db.SaveChangesAsync();
         foreach (var id in productIds)
             db.ProductPrices.Add(ProductPrice.Create(Root, ProductId.Create(id), PriceTypeId.Create(RetailPriceTypeId),
-                new Money(id, "UAH")).Value);
+                Money.Create(id, CurrencyCode.Uah).Value).Value);
         await db.SaveChangesAsync();
     }
 

@@ -14,6 +14,7 @@ global using Microsoft.Extensions.Configuration;
 
 //  Catalog.Domain namespaces
 global using Catalog.Domain.Categories;
+global using Catalog.Domain.Categories.Tree;
 global using Catalog.Domain.Categories.Content;
 global using Catalog.Domain.PriceTypes;
 global using Catalog.Domain.Products;
@@ -32,7 +33,6 @@ global using Mediator;
 global using FluentValidation;
 global using Ardalis.Specification;
 global using Ardalis.Result;
-global using NodaMoney;
 global using BuildingBlocks.Domain.Results;
 global using BuildingBlocks.Application.Results;
 global using BuildingBlocks.Domain.Identifiers;

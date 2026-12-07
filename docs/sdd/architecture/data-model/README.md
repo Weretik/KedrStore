@@ -9,7 +9,7 @@ KedrStore PostgreSQL
 └── schema catalog
     └── Catalog / CatalogDbContext — 22 tables
         ├── Categories
-        │   ├── ProductCategories          # category tree, slug, names, soft delete
+        │   ├── ProductCategories          # category tree, slug, names, site names, search mark, soft delete
         │   ├── CategoryContents           # SEO text per category and language
         │   ├── CategoryFaqItems           # FAQ of one content row
         │   └── CatalogSlugHistory         # former product and category slugs
@@ -70,9 +70,9 @@ KedrStore PostgreSQL
 └── schema content
     └── Content / ContentDbContext — 8 tables
         ├── Articles                      # slug, date, publication flag, cover version
-        ├── ArticleTranslations           # uk/ru title, excerpt, sanitized body
+        ├── ArticleTranslations           # uk/ru title, excerpt, sanitized body, search title and description
         ├── ArticleCovers                 # cover WebP bytes
-        ├── CompanyContacts               # the one row of site contacts
+        ├── CompanyContacts               # the one row of site contacts, shop address and hours
         ├── CompanyRequisites             # the one row of payment requisites
         ├── CompanyRequisitesChanges      # who changed requisites, when, old → new (jsonb)
         ├── LegalDocumentVersions         # offer/privacy/returns/delivery editions: draft, published, archived
@@ -107,7 +107,7 @@ KedrStore PostgreSQL
 | Orders, drafts, and sync | [Orders](sales-orders.md) | [Manager orders](../../features/sales/admin-orders.md), [Admin workspace](../../features/sales/admin-order-workspace.md) |
 | Site orders and their Telegram delivery | [Orders](sales-orders.md#site-orders) | [Site quick order](../../features/sales/quick-order.md) |
 | Users and sessions | [Access and sessions](identity-access.md) | [User session](../../features/identity/session.md) |
-| Site articles, company contacts, requisites, documents, gallery, home page blocks, the page «Співпраця» and search texts of the site pages | [Content](content-articles.md) | [Site articles](../../features/content/articles.md), [Company contacts](../../features/content/company-contacts.md), [Company requisites](../../features/content/company-requisites.md), [Site documents](../../features/content/legal-documents.md), [Site gallery](../../features/content/gallery.md), [Home page FAQ and brands](../../features/content/home-blocks.md), [Page «Співпраця»](../../features/content/wholesale-page.md), [Search texts of the site pages](../../features/content/page-seo.md) |
+| Site articles, company contacts, requisites, documents, gallery, home page blocks, the page «Співпраця» and search texts of the site pages, site redirects | [Content](content-articles.md) | [Site articles](../../features/content/articles.md), [Company contacts](../../features/content/company-contacts.md), [Company requisites](../../features/content/company-requisites.md), [Site documents](../../features/content/legal-documents.md), [Site gallery](../../features/content/gallery.md), [Home page FAQ and brands](../../features/content/home-blocks.md), [Page «Співпраця»](../../features/content/wholesale-page.md), [Search texts of the site pages](../../features/content/page-seo.md), [Site redirects](../../features/content/site-redirects.md) |
 | Library folders and CDN files | [Media](media-library.md) | [Media library](../../features/media/media-library.md) |
 | Staff tasks and the activity log | [Work](work-tasks.md) | [Staff tasks and the activity log](../../features/work/staff-work.md) |
 | Background tasks and their runs | [Scheduling](scheduling-tasks.md) | [Background tasks](../../features/platform/background-tasks.md) |

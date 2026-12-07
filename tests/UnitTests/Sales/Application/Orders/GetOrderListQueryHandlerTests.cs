@@ -14,7 +14,7 @@ public sealed class GetOrderListQueryHandlerTests
         var page = new PagedResult<List<OrderListItemDto>>(
             new PagedInfo(2, 5, 3, 11),
             [new OrderListItemDto(7, "SO-7", "cp-1", "Customer", DateTimeOffset.UtcNow, 2, 30m,
-                OneCOrderSyncStatus.Accepted, "1C-7")]);
+                OneCOrderSyncStatus.Accepted, "1C-7", "UAH", null)]);
         var reader = new Reader { ListResult = Result.Success(page) };
         using var source = new CancellationTokenSource();
         var request = new OrderListRequest { CounterpartyId = "cp-1", Page = 2, PageSize = 5 };

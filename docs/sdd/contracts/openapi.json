@@ -832,6 +832,76 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "AdminCategories"
+        ],
+        "summary": "Create a category by hand",
+        "description": "Spec catalog/012 MC-01, MC-02. Under any active category without site models, or at the top without parentId. It takes the parent's «show on site» (unless isShownOnSite is sent) and «closed from search»; the 1C sync never deletes or moves it. The same Ukrainian name under the same parent answers 409.",
+        "operationId": "createAdminCategory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/categories/{id}": {
@@ -876,6 +946,71 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminCategories"
+        ],
+        "summary": "Delete an empty category made by hand",
+        "description": "Spec catalog/012 MC-04. Only a category made by hand (400 for a 1C one) and only without subcategories, site models, or products (409). It moves to «Видалені».",
+        "operationId": "deleteAdminCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -998,6 +1133,154 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CategorySiteVisibilityResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}/site-names": {
+      "put": {
+        "tags": [
+          "AdminCategories"
+        ],
+        "summary": "Set the Ukrainian and Russian site names of a category",
+        "description": "Spec catalog/011 R-02. The names win over the 1C name and the configured short name on the site, in breadcrumbs, and in titles; the 1C sync never changes them. A blank name goes back to the name from 1C at once. Repeating the same request is safe.",
+        "operationId": "setAdminCategorySiteNames",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCategorySiteNamesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}/search-settings": {
+      "put": {
+        "tags": [
+          "AdminCategories"
+        ],
+        "summary": "Close a category from search engines and set its link-preview picture",
+        "description": "Spec catalog/011 R-01, R-03. Closing or opening applies to every subcategory too; the site keeps showing a closed category and its products, with noindex and outside the sitemap. A new 1C category takes its parent's mark. The picture is a media-library file; null removes it and the site keeps its own. Repeating the same request is safe.",
+        "operationId": "setAdminCategorySearchSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCategorySearchSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponse"
                 }
               }
             }
@@ -1159,6 +1442,221 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}/parent": {
+      "put": {
+        "tags": [
+          "AdminCategories"
+        ],
+        "summary": "Put a category under another one",
+        "description": "Spec catalog/012 MC-03, MC-09. Any category, from 1C or made by hand, goes under an active category without site models, or to the top without parentId; its subcategories go with it. The 1C sync keeps the place. A move under itself or its subcategory answers 400. Repeating the same request is safe.",
+        "operationId": "moveAdminCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}/order": {
+      "put": {
+        "tags": [
+          "AdminCategories"
+        ],
+        "summary": "Move a category up or down among its neighbours",
+        "description": "Spec catalog/012 MC-10: direction «up» or «down». The neighbours get the order by hand, and the 1C sync keeps it. At the edge nothing changes.",
+        "operationId": "reorderAdminCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}/site-models": {
+      "post": {
+        "tags": [
+          "AdminCategories"
+        ],
+        "summary": "Put site models into a category",
+        "description": "Spec catalog/012 MC-07, spec 007 R-22. 1–200 models into a final category in one transaction; a proposed model is accepted first. A parent category answers 400, an unknown model 404. Repeating the same request is safe.",
+        "operationId": "addAdminCategorySiteModels",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCategorySiteModelsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1725,6 +2223,160 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/catalog/seo-review": {
+      "get": {
+        "tags": [
+          "AdminCatalogSeoReview"
+        ],
+        "summary": "Category and model pages whose search texts need work",
+        "description": "Requires `CanManageSiteCatalog` (Seo or Admin). Spec platform/010: categories shown on the site and open to search engines, and accepted models in them, per language; only pages with an issue are listed. Read-only.",
+        "operationId": "getAdminCatalogSeoReview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeoReviewItemResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/price-types": {
+      "get": {
+        "tags": [
+          "AdminPriceTypes"
+        ],
+        "summary": "List the 1C price types with their currencies",
+        "description": "Spec sales/010. Policy CanManageProducts (Manager, Seo, and Admin). Every price type by code with its currency, `UAH` or `USD`; about fifteen rows, no paging.",
+        "operationId": "getAdminPriceTypes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPriceTypeDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/price-types/{priceTypeId}/currency": {
+      "put": {
+        "tags": [
+          "AdminPriceTypes"
+        ],
+        "summary": "Set a price type's currency and re-stamp its prices",
+        "description": "Spec sales/010 R-02. Policy CanManageProducts (Manager, Seo, and Admin). Sets the currency (`UAH` or `USD`) and moves every price of the type to it in the same transaction; nothing is converted. The 1C sync never changes it. 409 for the site's retail price type (`Catalog:Pricing:RetailPriceTypeId`), which stays UAH. Setting the same currency again changes nothing.",
+        "operationId": "setAdminPriceTypeCurrency",
+        "parameters": [
+          {
+            "name": "priceTypeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdminPriceTypeCurrencyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPriceTypeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4467,6 +5119,48 @@
         }
       }
     },
+    "/api/catalog/{lang}/merchant-feed": {
+      "get": {
+        "tags": [
+          "SiteModels"
+        ],
+        "summary": "Products for the Google Merchant feed",
+        "description": "Every on-site product with a retail price and a photo, outside categories closed from search, ordered by 1C code. `description` is the model text the admin wrote (search, short, then full description) and is empty when none is written; `modelSlug` and `selection` give the page that shows the product. The whole catalogue in one answer, so the site caches it.",
+        "operationId": "getPublicMerchantFeed",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicMerchantFeedDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/articles": {
       "get": {
         "tags": [
@@ -6341,6 +7035,41 @@
         }
       }
     },
+    "/api/admin/content/seo-review": {
+      "get": {
+        "tags": [
+          "AdminContentSeoReview"
+        ],
+        "summary": "Article pages whose search texts need work",
+        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Spec platform/010: published articles per language; `kind` is `article`; `issues` holds `noDescription`, `longTitle`, `duplicateTitle`. Only articles with an issue are listed. Read-only.",
+        "operationId": "getAdminContentSeoReview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentSeoReviewItem"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/content/requisites": {
       "get": {
         "tags": [
@@ -6771,6 +7500,247 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/content/redirects": {
+      "get": {
+        "tags": [
+          "AdminSiteRedirects"
+        ],
+        "summary": "List site redirects",
+        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Newest change first; every word of `search` must appear in the old or the new address. `pageSize` is 1–100.",
+        "operationId": "listAdminSiteRedirects",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSiteRedirectPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminSiteRedirects"
+        ],
+        "summary": "Add a site redirect",
+        "description": "Requires `CanManageContent`. The old address is stored as the site matches it (path only, decoded, lower case, no trailing slash). 409 when that address already has a redirect, so repeating the request is safe; 400 for a chain (the new address is redirected itself, or another redirect leads to the old one).",
+        "operationId": "createAdminSiteRedirect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSiteRedirectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSiteRedirectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/content/redirects/{id}": {
+      "put": {
+        "tags": [
+          "AdminSiteRedirects"
+        ],
+        "summary": "Change a site redirect",
+        "description": "Requires `CanManageContent`. Replaces both addresses under the same rules as the create; a `version` older than the stored one answers 409. Repeating it is safe.",
+        "operationId": "updateAdminSiteRedirect",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSiteRedirectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSiteRedirectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminSiteRedirects"
+        ],
+        "summary": "Remove a site redirect",
+        "description": "Requires `CanManageContent`. A repeat answers 404.",
+        "operationId": "deleteAdminSiteRedirect",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/content/redirects": {
+      "get": {
+        "tags": [
+          "SiteRedirects"
+        ],
+        "summary": "List every site redirect",
+        "description": "Public, because the site answers anonymous visitors with a 301; it keeps the list in memory for a few minutes. `from` is a decoded, lower-case path without a trailing slash; `to` is a site path or a full URL. At most 2000 entries.",
+        "operationId": "listPublicSiteRedirects",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicSiteRedirectResponse"
+                  }
                 }
               }
             }
@@ -9453,7 +10423,7 @@
           "AdminOrders"
         ],
         "summary": "Schedule a failed order for another 1C delivery cycle",
-        "description": "Allowed only for BusinessError and DeadLetter. The request records an audit entry and puts the order back in the outbox queue (state Pending, attempts from zero); it does not call 1C synchronously. Policy CanManageOrders (Manager, Seo, and Admin).",
+        "description": "Allowed for BusinessError and DeadLetter (back in the outbox queue, state Pending, attempts from zero) and for RetryScheduled («Надіслати зараз»: the waiting attempt is due now, attempts kept). The request records an audit entry; it does not call 1C synchronously. Policy CanManageOrders (Manager, Seo, and Admin).",
         "operationId": "retryAdminOrderSync",
         "parameters": [
           {
@@ -9696,7 +10666,8 @@
         "tags": [
           "AdminOrderWorkspace"
         ],
-        "summary": "Create one priced order and pending 1C sync",
+        "summary": "Create the priced orders of a checkout, one per currency, each with a pending 1C sync",
+        "description": "Spec sales/010 R-04. Policy CanManageOrders. Header `Idempotency-Key` (UUID). Lines priced in hryvnias and in dollars become two orders in one transaction, hryvnias first, each sent to 1C on its own; `orders` lists them and the top-level fields describe the first. The same key with the same data returns every order of the checkout (200); with other data 409 `idempotency_conflict`; a changed quote 409 `quote_changed` with the fresh `quote`.",
         "operationId": "createAdminWorkspaceOrder",
         "parameters": [
           {
@@ -10982,6 +11953,21 @@
           }
         }
       },
+      "AddCategorySiteModelsRequest": {
+        "required": [
+          "modelIds"
+        ],
+        "type": "object",
+        "properties": {
+          "modelIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "AddGalleryPhotosRequest": {
         "required": [
           "mediaFileIds"
@@ -11627,7 +12613,15 @@
           "deletedAt",
           "isShownOnSite",
           "productCount",
-          "filledContentLanguages"
+          "filledContentLanguages",
+          "siteNameUk",
+          "siteNameRu",
+          "isClosedFromSearch",
+          "shareImageMediaFileId",
+          "shareImageUrl",
+          "isManual",
+          "modelCount",
+          "proposedModelCount"
         ],
         "type": "object",
         "properties": {
@@ -11693,6 +12687,51 @@
             "items": {
               "type": "string"
             }
+          },
+          "siteNameUk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "siteNameRu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isClosedFromSearch": {
+            "type": "boolean"
+          },
+          "shareImageMediaFileId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "shareImageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isManual": {
+            "type": "boolean"
+          },
+          "modelCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "proposedModelCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -11822,6 +12861,7 @@
           "mapUrl",
           "cityUk",
           "cityRu",
+          "store",
           "updatedAt",
           "updatedBy"
         ],
@@ -11847,6 +12887,9 @@
           },
           "cityRu": {
             "type": "string"
+          },
+          "store": {
+            "$ref": "#/components/schemas/CompanyStoreDto"
           },
           "updatedAt": {
             "type": "string",
@@ -12165,6 +13208,26 @@
           "version": {
             "type": "integer",
             "format": "uint32"
+          }
+        }
+      },
+      "AdminPriceTypeDto": {
+        "required": [
+          "id",
+          "name",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
           }
         }
       },
@@ -12706,6 +13769,69 @@
           }
         }
       },
+      "AdminSiteRedirectPageResponse": {
+        "required": [
+          "items",
+          "totalCount",
+          "page",
+          "pageSize"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSiteRedirectResponse"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AdminSiteRedirectResponse": {
+        "required": [
+          "id",
+          "from",
+          "to",
+          "updatedAt",
+          "updatedBy",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
+      },
       "AdminSiteSeoSettingsResponse": {
         "required": [
           "googleAnalyticsId",
@@ -12934,7 +14060,9 @@
           "publishedOn",
           "coverPath",
           "coverUrl",
-          "updatedAt"
+          "updatedAt",
+          "seoTitle",
+          "metaDescription"
         ],
         "type": "object",
         "properties": {
@@ -12973,6 +14101,18 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "seoTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metaDescription": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -13029,7 +14169,9 @@
           "language",
           "title",
           "excerpt",
-          "bodyHtml"
+          "bodyHtml",
+          "seoTitle",
+          "metaDescription"
         ],
         "type": "object",
         "properties": {
@@ -13044,6 +14186,18 @@
           },
           "bodyHtml": {
             "type": "string"
+          },
+          "seoTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metaDescription": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -13436,7 +14590,10 @@
           "productCount",
           "minPrice",
           "maxPrice",
-          "content"
+          "content",
+          "isClosedFromSearch",
+          "shareImageUrl",
+          "updatedAt"
         ],
         "type": "object",
         "properties": {
@@ -13504,6 +14661,22 @@
                 "$ref": "#/components/schemas/CategoryContentResponse"
               }
             ]
+          },
+          "isClosedFromSearch": {
+            "type": "boolean"
+          },
+          "shareImageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -13531,7 +14704,9 @@
           "sortOrder",
           "level",
           "children",
-          "productCount"
+          "productCount",
+          "isClosedFromSearch",
+          "updatedAt"
         ],
         "type": "object",
         "properties": {
@@ -13569,6 +14744,16 @@
           "productCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "isClosedFromSearch": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -13747,6 +14932,7 @@
           "mapUrl",
           "cityUk",
           "cityRu",
+          "store",
           "updatedAt"
         ],
         "type": "object",
@@ -13771,6 +14957,9 @@
           },
           "cityRu": {
             "type": "string"
+          },
+          "store": {
+            "$ref": "#/components/schemas/CompanyStoreDto"
           },
           "updatedAt": {
             "type": "string",
@@ -13839,6 +15028,128 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "CompanyStoreDto": {
+        "required": [
+          "storeName",
+          "streetAddressUk",
+          "streetAddressRu",
+          "regionUk",
+          "regionRu",
+          "postalCode",
+          "weekdaysOpens",
+          "weekdaysCloses",
+          "saturdayOpens",
+          "saturdayCloses",
+          "sundayOpens",
+          "sundayCloses"
+        ],
+        "type": "object",
+        "properties": {
+          "storeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "streetAddressUk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "streetAddressRu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "regionUk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "regionRu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "weekdaysOpens": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "weekdaysCloses": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "saturdayOpens": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "saturdayCloses": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sundayOpens": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sundayCloses": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ContentSeoReviewItem": {
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "language",
+          "issues"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -14016,6 +15327,36 @@
           }
         }
       },
+      "CreateCategoryRequest": {
+        "required": [
+          "nameUk",
+          "nameRu",
+          "parentId",
+          "isShownOnSite"
+        ],
+        "type": "object",
+        "properties": {
+          "nameUk": {
+            "type": "string"
+          },
+          "nameRu": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "isShownOnSite": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
       "CreateOrderLineRequest": {
         "required": [
           "productId",
@@ -14060,6 +15401,12 @@
             "items": {
               "$ref": "#/components/schemas/CreateOrderLineRequest"
             }
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -14408,7 +15755,8 @@
           "categoryId",
           "priceTypeId",
           "categoryName",
-          "priceTypeName"
+          "priceTypeName",
+          "priceTypeCurrency"
         ],
         "type": "object",
         "properties": {
@@ -14431,6 +15779,12 @@
               "null",
               "string"
             ]
+          },
+          "priceTypeCurrency": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -14442,7 +15796,8 @@
           "email",
           "defaultPriceTypeId",
           "categoryPriceTypes",
-          "defaultPriceTypeName"
+          "defaultPriceTypeName",
+          "defaultPriceTypeCurrency"
         ],
         "type": "object",
         "properties": {
@@ -14476,6 +15831,12 @@
               "null",
               "string"
             ]
+          },
+          "defaultPriceTypeCurrency": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -14498,6 +15859,26 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "GetAdminLinkedOrderResponse": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
           }
         }
       },
@@ -14532,7 +15913,10 @@
           "comment",
           "lines",
           "totalAmount",
-          "sync"
+          "sync",
+          "currency",
+          "checkoutId",
+          "linkedOrders"
         ],
         "type": "object",
         "properties": {
@@ -14568,6 +15952,22 @@
           },
           "sync": {
             "$ref": "#/components/schemas/GetAdminOrderSyncResponse"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "linkedOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetAdminLinkedOrderResponse"
+            }
           }
         }
       },
@@ -14606,7 +16006,9 @@
           "lineCount",
           "totalAmount",
           "syncStatus",
-          "oneCDocumentNumber"
+          "oneCDocumentNumber",
+          "currency",
+          "checkoutId"
         ],
         "type": "object",
         "properties": {
@@ -14643,6 +16045,16 @@
               "null",
               "string"
             ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -14718,7 +16130,11 @@
           "telegramSentAtUtc",
           "telegramLastAttemptAtUtc",
           "telegramLastError",
-          "items"
+          "items",
+          "comment",
+          "oneCOrderId",
+          "oneCOrderNumber",
+          "oneCDocumentNumber"
         ],
         "type": "object",
         "properties": {
@@ -14768,6 +16184,31 @@
             "items": {
               "$ref": "#/components/schemas/GetAdminQuickOrderItemResponse"
             }
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oneCOrderId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "oneCOrderNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oneCDocumentNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -14810,7 +16251,10 @@
           "lineCount",
           "total",
           "telegramStatus",
-          "telegramLastError"
+          "telegramLastError",
+          "oneCOrderId",
+          "oneCOrderNumber",
+          "oneCDocumentNumber"
         ],
         "type": "object",
         "properties": {
@@ -14840,6 +16284,25 @@
             "type": "string"
           },
           "telegramLastError": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oneCOrderId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "oneCOrderNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "oneCDocumentNumber": {
             "type": [
               "null",
               "string"
@@ -15302,6 +16765,21 @@
           },
           "refreshToken": {
             "type": "string"
+          }
+        }
+      },
+      "MoveCategoryRequest": {
+        "required": [
+          "parentId"
+        ],
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -16185,6 +17663,85 @@
           }
         }
       },
+      "PublicMerchantFeedDto": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicMerchantFeedItemDto"
+            }
+          }
+        }
+      },
+      "PublicMerchantFeedItemDto": {
+        "required": [
+          "id",
+          "title",
+          "description",
+          "modelSlug",
+          "selection",
+          "groupId",
+          "photo",
+          "price",
+          "inStock",
+          "categoryPath",
+          "brand"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "modelSlug": {
+            "type": "string"
+          },
+          "selection": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "groupId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "photo": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "inStock": {
+            "type": "boolean"
+          },
+          "categoryPath": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PublicPageSeoResponse": {
         "required": [
           "page",
@@ -16304,7 +17861,8 @@
           "productCount",
           "isAccepted",
           "colors",
-          "productId"
+          "productId",
+          "updatedAt"
         ],
         "type": "object",
         "properties": {
@@ -16355,6 +17913,13 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -16411,7 +17976,8 @@
           "mainProductSlug",
           "axes",
           "products",
-          "characteristics"
+          "characteristics",
+          "isClosedFromSearch"
         ],
         "type": "object",
         "properties": {
@@ -16459,6 +18025,9 @@
             "items": {
               "$ref": "#/components/schemas/PublicSiteModelCharacteristicDto"
             }
+          },
+          "isClosedFromSearch": {
+            "type": "boolean"
           }
         }
       },
@@ -16700,6 +18269,21 @@
           }
         }
       },
+      "PublicSiteRedirectResponse": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      },
       "PublicWholesalePageResponse": {
         "required": [
           "text",
@@ -16786,6 +18370,17 @@
         "type": "object",
         "properties": {
           "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ReorderCategoryRequest": {
+        "required": [
+          "direction"
+        ],
+        "type": "object",
+        "properties": {
+          "direction": {
             "type": "string"
           }
         }
@@ -17111,6 +18706,16 @@
           },
           "cityRu": {
             "type": "string"
+          },
+          "store": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CompanyStoreDto"
+              }
+            ]
           }
         }
       },
@@ -17209,6 +18814,34 @@
             ]
           },
           "descriptionRu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "uint32"
+          }
+        }
+      },
+      "SaveSiteRedirectRequest": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "to": {
             "type": [
               "null",
               "string"
@@ -17551,6 +19184,37 @@
           }
         }
       },
+      "SeoReviewItemResponse": {
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "language",
+          "issues"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "SessionLoginRequest": {
         "required": [
           "email",
@@ -17599,6 +19263,17 @@
           }
         }
       },
+      "SetAdminPriceTypeCurrencyRequest": {
+        "required": [
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
       "SetCategoryAttributeFilterRequest": {
         "required": [
           "attributeId",
@@ -17631,6 +19306,42 @@
             "items": {
               "$ref": "#/components/schemas/SetCategoryAttributeFilterRequest"
             }
+          }
+        }
+      },
+      "SetCategorySearchSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "isClosedFromSearch": {
+            "type": "boolean"
+          },
+          "shareImageMediaFileId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "SetCategorySiteNamesRequest": {
+        "required": [
+          "nameUk",
+          "nameRu"
+        ],
+        "type": "object",
+        "properties": {
+          "nameUk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nameRu": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -19041,12 +20752,43 @@
           }
         }
       },
+      "WorkspaceCheckoutOrder": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "currency",
+          "totalAmount",
+          "syncStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "syncStatus": {
+            "type": "string"
+          }
+        }
+      },
       "WorkspaceCreatedOrder": {
         "required": [
           "orderId",
           "orderNumber",
           "totalAmount",
-          "syncStatus"
+          "syncStatus",
+          "checkoutId",
+          "orders"
         ],
         "type": "object",
         "properties": {
@@ -19063,6 +20805,19 @@
           },
           "syncStatus": {
             "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceCheckoutOrder"
+            }
           }
         }
       },
@@ -19095,10 +20850,35 @@
           }
         }
       },
+      "WorkspaceCurrencyTotal": {
+        "required": [
+          "currency",
+          "amount",
+          "adjustmentAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "adjustmentAmount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "WorkspaceCustomerPrice": {
         "required": [
           "productId",
-          "unitPrice"
+          "unitPrice",
+          "currency",
+          "priceTypeId",
+          "priceTypeName",
+          "priceTypeRuleCategoryId"
         ],
         "type": "object",
         "properties": {
@@ -19111,6 +20891,32 @@
               "number"
             ],
             "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priceTypeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "priceTypeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priceTypeRuleCategoryId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -19163,7 +20969,8 @@
           "lines",
           "totalAmount",
           "pricingStatus",
-          "pricingErrorCode"
+          "pricingErrorCode",
+          "totals"
         ],
         "type": "object",
         "properties": {
@@ -19218,6 +21025,12 @@
               "null",
               "string"
             ]
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceCurrencyTotal"
+            }
           }
         }
       },
@@ -19292,7 +21105,11 @@
           "unitPrice",
           "lineAmount",
           "priceAdjustment",
-          "baseUnitPrice"
+          "baseUnitPrice",
+          "currency",
+          "priceTypeId",
+          "priceTypeName",
+          "priceTypeRuleCategoryId"
         ],
         "type": "object",
         "properties": {
@@ -19333,6 +21150,32 @@
               "number"
             ],
             "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priceTypeId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "priceTypeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priceTypeRuleCategoryId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -19357,6 +21200,26 @@
           }
         }
       },
+      "WorkspaceLinkedOrder": {
+        "required": [
+          "orderId",
+          "orderNumber",
+          "currency"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
       "WorkspaceOrderDetail": {
         "required": [
           "orderId",
@@ -19372,7 +21235,12 @@
           "syncError",
           "syncAttempts",
           "syncLastAttemptAtUtc",
-          "syncNextAttemptAtUtc"
+          "syncNextAttemptAtUtc",
+          "siteOrderId",
+          "siteOrderNumber",
+          "currency",
+          "checkoutId",
+          "linkedOrders"
         ],
         "type": "object",
         "properties": {
@@ -19441,6 +21309,35 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "siteOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "siteOrderNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "linkedOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceLinkedOrder"
+            }
           }
         }
       },
@@ -19458,7 +21355,11 @@
           "syncError",
           "syncAttempts",
           "syncLastAttemptAtUtc",
-          "syncNextAttemptAtUtc"
+          "syncNextAttemptAtUtc",
+          "siteOrderId",
+          "siteOrderNumber",
+          "currency",
+          "checkoutId"
         ],
         "type": "object",
         "properties": {
@@ -19517,6 +21418,29 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "siteOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "siteOrderNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currency": {
+            "type": "string"
+          },
+          "checkoutId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -19624,7 +21548,8 @@
           "counterpartyId",
           "lines",
           "totalAmount",
-          "quoteFingerprint"
+          "quoteFingerprint",
+          "totals"
         ],
         "type": "object",
         "properties": {
@@ -19643,6 +21568,12 @@
           },
           "quoteFingerprint": {
             "type": "string"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceCurrencyTotal"
+            }
           }
         }
       },
@@ -19654,7 +21585,11 @@
           "unitPrice",
           "lineAmount",
           "baseUnitPrice",
-          "priceAdjustment"
+          "priceAdjustment",
+          "currency",
+          "priceTypeId",
+          "priceTypeName",
+          "priceTypeRuleCategoryId"
         ],
         "type": "object",
         "properties": {
@@ -19683,6 +21618,26 @@
           "priceAdjustment": {
             "type": "number",
             "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "priceTypeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "priceTypeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priceTypeRuleCategoryId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -19949,6 +21904,12 @@
       "name": "AdminCatalogOverview"
     },
     {
+      "name": "AdminCatalogSeoReview"
+    },
+    {
+      "name": "AdminPriceTypes"
+    },
+    {
       "name": "AdminProductAttributes"
     },
     {
@@ -20000,6 +21961,9 @@
       "name": "AdminContentOverview"
     },
     {
+      "name": "AdminContentSeoReview"
+    },
+    {
       "name": "AdminCompanyRequisites"
     },
     {
@@ -20019,6 +21983,12 @@
     },
     {
       "name": "PageSeo"
+    },
+    {
+      "name": "AdminSiteRedirects"
+    },
+    {
+      "name": "SiteRedirects"
     },
     {
       "name": "AdminWholesalePage"

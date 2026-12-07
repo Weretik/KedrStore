@@ -49,8 +49,10 @@ public sealed class SyncOneCProductDetailsJob(
         }
         else
         {
+            // 1C gives a product only its folder as text; the folder list lets it match by path, not by a shared name.
+            var folders = await oneC.GetCategoriesAsync(rootCategoryId, cancellationToken);
             var rows = await categoryRepo.ListAsync(new ActiveCategoryNamesByRootSpec(rootCategoryId), cancellationToken);
-            categoryNames = new CategoryNameMap(rows);
+            categoryNames = new CategoryNameMap(rows, folders);
         }
 
         var products = CatalogMapper.MapProduct(productsOneC, categoryNames, rootCategoryId, fallbackCategoryId);
@@ -128,7 +130,7 @@ public sealed class SyncOneCProductDetailsJob(
             {
                 var categoryId = item.CategoryId is { } resolved ? ProductCategoryId.Create(resolved) : existing.CategoryId;
                 var fromOneC = existing.UpdateFromOneC(item.Name, categoryId,
-                    item.QuantityInPack, item.ExportToSite, item.IsNew, item.IsSale, now);
+                    item.QuantityInPack, item.ExportToSite, item.IsNew, item.IsSale, now, item.Manufacturer);
                 if (fromOneC.IsFailure)
                 {
                     logger.LogWarning("Skipping product {ProductId} from 1C: {Error}", item.Id, fromOneC.Error!.Message);
@@ -166,7 +168,8 @@ public sealed class SyncOneCProductDetailsJob(
                 qtyInPack: item.QuantityInPack,
                 isNew: item.IsNew,
                 isSale: item.IsSale,
-                exportToSite: item.ExportToSite);
+                exportToSite: item.ExportToSite,
+                manufacturer: item.Manufacturer);
             if (createdProduct.IsFailure)
             {
                 logger.LogWarning("Skipping new product {ProductId} from 1C: {Error}", item.Id,

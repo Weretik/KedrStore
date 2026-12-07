@@ -1,3 +1,4 @@
+using BuildingBlocks.Domain.Monetary;
 using Catalog.Application.Abstractions.Persistence;
 using Catalog.Contracts.Pricing;
 using Catalog.Contracts.RetailPrices;
@@ -20,6 +21,17 @@ public sealed class RetailPriceStatusReader(IReadCatalogDbContext db, IOptions<C
             .Where(type => type.Id == id)
             .Select(type => type.PriceTypeName)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+    }
+
+    /// <summary>The retail price type's currency; hryvnias while 1C has not sent the type.</summary>
+    public async Task<CurrencyCode> ReadCurrencyAsync(CancellationToken cancellationToken)
+    {
+        var id = RetailPriceTypeId;
+        var currencies = await db.PriceTypes.AsNoTracking()
+            .Where(type => type.Id == id)
+            .Select(type => type.Currency)
+            .ToListAsync(cancellationToken);
+        return currencies.Count == 0 ? CurrencyCode.Uah : currencies[0];
     }
 
     public async Task<RetailPriceStatusDto> ReadAsync(CancellationToken cancellationToken)

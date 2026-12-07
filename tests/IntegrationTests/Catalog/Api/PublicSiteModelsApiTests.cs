@@ -18,6 +18,7 @@ using Catalog.Domain.Products;
 using Catalog.Domain.Products.Media;
 using Catalog.Domain.Slugs;
 using Catalog.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -73,6 +74,52 @@ public sealed class PublicSiteModelsApiTests
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/catalog/uk/models?sort=random")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await client.GetAsync("/api/catalog/uk/katehoriia-10/models?filter=bez-dvokrapky")).StatusCode);
+    }
+
+    [Fact]
+    public async Task ModelOfAClosedCategory_IsMarkedClosedFromSearch_AndAProductOfItsOwnHasNoChangeDate_SpecCatalog010()
+    {
+        await using var db = await SeedAsync();
+        var category = await db.Categories.SingleAsync(item => item.Id == ProductCategoryId.Create(10));
+        category.SetClosedFromSearch(true, DateTimeOffset.UtcNow);
+        await db.SaveChangesAsync();
+        using var factory = CreateFactory(db);
+        using var client = factory.CreateClient();
+
+        using var model = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/model/product-1"));
+        Assert.True(model.RootElement.GetProperty("isClosedFromSearch").GetBoolean());
+
+        using var list = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/katehoriia-10/models"));
+        Assert.All(list.RootElement.GetProperty("items").EnumerateArray(),
+            item => Assert.Equal(JsonValueKind.Null, item.GetProperty("updatedAt").ValueKind));
+    }
+
+    [Fact]
+    public async Task MerchantFeed_ListsOnlyProductsWithAPriceAndAPhoto_SpecCatalog013()
+    {
+        await using var db = await SeedAsync();
+        AddProduct(db, 3, 10, "Ручка 3");
+        db.ProductListProjections.Add(ProductListProjection.Create(ProductId.Create(3), "Ручка 3", "Ручка 3",
+            "product-3", "https://cdn.example/3.jpg", ProductCategoryId.Create(10), "katehoriia-10", inStock: true,
+            isSale: false, isNew: false, exportToSite: true, retailPrice: 150m));
+        await db.SaveChangesAsync();
+        using var factory = CreateFactory(db);
+        using var client = factory.CreateClient();
+
+        using var feed = JsonDocument.Parse(await client.GetStringAsync("/api/catalog/uk/merchant-feed"));
+        var item = Assert.Single(feed.RootElement.GetProperty("items").EnumerateArray());
+        Assert.Equal(3, item.GetProperty("id").GetInt32());
+        Assert.Equal("product-3", item.GetProperty("modelSlug").GetString());
+        Assert.Equal(150m, item.GetProperty("price").GetDecimal());
+        Assert.Equal(string.Empty, item.GetProperty("description").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/catalog/en/merchant-feed")).StatusCode);
+
+        // The whole catalogue in one answer is an export: its own policy wins over the group's PublicRead (R-05).
+        var endpoint = factory.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .Single(item => item.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.IEndpointNameMetadata>()?.EndpointName
+                            == "getPublicMerchantFeed");
+        Assert.Equal("HeavyOperation",
+            endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>()?.PolicyName);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(CatalogDbContext db)

@@ -60,6 +60,15 @@ public sealed class PublicModelCatalog
         return result;
     }
 
+    /// <summary>
+    /// When an accepted model or one of its texts last changed, for the sitemap's <c>lastmod</c> (spec catalog/011
+    /// R-04); <c>null</c> for a product shown as a model of its own.
+    /// </summary>
+    public DateTimeOffset? UpdatedAtOf(PublicModelFacts model)
+        => model.ModelId is { } id
+            ? Texts[id].Select(text => text.UpdatedAt).Append(model.UpdatedAt).Max()
+            : null;
+
     /// <summary>The root first, the category last.</summary>
     public IReadOnlyList<PublicCategoryFacts> PathOf(ProductCategoryId categoryId)
     {
@@ -130,6 +139,22 @@ public sealed class PublicModelCatalog
         => ModelOfProduct.TryGetValue(productId, out var model) && Categories.TryGetValue(model.CategoryId, out var category)
             ? new PublicSiteModelAddressDto(model.Slug, category.Slug, SelectionOf(model, productId))
             : null;
+
+    /// <summary>The model texts of the language; an empty Russian field takes the Ukrainian one. Empty for a product of its own.</summary>
+    public PublicSiteModelTextDto TextsOf(PublicModelFacts model, string language)
+    {
+        if (model.ModelId is not { } modelId)
+            return new PublicSiteModelTextDto(string.Empty, string.Empty, string.Empty, string.Empty);
+
+        var texts = Texts[modelId].ToList();
+        var uk = texts.FirstOrDefault(text => text.Language == "uk");
+        var own = texts.FirstOrDefault(text => text.Language == language);
+        string Pick(Func<PublicModelTextFacts, string> field)
+            => own is not null && field(own).Length > 0 ? field(own) : uk is not null ? field(uk) : string.Empty;
+
+        return new PublicSiteModelTextDto(Pick(text => text.ShortDescription), Pick(text => text.Description),
+            Pick(text => text.SeoTitle), Pick(text => text.SeoDescription));
+    }
 
     /// <summary>An accepted model has one name; a product of its own shows the product name of the language.</summary>
     public string NameOf(PublicModelFacts model, string language)

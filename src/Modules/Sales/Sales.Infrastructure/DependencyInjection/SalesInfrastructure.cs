@@ -72,6 +72,7 @@ public static class SalesInfrastructure
         services.AddScoped<IOrderSyncStatusReader, OrderSyncStatusReader>();
         services.AddScoped<IOrderSyncRetryStore, OrderSyncRetryStore>();
         services.AddScoped<IOrderProductReader, OrderProductReader>();
+        services.AddScoped<ISitePriceCurrency, SitePriceCurrency>();
         services.AddScoped<IOrderDeliveryFailureExporter, OrderDeliveryFailureExporter>();
         services.AddScoped<IDeadLetterNotifier, DeadLetterTelegramNotifier>();
         services.AddScoped<IDatabaseMigrator, DbMigrator<SalesDbContext>>();

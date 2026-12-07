@@ -91,16 +91,18 @@ internal sealed class CustomerReadService(
             .Distinct()
             .ToArray();
         var categoryNames = await catalogReferenceDataReader.GetCategoryNamesAsync(categoryIds, cancellationToken);
-        var priceTypeNames = await catalogReferenceDataReader.GetPriceTypeNamesAsync(priceTypeIds, cancellationToken);
+        var priceTypes = await catalogReferenceDataReader.GetPriceTypesAsync(priceTypeIds, cancellationToken);
 
         return Result.Success(detail with
         {
-            DefaultPriceTypeName = priceTypeNames.GetValueOrDefault(detail.DefaultPriceTypeId),
+            DefaultPriceTypeName = priceTypes.GetValueOrDefault(detail.DefaultPriceTypeId)?.Name,
+            DefaultPriceTypeCurrency = priceTypes.GetValueOrDefault(detail.DefaultPriceTypeId)?.Currency,
             CategoryPriceTypes = detail.CategoryPriceTypes
                 .Select(rule => rule with
                 {
                     CategoryName = categoryNames.GetValueOrDefault(rule.CategoryId),
-                    PriceTypeName = priceTypeNames.GetValueOrDefault(rule.PriceTypeId)
+                    PriceTypeName = priceTypes.GetValueOrDefault(rule.PriceTypeId)?.Name,
+                    PriceTypeCurrency = priceTypes.GetValueOrDefault(rule.PriceTypeId)?.Currency
                 })
                 .ToList()
         });

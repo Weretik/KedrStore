@@ -46,7 +46,8 @@ internal sealed class WorkspaceOverviewReader(SalesDbContext db) : IWorkspaceOve
                     x.row.Order.CreatedAt, LineCount = x.row.Order.Lines.Count,
                     Total = x.row.Order.Lines.Sum(y => y.Amount),
                     Adjustment = x.row.Order.Lines.Sum(y => y.PriceAdjustment * y.Quantity),
-                    x.row.Order.OneCDocumentNumber, x.row.Order.OneCRejection, x.row.Message
+                    x.row.Order.OneCDocumentNumber, x.row.Order.OneCRejection, x.row.Message,
+                    x.row.Order.Currency, x.row.Order.CheckoutId
                 })
                 .ToListAsync(ct))
             .Select(x =>
@@ -54,7 +55,8 @@ internal sealed class WorkspaceOverviewReader(SalesDbContext db) : IWorkspaceOve
                 var oneC = OrderOneCQueries.OneC(x.OneCDocumentNumber, x.OneCRejection, x.Message);
                 return new WorkspaceOrderListItem(x.Id.Value, x.OrderNumber, x.CounterpartyId.Value, x.Name, x.CreatedAt,
                     x.LineCount, x.Total, oneC.Status.ToString(), x.Adjustment,
-                    oneC.Error, oneC.Attempts, oneC.LastAttemptAtUtc, oneC.NextAttemptAtUtc);
+                    oneC.Error, oneC.Attempts, oneC.LastAttemptAtUtc, oneC.NextAttemptAtUtc,
+                    null, null, x.Currency.Value, x.CheckoutId);
             })
             .ToList();
 

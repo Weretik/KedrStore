@@ -5,7 +5,7 @@ using Catalog.Domain.Attributes.Enums;
 
 namespace Catalog.Application.Features.SiteModels.Shared.Public;
 
-/// <summary>An on-site product as the public site shows it.</summary>
+/// <summary>An on-site product as the public site shows it; <c>Manufacturer</c> is 1C's, empty when none (spec catalog/013).</summary>
 public sealed record PublicProductFacts(
     ProductId Id,
     string NameUk,
@@ -16,7 +16,8 @@ public sealed record PublicProductFacts(
     decimal? Price,
     bool InStock,
     bool IsSale,
-    bool IsNew)
+    bool IsNew,
+    string Manufacturer = "")
 {
     public string Name(string language) => language == "ru" && NameRu.Length > 0 ? NameRu : NameUk;
 }
@@ -32,7 +33,8 @@ public sealed record PublicModelFacts(
     ProductGroupId? ModelId,
     ProductId? MainProductId,
     IReadOnlyList<ProductId> Products,
-    IReadOnlyList<AttributeId> Axes)
+    IReadOnlyList<AttributeId> Axes,
+    DateTimeOffset? UpdatedAt = null)
 {
     public bool IsAccepted => ModelId is not null;
 }
@@ -72,7 +74,8 @@ public sealed record PublicCategoryFacts(
     ProductCategoryId? ParentId,
     string Slug,
     string NameUk,
-    string NameRu)
+    string NameRu,
+    bool IsClosedFromSearch = false)
 {
     public string Name(string language) => PublicText.Localized(language, NameUk, NameRu);
 }
@@ -87,7 +90,8 @@ public sealed record PublicModelTextFacts(
     string ShortDescription,
     string Description,
     string SeoTitle,
-    string SeoDescription);
+    string SeoDescription,
+    DateTimeOffset? UpdatedAt = null);
 
 internal static class PublicText
 {

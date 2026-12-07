@@ -208,10 +208,11 @@ public sealed class SalesCustomerReadModelTests(SalesPostgresFixture postgres)
             => Task.FromResult<IReadOnlyDictionary<int, string>>(
                 categoryIds.ToDictionary(id => id, id => $"Категорія {id}"));
 
-        public Task<IReadOnlyDictionary<int, string>> GetPriceTypeNamesAsync(
+        public Task<IReadOnlyDictionary<int, CatalogPriceTypeReference>> GetPriceTypesAsync(
             IReadOnlyCollection<int> priceTypeIds, CancellationToken cancellationToken)
-            => Task.FromResult<IReadOnlyDictionary<int, string>>(
-                priceTypeIds.ToDictionary(id => id, id => id == 1 ? "Роздрібна" : $"Тип {id}"));
+            => Task.FromResult<IReadOnlyDictionary<int, CatalogPriceTypeReference>>(
+                priceTypeIds.ToDictionary(id => id,
+                    id => new CatalogPriceTypeReference(id, id == 1 ? "Роздрібна" : $"Тип {id}", "UAH")));
     }
 
     private async Task ResetDatabaseAsync()

@@ -142,6 +142,25 @@ public sealed class OrderOneCDeliveryPostgresTests(SalesPostgresFixture postgres
         Assert.Null(row.SyncError);
     }
 
+    [SkippableFact]
+    public async Task SendNow_WhileARetryIsScheduled_MakesItDueNow_AndTheNextRunSendsIt()
+    {
+        await using var sales = await SalesOutboxHarness.CreateAsync(postgres);
+        var orderId = await CreateOrderAsync(sales);
+        await DispatchAllAsync(sales);
+        sales.Clock.Advance(TimeSpan.FromSeconds(30));
+        Assert.Equal("RetryScheduled", (await ListedAsync(sales, orderId)).SyncStatus);
+
+        var result = await RetryAsync(sales, orderId);
+
+        Assert.Equal(OrderSyncRetryStoreOutcome.Scheduled, result.Outcome);
+        Assert.Equal(OneCOrderSyncStatus.RetryScheduled, result.PreviousStatus);
+        Assert.Equal(sales.Clock.GetUtcNow(), (await ListedAsync(sales, orderId)).SyncNextAttemptAtUtc);
+        sales.OneC.Answers.Enqueue(OneCOrderDeliveryResult.Accepted("DOC-5", null));
+        await DispatchAllAsync(sales);
+        Assert.Equal("Accepted", (await ListedAsync(sales, orderId)).SyncStatus);
+    }
+
     /// <summary>The order lane is sent by its own task, the rest (give-up signals) by the general one.</summary>
     private static async Task DispatchAllAsync(SalesOutboxHarness sales)
     {
@@ -182,7 +201,7 @@ public sealed class OrderOneCDeliveryPostgresTests(SalesPostgresFixture postgres
             var order = Order.Create("P" + Guid.NewGuid().ToString("N")[..20], counterpartyId, null,
                 [OrderLine.Create(ProductId.Create(101), "Ручка", 2, 50m).Value], SalesOutboxHarness.Noon).Value;
             var key = Guid.NewGuid().ToString("D");
-            Assert.True(await services.GetRequiredService<IOrderCreationStore>().PersistAsync(order,
+            Assert.True(await services.GetRequiredService<IOrderCreationStore>().PersistAsync([order],
                 id => new CreateOrderIdempotencyRecord("test", key, "hash", id, order.OrderNumber,
                     OneCOrderSyncStatus.Pending, SalesOutboxHarness.Noon, SalesOutboxHarness.Noon.AddHours(24)),
                 CancellationToken.None));

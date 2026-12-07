@@ -20,7 +20,7 @@ using Catalog.Domain.Slugs;
 using Catalog.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 
 namespace IntegrationTests.Catalog.Persistence;
 
@@ -106,11 +106,11 @@ public sealed class SalesProductListTests
         db.Products.Add(Product.Create(productId, Root, $"Product {id}", $"product-{id}",
             ProductCategoryId.Create(categoryId), DateTimeOffset.UnixEpoch, stock: 5, qtyInPack: 1,
             isNew: false, isSale: false).Value);
-        db.ProductPrices.Add(ProductPrice.Create(Root, productId, PriceTypeId.Create(Retail), new Money(retail, "UAH")).Value);
+        db.ProductPrices.Add(ProductPrice.Create(Root, productId, PriceTypeId.Create(Retail), Money.Create(retail, CurrencyCode.Uah).Value).Value);
         if (wholesale is not null)
         {
             db.ProductPrices.Add(ProductPrice.Create(Root, productId, PriceTypeId.Create(Wholesale),
-                new Money(wholesale.Value, "UAH")).Value);
+                Money.Create(wholesale.Value, CurrencyCode.Uah).Value).Value);
         }
     }
 

@@ -3,7 +3,7 @@ using Catalog.Application.Features.Products.Shared;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using NodaMoney;
+using BuildingBlocks.Domain.Monetary;
 using Catalog.Application.Abstractions.Persistence;
 using Catalog.Domain.Categories;
 using Catalog.Domain.Categories.Content;
@@ -179,8 +179,8 @@ public sealed class CatalogStableUrlsApiTests
     public async Task PublicProduct_ShowsTheRetailPriceOfTheLists_UnlessAPriceTypeIsAsked()
     {
         await using var db = Seed();
-        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.Create(20), PriceTypeId.Create(12), new Money(90m, "UAH")).Value);
-        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.Create(20), PriceTypeId.Create(11), new Money(100m, "UAH")).Value);
+        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.Create(20), PriceTypeId.Create(12), Money.Create(90m, CurrencyCode.Uah).Value).Value);
+        db.ProductPrices.Add(ProductPrice.Create("000005513", ProductId.Create(20), PriceTypeId.Create(11), Money.Create(100m, CurrencyCode.Uah).Value).Value);
         await db.SaveChangesAsync();
         using var factory = CreateFactory(db);
         using var client = factory.CreateClient();

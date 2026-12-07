@@ -18,14 +18,15 @@ internal sealed class WorkspaceDraftDetails(SalesDbContext db, AdminWorkspacePri
             return new WorkspaceDraftDetail(draft.Id.Value, draft.Version, draft.Title, draft.Note,
                 draft.CounterpartyId.Value, customer, draft.CreatedAtUtc, draft.UpdatedAtUtc,
                 quote.Value.Lines.Select(x => new WorkspaceDraftQuotedLine(
-                    x.ProductId, x.ProductName, x.Quantity, x.UnitPrice, x.LineAmount, x.PriceAdjustment, x.BaseUnitPrice)).ToArray(),
-                quote.Value.TotalAmount, "Available", null);
+                    x.ProductId, x.ProductName, x.Quantity, x.UnitPrice, x.LineAmount, x.PriceAdjustment, x.BaseUnitPrice,
+                    x.Currency, x.PriceTypeId, x.PriceTypeName, x.PriceTypeRuleCategoryId)).ToArray(),
+                quote.Value.TotalAmount, "Available", null, quote.Value.Totals);
         }
 
         // A saved draft stays readable when it can no longer be priced; the code says why.
         var lines = await pricing.DescribeDraftLinesAsync(draft.Lines, ct);
         return new WorkspaceDraftDetail(draft.Id.Value, draft.Version, draft.Title, draft.Note,
             draft.CounterpartyId.Value, customer, draft.CreatedAtUtc, draft.UpdatedAtUtc,
-            lines, null, "Unavailable", quote.Error!.Code);
+            lines, null, "Unavailable", quote.Error!.Code, []);
     }
 }

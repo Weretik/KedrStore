@@ -29,7 +29,7 @@ public static class WorkspaceInputRules
     public static bool IsCounterpartyId(string? value) =>
         !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= CounterpartyIdMaxLength;
 
-    /// <summary>Whole kopecks, at most <see cref="OrderLinePricing.MaxPriceAdjustment"/> either way.</summary>
+    /// <summary>Whole cents of the line's currency, at most <see cref="OrderLinePricing.MaxPriceAdjustment"/> either way.</summary>
     public static bool IsPriceAdjustment(decimal value) =>
         Math.Abs(value) <= OrderLinePricing.MaxPriceAdjustment && decimal.Round(value, 2) == value;
 
@@ -57,7 +57,7 @@ public static class WorkspaceInputRules
         validator.RuleFor(lines)
             .Must(value => value is null || value.All(line => line is null || IsPriceAdjustment(line.PriceAdjustment)))
             .WithErrorCode("invalid_price_adjustment")
-            .WithMessage("Знижка або націнка — сума в гривнях з точністю до копійки, не більше 1 000 000 ₴.");
+            .WithMessage("Знижка або націнка — сума у валюті ціни (₴ або $) з точністю до сотих, не більше 1 000 000.");
     }
 
     /// <summary>The paging and filter rules of the order and draft lists.</summary>

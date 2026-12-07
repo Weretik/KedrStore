@@ -92,6 +92,11 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.QuantityInPack)
             .HasDefaultValue(0);
 
+        builder.Property(p => p.Manufacturer)
+            .IsRequired()
+            .HasMaxLength(Product.ManufacturerMaxLength)
+            .HasDefaultValue(string.Empty);
+
         builder.HasOne<ProductCategory>()
             .WithMany()
             .HasForeignKey(p => p.CategoryId)

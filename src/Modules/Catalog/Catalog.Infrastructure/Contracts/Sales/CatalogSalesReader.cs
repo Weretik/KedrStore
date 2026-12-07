@@ -1,10 +1,12 @@
 using Catalog.Application.Abstractions.Persistence;
+using Catalog.Contracts.Pricing;
 using Catalog.Contracts.Sales;
 using Catalog.Domain.Products;
 
 namespace Catalog.Infrastructure.Contracts.Sales;
 
-internal sealed class CatalogSalesReader(IReadCatalogDbContext catalogDb) : ICatalogSalesReader
+internal sealed class CatalogSalesReader(IReadCatalogDbContext catalogDb, IOptions<CatalogPricingOptions> pricing)
+    : ICatalogSalesReader
 {
     public async Task<IReadOnlyList<SalesProduct>> GetProductsAsync(
         IReadOnlyCollection<int> productIds,
@@ -29,7 +31,6 @@ internal sealed class CatalogSalesReader(IReadCatalogDbContext catalogDb) : ICat
 
     public async Task<IReadOnlyList<SalesProductPrice>> GetPricesAsync(
         IReadOnlyCollection<int> productIds,
-        string currencyIso,
         CancellationToken cancellationToken)
     {
         if (productIds.Count == 0)
@@ -41,8 +42,24 @@ internal sealed class CatalogSalesReader(IReadCatalogDbContext catalogDb) : ICat
             .Select(x => new { x.ProductId, x.PriceTypeId, x.Amount, x.CurrencyIso })
             .ToListAsync(cancellationToken);
         return prices
-            .Where(x => x.CurrencyIso == currencyIso)
-            .Select(x => new SalesProductPrice(x.ProductId.Value, x.PriceTypeId.Value, x.Amount))
+            .Select(x => new SalesProductPrice(x.ProductId.Value, x.PriceTypeId.Value, x.Amount, x.CurrencyIso))
             .ToArray();
+    }
+
+    public async Task<IReadOnlyList<SalesPriceType>> GetPriceTypesAsync(CancellationToken cancellationToken)
+        => (await catalogDb.PriceTypes.AsNoTracking()
+                .Select(x => new { x.Id, x.PriceTypeName, x.Currency })
+                .ToListAsync(cancellationToken))
+            .Select(x => new SalesPriceType(x.Id.Value, x.PriceTypeName, x.Currency.Value))
+            .ToArray();
+
+    public async Task<string?> GetRetailPriceCurrencyAsync(CancellationToken cancellationToken)
+    {
+        var id = PriceTypeId.Create(pricing.Value.RetailPriceTypeId);
+        var rows = await catalogDb.PriceTypes.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => x.Currency)
+            .ToListAsync(cancellationToken);
+        return rows.Count == 0 ? null : rows[0].Value;
     }
 }
