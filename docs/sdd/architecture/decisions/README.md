@@ -28,6 +28,7 @@ For a new ADR, create a separate file with a unique number and short name. Inclu
 | [0016](0016-read-cache-hybridcache.md) | Expensive public reads are cached in memory through one port over HybridCache; commands drop them by tag | accepted |
 | [0017](0017-shared-kernel-ids-across-modules.md) | Ids that other modules store live in the shared kernel (`BuildingBlocks.Domain/Identifiers/`) | accepted |
 | [0018](0018-price-type-owns-its-currency.md) | The price type owns its currency (staff set it, 1C does not); money is kept per currency, never converted; a checkout makes one order per currency | accepted |
+| [0019](0019-ai-adapters-mcp-project-and-model-clients.md) | AI adapters have fixed places: MCP tools in an optional `<Module>.Mcp` project, model clients in Infrastructure behind a port; remote MCP clients sign in through OAuth 2.1 over ordinary sessions | accepted |
 
 Frontend decisions live in kedr-web: [workspace ADRs](https://github.com/Weretik/kedr-web/blob/main/docs/architecture/adr/README.md), [Next.js public site](https://github.com/Weretik/kedr-web/blob/main/docs/architecture/site/adr/0001-nextjs-public-site.md) and [offline-first mobile app](https://github.com/Weretik/kedr-web/blob/main/docs/architecture/mobile/adr/0005-offline-first-local-database.md). The whole system is drawn in the [C4 diagrams](../c4/README.md).
 
@@ -53,5 +54,6 @@ Every backend keeps an accepted ADR for each area below. A full architecture aud
 | Public API contract (OpenAPI) | 0013 |
 | Observability (traces, structured logs) | 0014 |
 | Caching | 0016 |
+| AI adapters (MCP tools, model clients) | 0019 |
 
 A new decision of this kind (a new module, a new external system, a new way to run work or to deploy) gets an ADR in the same change, and the C4 diagrams are updated with it.

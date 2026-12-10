@@ -91,7 +91,7 @@ flowchart LR
         compose["Add&lt;Module&gt;Module() calls,<br/>middleware, auth, OpenAPI"]
     end
 
-    subgraph modules["Business modules (each: Api, Application, Contracts, Domain, Infrastructure)"]
+    subgraph modules["Business modules (each: Api, Application, Contracts, Domain, Infrastructure; optional Mcp)"]
         catalog["<b>Catalog</b><br/>products, categories, prices,<br/>attributes, 1C import"]
         sales["<b>Sales</b><br/>customers, orders, quick order,<br/>manager catalog"]
         identity["<b>Identity</b><br/>accounts, roles, policies,<br/>session and tokens"]
@@ -129,5 +129,7 @@ flowchart LR
 ```
 
 This diagram is the context map. Solid arrows: a module reads or calls another through its `Contracts`. Dotted: only policy and role names, or a `Contracts` listener the other module implements (Media tells Catalog that a file changed). Thick arrows cross the system edge: an anti-corruption layer in the module's `Infrastructure/Integrations/<System>` translates the outside model, and messages out go through the outbox, sent by the scheduler tick. No two modules reference each other's `Contracts`, directly or around a circle (`ModuleContractsTests`). No module references another module's Application, Domain or Infrastructure; architecture tests enforce it ([ADR-0004](../decisions/0004-contracts-and-business-folders.md)).
+
+AI adapters ([ADR-0019](../decisions/0019-ai-adapters-mcp-project-and-model-clients.md)): no module has an `Mcp` project or calls a model yet. The first one adds to these diagrams, in the same change, the AI client (Claude, ChatGPT) as an outside actor that calls `Host.Api` at `/mcp` and the module's `Mcp` component, or the AI provider as an outside system behind the module's `Integrations/<Provider>`.
 
 Inside a module the code follows the [use-case flow](../runtime/use-case-flow.md): endpoint → command or query → Mediator pipeline → handler → aggregate → `DbContext` of the module's schema.

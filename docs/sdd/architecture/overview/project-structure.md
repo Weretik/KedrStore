@@ -53,4 +53,4 @@ Folder rules for every layer and for tests: [module rules](../../standards/modul
 It is implemented inside the module (Infrastructure/Contracts/<Feature>/).
 ~~~
 
-Every business module has all five projects; keep the dependency direction. `BuildingBlocks.Integrations.OneC` is a separate shared transport project described in the [BuildingBlocks guide](../platform/building-blocks/README.md).
+Every business module has all five projects, plus an optional `<Module>.Mcp` when it offers tools to AI clients ([AI adapters](../../standards/module-rules.md#ai-adapters-inbound-and-outbound)); keep the dependency direction. `BuildingBlocks.Integrations.OneC` is a separate shared transport project described in the [BuildingBlocks guide](../platform/building-blocks/README.md).
