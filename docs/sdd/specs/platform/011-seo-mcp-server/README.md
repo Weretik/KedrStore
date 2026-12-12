@@ -1,8 +1,8 @@
 # Platform 011: SEO MCP server (plan)
 
-**Status:** planned, not started. The owner paused it on 2026-11-26 until the SEO fields and settings are finished; re-check the fields (category and model texts, site SEO settings) before specifying. **Modules:** Catalog, Content, Identity (sign-in), a new MCP host.
+**Status:** planned, not started. The owner paused it on 2026-11-26 until the SEO fields and settings are finished; re-check the fields (category and model texts, site SEO settings) before specifying. **Modules:** Catalog and Content (their `Catalog.Mcp` and `Content.Mcp` projects), Identity (sign-in).
 
-This page is the plan only. Each step becomes its own specification before implementation, and the lasting choices (the host, the sign-in for the connector, the interface) get an ADR with a C4 update when they are made.
+This page is the plan only. Each step becomes its own specification before implementation. Where the tools live and how the connector signs in is decided by [ADR-0019](../../../architecture/decisions/0019-ai-adapters-mcp-project-and-model-clients.md); the remaining lasting choices (the interface) get an ADR with a C4 update when they are made.
 
 ## Goal
 
@@ -10,8 +10,8 @@ Let an SEO person work on category and model texts from Claude: list pages that 
 
 ## Principles
 
-- The MCP endpoint is one more host with composition only; tools call Catalog and Content commands and queries through their `Contracts`. Rules, validation and limits (title 70, description 160) are not copied.
-- Rights are the signed-in person's (role Seo, Admin), never a service account. claude.ai connectors need OAuth; a static bearer works only in Claude Code. The sign-in choice is the first open question of step 1.
+- The tools live in each module's optional `Mcp` project (`Catalog.Mcp`, `Content.Mcp`), and `Host.Api` maps one `/mcp` endpoint ([AI adapters](../../../standards/module-rules.md#ai-adapters-inbound-and-outbound)). A tool sends one of its module's commands or queries; rules, validation and limits (title 70, description 160) are not copied.
+- Rights are the signed-in person's (role Seo, Admin), never a service account. claude.ai connectors need OAuth; a static bearer works only in Claude Code. Per ADR-0019, Identity serves OAuth 2.1 (metadata, dynamic client registration, PKCE) and the client's token is an ordinary session; step 1 designs it over Kedr's cookie and bearer sign-in.
 - Reads first. A write tool is an explicit action of the person: it saves a text with the existing version check (`xmin`) and `UpdatedBy`.
 - Kedr has no audit log yet («Журнал дій» exists only in Brevi): step 1 decides how every tool call is recorded (who, tool, when, result).
 - Own rate limit policy for the endpoint ([rate limit rules](../../../standards/rate-limit-rules.md)); an idempotency decision for each write tool ([idempotency rules](../../../standards/idempotency-rules.md)).

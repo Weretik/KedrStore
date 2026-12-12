@@ -1,6 +1,6 @@
 # Module map
 
-Every module has Api, Application, Contracts, Domain, and Infrastructure projects. Another module may use only its `Contracts` ([communication rules](../../standards/module-rules.md#communication-between-modules)). Each section lists the module's projects, its aggregates (only the roots carry `IAggregateRoot` and get a repository; children change through the root, [DDD rules](../../standards/module-rules.md#domain-model-ddd)), and what its `Contracts` project offers today.
+Every module has Api, Application, Contracts, Domain, and Infrastructure projects, and an optional `Mcp` project when it offers tools to AI clients (none does yet, [AI adapters](../../standards/module-rules.md#ai-adapters-inbound-and-outbound)). Another module may use only its `Contracts` ([communication rules](../../standards/module-rules.md#communication-between-modules)). Each section lists the module's projects, its aggregates (only the roots carry `IAggregateRoot` and get a repository; children change through the root, [DDD rules](../../standards/module-rules.md#domain-model-ddd)), and what its `Contracts` project offers today.
 
 ## Catalog
 
