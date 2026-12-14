@@ -73,13 +73,13 @@ public sealed class SiteModelStateReader(IReadCatalogDbContext db, IReadCache ca
                 .Select(product => new
                 {
                     product.Id, product.Name, product.ProductSlug, product.CategoryId, product.Photo,
-                    product.ExportToSite, product.IsDeleted
+                    product.ExportToSite, product.SiteVisibility, product.IsDeleted
                 })
                 .ToListAsync(cancellationToken))
             .Select(product => new SiteModelSnapshot.ProductRow(product.Id.Value, product.Name, product.ProductSlug,
                 product.CategoryId.Value, product.Photo, listed.GetValueOrDefault(product.Id)?.RetailPrice,
                 listed.GetValueOrDefault(product.Id)?.InStock == true,
-                product.ExportToSite, product.IsDeleted))
+                product.ExportToSite, product.SiteVisibility, product.IsDeleted))
             .ToList();
 
         var axes = (await db.ProductGroupAxes.AsNoTracking()

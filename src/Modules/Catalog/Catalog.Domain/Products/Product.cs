@@ -3,7 +3,7 @@ using Catalog.Domain.Products.Errors;
 
 namespace Catalog.Domain.Products;
 
-/// <summary>A 1C product. Its photo and scheme links live in <c>Product.Media.cs</c>.</summary>
+/// <summary>A 1C product. Its photo and scheme links live in <c>Product.Media.cs</c>, «show on site» in <c>Product.SiteVisibility.cs</c>.</summary>
 public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
 {
     public const decimal MaximumStock = 10_000m;
@@ -23,6 +23,7 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
     public decimal Stock { get; private set; }
     public bool IsSale { get; private set; }
     public bool IsNew { get; private set; }
+    /// <summary>Shown on the site: the admin's choice, else the 1C flag (<c>Product.SiteVisibility.cs</c>).</summary>
     public bool ExportToSite { get; private set; }
     public int QuantityInPack { get; private set; }
     /// <summary>«Производитель» from 1C, the brand of the Google Merchant feed; empty when 1C has none (spec catalog/013).</summary>
@@ -61,10 +62,10 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
             QuantityInPack = qtyInPack,
             IsNew = isNew,
             IsSale = isSale,
-            ExportToSite = exportToSite,
             ProductTypeIdOneC = productTypeIdOneC,
             Manufacturer = NormalizeManufacturer(manufacturer),
         };
+        product.TakeExportToSiteFromOneC(exportToSite);
         product.MarkAsCreated(createdDate);
         return product;
     }
@@ -81,7 +82,8 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
         var changed = !string.Equals(Manufacturer, newManufacturer, StringComparison.Ordinal) || !string.Equals(Name, name?.Trim(), StringComparison.Ordinal) ||
                       CategoryId != categoryId ||
                       QuantityInPack != qtyInPack ||
-                      ExportToSite != exportToSite ||
+                      ExportToSiteOneC != exportToSite ||
+                      ExportToSite != ResultOfSiteVisibility(exportToSite) ||
                       IsNew != isNew ||
                       IsSale != isSale;
 
@@ -98,7 +100,7 @@ public partial class Product : BaseAuditableEntity<ProductId>, IAggregateRoot
         Name = checkedName;
         CategoryId = categoryId;
         QuantityInPack = qtyInPack;
-        ExportToSite = exportToSite;
+        TakeExportToSiteFromOneC(exportToSite);
         IsNew = isNew;
         IsSale = isSale;
         Manufacturer = newManufacturer;

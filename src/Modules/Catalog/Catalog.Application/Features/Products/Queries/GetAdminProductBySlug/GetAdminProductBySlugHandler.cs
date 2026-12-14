@@ -32,7 +32,9 @@ public sealed class GetAdminProductBySlugHandler(IReadCatalogDbContext catalogDb
                 InStock = projection.InStock,
                 IsSale = projection.IsSale,
                 IsNew = projection.IsNew,
-                ExportToSite = projection.ExportToSite,
+                ExportToSite = product.ExportToSite,
+                ExportToSiteOneC = product.ExportToSiteOneC,
+                SiteVisibility = ProductSiteVisibilityNames.ToWire(product.SiteVisibility),
                 Price = projection.RetailPrice,
                 Stock = product.Stock,
                 QuantityInPack = product.QuantityInPack

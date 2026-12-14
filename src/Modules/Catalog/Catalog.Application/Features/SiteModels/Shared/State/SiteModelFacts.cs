@@ -42,11 +42,12 @@ public sealed record SiteModelProductFacts(
     decimal? RetailPrice,
     bool InStock,
     bool ExportToSite,
+    ProductSiteVisibility SiteVisibility,
     bool IsDeleted,
     bool IsCategoryShown)
 {
     /// <summary>
-    /// Exported from 1C, not deleted, and its site category is shown (R-08, R-18): the model's category for a product
+    /// Shown on the site by 1C or by hand (spec catalog/014), not deleted, and its site category is shown (R-08, R-18): the model's category for a product
     /// in a model, its own otherwise (R-24).
     /// </summary>
     public bool IsOnSite => ExportToSite && !IsDeleted && IsCategoryShown;

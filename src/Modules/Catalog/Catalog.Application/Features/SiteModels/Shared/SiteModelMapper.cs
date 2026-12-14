@@ -44,7 +44,8 @@ public static class SiteModelMapper
                     string.IsNullOrEmpty(name) ? null : name, value?.IsManual ?? false);
             }).ToList();
             return new SiteModelProductDto(id.Value, product.Name, product.Slug, product.Photo, product.RetailPrice,
-                product.InStock, product.ExportToSite, model.MainProductId == id, values, state.ProductProblems(id));
+                product.InStock, product.ExportToSite, ProductSiteVisibilityNames.ToWire(product.SiteVisibility),
+                model.MainProductId == id, values, state.ProductProblems(id));
         }).ToList();
 
         var texts = ProductGroupText.Languages.Select(language =>

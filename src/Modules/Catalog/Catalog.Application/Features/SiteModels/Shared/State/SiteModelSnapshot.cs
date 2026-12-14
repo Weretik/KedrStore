@@ -47,7 +47,7 @@ public sealed record SiteModelSnapshot(
             Products = Products.ToDictionary(product => ProductId.FromStorage(product.Id), product =>
                 new SiteModelProductFacts(ProductId.FromStorage(product.Id), product.Name, product.Slug,
                     ProductCategoryId.FromStorage(product.CategoryId), product.Photo, product.RetailPrice,
-                    product.InStock, product.ExportToSite, product.IsDeleted, IsShown(product))),
+                    product.InStock, product.ExportToSite, product.SiteVisibility, product.IsDeleted, IsShown(product))),
             Models = models,
             MembersByModel = members.ToLookup(member => member.Model, member => member.Product),
             ModelOfProduct = modelOfProduct,
@@ -79,7 +79,7 @@ public sealed record SiteModelSnapshot(
     public sealed record CategoryRow(int Id, int? ParentId, string Name, bool IsShownOnSite);
 
     public sealed record ProductRow(int Id, string Name, string Slug, int CategoryId, string Photo, decimal? RetailPrice,
-        bool InStock, bool ExportToSite, bool IsDeleted);
+        bool InStock, bool ExportToSite, ProductSiteVisibility SiteVisibility, bool IsDeleted);
 
     public sealed record ModelRow(int Id, int CategoryId, string Name, string Slug, ProductGroupStatus Status,
         DateTimeOffset? AcceptedAt, string? AcceptedBy, int? MainProductId);
