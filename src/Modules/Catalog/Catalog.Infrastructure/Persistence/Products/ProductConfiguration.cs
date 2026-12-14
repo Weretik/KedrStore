@@ -89,6 +89,15 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .IsRequired()
             .HasDefaultValue(true);
 
+        builder.Property(p => p.ExportToSiteOneC)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(p => p.SiteVisibility)
+            .HasConversion<short>()
+            .IsRequired()
+            .HasDefaultValue(ProductSiteVisibility.AsOneC);
+
         builder.Property(p => p.QuantityInPack)
             .HasDefaultValue(0);
 
