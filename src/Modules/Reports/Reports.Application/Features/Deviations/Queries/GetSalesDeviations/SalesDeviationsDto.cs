@@ -1,7 +1,7 @@
 namespace Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
 
 /// <summary>
-/// R-6: the chosen month, the earlier months «зазвичай» is made of, and the products that sag, sell over the norm,
+/// R-6: the chosen month, the other months «зазвичай» is made of (the nearest, before or after it), and the products that sag, sell over the norm,
 /// or are new or rare (only those sold this month; at most <see cref="GetSalesDeviationsHandler.RareLimit"/>).
 /// <c>Measure</c> is «quantity» or «turnover».
 /// </summary>
