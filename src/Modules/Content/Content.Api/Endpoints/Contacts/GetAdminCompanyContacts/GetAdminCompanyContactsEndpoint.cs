@@ -12,7 +12,7 @@ internal static class GetAdminCompanyContactsEndpoint
         group.MapGet("", Handle)
             .WithName("getAdminCompanyContacts")
             .WithSummary("Get the company contacts for editing")
-            .WithDescription("Requires `CanManageContent` (Manager, Seo, or Admin).")
+            .WithDescription("Access by the section permission (spec identity/003).")
             .Produces<AdminCompanyContactsResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 

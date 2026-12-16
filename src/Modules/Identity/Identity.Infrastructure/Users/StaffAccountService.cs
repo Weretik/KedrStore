@@ -9,6 +9,7 @@ using Identity.Infrastructure.Persistence;
 using Identity.Infrastructure.Persistence.Roles;
 using Identity.Infrastructure.Persistence.Sessions;
 using Identity.Infrastructure.Persistence.Users;
+using Identity.Infrastructure.Roles;
 using Identity.Infrastructure.Sessions;
 
 namespace Identity.Infrastructure.Users;
@@ -18,6 +19,7 @@ public sealed class StaffAccountService(
     UserManager<AppUser> userManager,
     RefreshSessionStore refreshSessionStore,
     ManagedStaffResolver managedStaffResolver,
+    StaffRoleDirectory staffRoles,
     AvatarUrlBuilder avatarUrlBuilder,
     IHttpContextAccessor httpContextAccessor,
     ILogger<StaffAccountService> logger) : IStaffAccountService
@@ -27,20 +29,23 @@ public sealed class StaffAccountService(
     public async Task<IReadOnlyList<StaffAccountDto>> GetListAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTimeOffset.UtcNow;
+        var roles = await staffRoles.AllAsync(cancellationToken);
+        var keys = roles.Select(role => role.Key).ToArray();
         var rows = await (
                 from user in dbContext.Users
                 join userRole in dbContext.UserRoles on user.Id equals userRole.UserId
                 join role in dbContext.Roles on userRole.RoleId equals role.Id
-                where StaffRoles.All.Contains(role.Name!)
+                where keys.Contains(role.Name!)
                 orderby user.Email
                 select new { user.Id, user.Email, user.FullName, Role = role.Name!, user.LockoutEnd, user.AvatarPath })
             .ToListAsync(cancellationToken);
 
-        // A user with both staff roles is listed once, with the stronger role first in StaffRoles.All.
+        // A user with several staff roles is listed once, with the strongest role (the locked one, then by title).
         return rows
             .GroupBy(x => x.Id)
-            .Select(group => group.OrderBy(x => IndexOfRole(x.Role)).First())
-            .Select(x => new StaffAccountDto(x.Id, x.Email ?? string.Empty, x.FullName, x.Role, x.LockoutEnd > now, avatarUrlBuilder.Build(x.AvatarPath)))
+            .Select(group => group.OrderBy(x => IndexOfRole(roles, x.Role)).First())
+            .Select(x => new StaffAccountDto(x.Id, x.Email ?? string.Empty, x.FullName, x.Role, TitleOf(roles, x.Role),
+                x.LockoutEnd > now, avatarUrlBuilder.Build(x.AvatarPath)))
             .ToList();
     }
 
@@ -51,6 +56,12 @@ public sealed class StaffAccountService(
         string password,
         CancellationToken cancellationToken = default)
     {
+        var roleCheck = await CheckAssignableAsync(role, cancellationToken);
+        if (roleCheck.Failure is { } refused)
+        {
+            return refused;
+        }
+
         if (await userManager.FindByEmailAsync(email) is not null)
         {
             return Result.Conflict("A user with this email already exists.");
@@ -80,17 +91,19 @@ public sealed class StaffAccountService(
         }
 
         logger.LogInformation("AUDIT: Staff account {UserId} created with role {Role} by {ActorId}", user.Id, role, CurrentUserId());
-        return Result.Success(new StaffAccountDto(user.Id, email, user.FullName, role, IsBlocked: false, AvatarUrl: null));
+        return Result.Success(new StaffAccountDto(user.Id, email, user.FullName, role, roleCheck.Title, IsBlocked: false,
+            AvatarUrl: null));
     }
 
     public async Task<IReadOnlyList<StaffCandidateDto>> SearchCandidatesAsync(
         string search,
         CancellationToken cancellationToken = default)
     {
+        var keys = (await staffRoles.AllAsync(cancellationToken)).Select(role => role.Key).ToArray();
         var staffUserIds =
             from userRole in dbContext.UserRoles
             join role in dbContext.Roles on userRole.RoleId equals role.Id
-            where StaffRoles.All.Contains(role.Name!)
+            where keys.Contains(role.Name!)
             select userRole.UserId;
         var customerUserIds =
             from userRole in dbContext.UserRoles
@@ -122,6 +135,12 @@ public sealed class StaffAccountService(
         string password,
         CancellationToken cancellationToken = default)
     {
+        var roleCheck = await CheckAssignableAsync(role, cancellationToken);
+        if (roleCheck.Failure is { } refused)
+        {
+            return refused;
+        }
+
         var user = await userManager.FindByIdAsync(userId.ToString());
         if (user is null)
         {
@@ -129,7 +148,7 @@ public sealed class StaffAccountService(
         }
 
         var roles = await userManager.GetRolesAsync(user);
-        if (roles.Any(StaffRoles.IsStaffRole))
+        if ((await staffRoles.OfAsync(roles, cancellationToken)).Count > 0)
         {
             return Result.Conflict("Цей обліковий запис вже має доступ працівника.");
         }
@@ -167,6 +186,7 @@ public sealed class StaffAccountService(
             user.Email ?? string.Empty,
             user.FullName,
             role,
+            roleCheck.Title,
             IsBlocked: false,
             avatarUrlBuilder.Build(user.AvatarPath)));
     }
@@ -178,13 +198,25 @@ public sealed class StaffAccountService(
             return SelfChangeRejected("Не можна змінити власну роль.");
         }
 
-        var user = await FindStaffAsync(userId);
+        var roleCheck = await CheckAssignableAsync(role, cancellationToken);
+        if (roleCheck.Failure is { } refused)
+        {
+            return refused;
+        }
+
+        var user = await FindStaffAsync(userId, cancellationToken);
         if (user is null)
         {
             return Result.NotFound();
         }
 
-        var currentRoles = (await userManager.GetRolesAsync(user)).Where(StaffRoles.IsStaffRole).ToArray();
+        var currentStaffRoles = await staffRoles.OfAsync(await userManager.GetRolesAsync(user), cancellationToken);
+        if (currentStaffRoles.Any(current => current.IsLocked) && !ActorIsAdministrator())
+        {
+            return Result.Forbidden();
+        }
+
+        var currentRoles = currentStaffRoles.Select(current => current.Key).ToArray();
         var removed = await userManager.RemoveFromRolesAsync(user, currentRoles);
         var added = removed.Succeeded ? await userManager.AddToRoleAsync(user, role) : removed;
         if (!added.Succeeded)
@@ -205,7 +237,7 @@ public sealed class StaffAccountService(
             return SelfChangeRejected("Не можна заблокувати власний обліковий запис.");
         }
 
-        var user = await FindStaffAsync(userId);
+        var user = await FindStaffAsync(userId, cancellationToken);
         if (user is null)
         {
             return Result.NotFound();
@@ -250,7 +282,7 @@ public sealed class StaffAccountService(
         return Result.Success();
     }
 
-    private async Task<AppUser?> FindStaffAsync(Guid userId)
+    private async Task<AppUser?> FindStaffAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByIdAsync(userId.ToString());
         if (user is null)
@@ -259,17 +291,35 @@ public sealed class StaffAccountService(
         }
 
         var roles = await userManager.GetRolesAsync(user);
-        return roles.Any(StaffRoles.IsStaffRole) ? user : null;
+        return (await staffRoles.OfAsync(roles, cancellationToken)).Count > 0 ? user : null;
     }
+
+    /// <summary>
+    /// Spec identity/003 R-9: the role must be a stored staff role, and only an administrator may give the
+    /// administrator role.
+    /// </summary>
+    private async Task<(Result? Failure, string Title)> CheckAssignableAsync(string role, CancellationToken cancellationToken)
+    {
+        var entry = await staffRoles.FindAsync(role, cancellationToken);
+        if (entry is null)
+        {
+            return (Result.Invalid(new ValidationError("role", "Такої ролі немає.", null, ValidationSeverity.Error)), string.Empty);
+        }
+
+        return entry.IsLocked && !ActorIsAdministrator() ? (Result.Forbidden(), entry.Title) : (null, entry.Title);
+    }
+
+    private bool ActorIsAdministrator() =>
+        httpContextAccessor.HttpContext?.User.IsInRole(RoleNames.Admin) ?? false;
 
     private Guid? CurrentUserId() =>
         Guid.TryParse(httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
-    private static int IndexOfRole(string role)
+    private static int IndexOfRole(IReadOnlyList<StaffRoleEntry> roles, string role)
     {
-        for (var i = 0; i < StaffRoles.All.Count; i++)
+        for (var i = 0; i < roles.Count; i++)
         {
-            if (StaffRoles.All[i] == role)
+            if (roles[i].Key == role)
             {
                 return i;
             }
@@ -277,6 +327,9 @@ public sealed class StaffAccountService(
 
         return int.MaxValue;
     }
+
+    private static string TitleOf(IReadOnlyList<StaffRoleEntry> roles, string role) =>
+        roles.FirstOrDefault(entry => entry.Key == role)?.Title ?? role;
 
     private static Result SelfChangeRejected(string message) =>
         Result.Invalid(new ValidationError(message));

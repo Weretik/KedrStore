@@ -11,7 +11,7 @@ internal static class GetAdminCatalogSeoReviewEndpoint
         group.MapGet("", Handle)
             .WithName("getAdminCatalogSeoReview")
             .WithSummary("Category and model pages whose search texts need work")
-            .WithDescription("Requires `CanManageSiteCatalog` (Seo or Admin). Spec platform/010: categories shown on the site and open to search engines, and accepted models in them, per language; only pages with an issue are listed. Read-only.")
+            .WithDescription("Spec platform/010: categories shown on the site and open to search engines, and accepted models in them, per language; only pages with an issue are listed. Read-only.")
             .Produces<IReadOnlyList<SeoReviewItemResponse>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
 

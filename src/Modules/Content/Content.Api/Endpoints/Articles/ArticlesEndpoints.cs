@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -27,7 +28,7 @@ public static class ArticlesEndpoints
     {
         var adminArticles = endpoints.MapGroup("api/admin/articles")
             .WithTags("AdminArticles")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteArticles);
         GetAdminArticlesEndpoint.Map(adminArticles);
         GetAdminArticleEndpoint.Map(adminArticles);
         CreateAdminArticleEndpoint.Map(adminArticles);

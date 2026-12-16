@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Reports.Api.Endpoints.SalesMonths.GetAdminSalesBuyers;
 using Reports.Api.Endpoints.SalesMonths.GetAdminSalesByMonth;
@@ -14,7 +15,7 @@ public static class SalesMonthsEndpoints
     {
         var group = endpoints.MapGroup("api/admin/reports/sales")
             .WithTags("AdminReports")
-            .RequireAuthorization(PolicyNames.RequireAdminRole);
+            .RequirePermission(PermissionCodes.Sections.ReportsSales);
         UploadAdminSalesMonthEndpoint.Map(group);
         GetAdminSalesMonthsEndpoint.Map(group);
         GetAdminSalesByMonthEndpoint.Map(group);

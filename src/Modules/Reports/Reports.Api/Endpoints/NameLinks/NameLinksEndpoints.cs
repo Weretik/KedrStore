@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Reports.Api.Endpoints.NameLinks.GetAdminLinkCandidates;
 using Reports.Api.Endpoints.NameLinks.GetAdminNameLinks;
@@ -13,7 +14,7 @@ public static class NameLinksEndpoints
     {
         var group = endpoints.MapGroup("api/admin/reports/sales/name-links")
             .WithTags("AdminReports")
-            .RequireAuthorization(PolicyNames.RequireAdminRole);
+            .RequirePermission(PermissionCodes.Sections.ReportsSales);
         GetAdminNameLinksEndpoint.Map(group);
         GetAdminLinkCandidatesEndpoint.Map(group);
         LinkAdminNameEndpoint.Map(group);

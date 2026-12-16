@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using System.Security.Claims;
 using Catalog.Application.Features.Categories.Queries.GetAdminCategories;
 using Catalog.Contracts.Category;
@@ -20,7 +21,7 @@ internal static class GetAdminCategoriesEndpoint
     {
         // An absent flag lists live categories, as the controller's non-required parameter did.
         var listDeleted = deleted ?? false;
-        if (listDeleted && !http.User.IsInRole(RoleNames.Admin) && !http.User.IsInRole(RoleNames.Seo))
+        if (listDeleted && !await http.HasAnyPermissionAsync(PermissionCodes.Specials.SiteStructure))
             return TypedResults.Forbid();
 
         var result = await sender.Send(new GetAdminCategoriesQuery(listDeleted), cancellationToken);

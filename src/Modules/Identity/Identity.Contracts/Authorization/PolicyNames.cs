@@ -1,18 +1,14 @@
 namespace Identity.Contracts.Authorization;
 
+/// <summary>
+/// Named policies that are not a section permission (spec identity/003). Sections and special actions are put on
+/// endpoints with <c>RequirePermission</c> and <c>RequireAnyPermission</c>.
+/// </summary>
 public static class PolicyNames
 {
+    /// <summary>The «Адміністратор» role itself: own email and password of the administrator account.</summary>
     public const string RequireAdminRole = "RequireAdminRole";
-    public const string RequireManagerRole = "RequireManagerRole";
-    public const string RequireTenantAccess = "RequireTenantAccess";
-    public const string CanManageUsers = "CanManageUsers";
-    public const string CanManageProducts = "CanManageProducts";
-    public const string CanManageOrders = "CanManageOrders";
-    public const string CanManageContent = "CanManageContent";
-    public const string CanManageMedia = "CanManageMedia";
 
-    /// <summary>Site-facing catalog structure: addresses, category texts, visibility, attributes, deleted rows.</summary>
-    public const string CanManageSiteCatalog = "CanManageSiteCatalog";
-    public const string CatalogRead = "CatalogRead";
-    public const string OrderCreate = "OrderCreate";
+    /// <summary>Any staff role, whatever its permissions: the staff member's own profile.</summary>
+    public const string Staff = "Staff";
 }

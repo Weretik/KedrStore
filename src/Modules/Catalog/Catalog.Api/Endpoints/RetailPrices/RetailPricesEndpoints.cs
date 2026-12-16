@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Api.Endpoints.RetailPrices.GetAdminRetailPriceStatus;
 using Catalog.Api.Endpoints.RetailPrices.ImportAdminRetailPrices;
 using Catalog.Api.Endpoints.RetailPrices.UnlockAdminRetailPrices;
@@ -14,7 +15,7 @@ public static class RetailPricesEndpoints
     {
         var group = endpoints.MapGroup("api/admin/retail-prices")
             .WithTags("AdminRetailPrices")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogProducts);
         GetAdminRetailPriceStatusEndpoint.Map(group);
         ImportAdminRetailPricesEndpoint.Map(group);
         UnlockAdminRetailPricesEndpoint.Map(group);

@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -25,7 +26,7 @@ public static class ProductsEndpoints
     {
         var adminProducts = endpoints.MapGroup("api/admin/products")
             .WithTags("AdminProducts")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogProducts, PermissionCodes.Sections.CatalogShowcase, PermissionCodes.Sections.CatalogCategories);
         GetAdminProductsEndpoint.Map(adminProducts);
         GetAllAdminProductsEndpoint.Map(adminProducts);
         GetAdminProductBySlugEndpoint.Map(adminProducts);

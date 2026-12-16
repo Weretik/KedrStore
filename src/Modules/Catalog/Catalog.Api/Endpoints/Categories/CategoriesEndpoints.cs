@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -25,7 +26,7 @@ public static class CategoriesEndpoints
     {
         var adminCategories = endpoints.MapGroup("api/categories")
             .WithTags("AdminCategories")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogCategories, PermissionCodes.Sections.CatalogProducts, PermissionCodes.Sections.CatalogShowcase);
         GetAdminCategoriesEndpoint.Map(adminCategories);
         GetAdminCategoryEndpoint.Map(adminCategories);
         ChangeAdminCategorySlugEndpoint.Map(adminCategories);

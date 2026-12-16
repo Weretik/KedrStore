@@ -8,6 +8,6 @@ public sealed class ChangeStaffRoleValidator : AbstractValidator<ChangeStaffRole
     public ChangeStaffRoleValidator()
     {
         RuleFor(x => x.UserId).NotEmpty();
-        RuleFor(x => x.Role).Must(StaffRoles.IsStaffRole).WithMessage("Роль може бути лише Admin, Seo або Manager.");
+        RuleFor(x => x.Role).StaffRoleKey();
     }
 }

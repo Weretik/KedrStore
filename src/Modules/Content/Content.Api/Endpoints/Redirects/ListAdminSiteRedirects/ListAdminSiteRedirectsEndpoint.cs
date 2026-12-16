@@ -11,7 +11,7 @@ internal static class ListAdminSiteRedirectsEndpoint
         group.MapGet("", Handle)
             .WithName("listAdminSiteRedirects")
             .WithSummary("List site redirects")
-            .WithDescription("Requires `CanManageContent` (Manager, Seo, or Admin). Newest change first; every word of `search` must appear in the old or the new address. `pageSize` is 1–100.")
+            .WithDescription("Newest change first; every word of `search` must appear in the old or the new address. `pageSize` is 1–100.")
             .Produces<AdminSiteRedirectPageResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest);
 

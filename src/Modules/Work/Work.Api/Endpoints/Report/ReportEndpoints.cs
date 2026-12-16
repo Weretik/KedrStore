@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -15,10 +16,10 @@ public static class ReportEndpoints
     {
         GetMyWorkReportEndpoint.Map(endpoints.MapGroup("api/work")
             .WithTags("WorkTasks")
-            .RequireAuthorization(PolicyNames.RequireManagerRole));
+            .RequirePermission(PermissionCodes.Sections.WorkTasks));
         GetWorkReportEndpoint.Map(endpoints.MapGroup("api/admin/work")
             .WithTags("AdminWork")
-            .RequireAuthorization(PolicyNames.RequireAdminRole));
+            .RequirePermission(PermissionCodes.Sections.SystemWorkReport));
 
         return endpoints;
     }

@@ -10,7 +10,7 @@ internal static class GetAdminContentSeoReviewEndpoint
         group.MapGet("", Handle)
             .WithName("getAdminContentSeoReview")
             .WithSummary("Article pages whose search texts need work")
-            .WithDescription("Requires `CanManageContent` (Manager, Seo, or Admin). Spec platform/010: published articles per language; `kind` is `article`; `issues` holds `noDescription`, `longTitle`, `duplicateTitle`. Only articles with an issue are listed. Read-only.")
+            .WithDescription("Spec platform/010: published articles per language; `kind` is `article`; `issues` holds `noDescription`, `longTitle`, `duplicateTitle`. Only articles with an issue are listed. Read-only.")
             .Produces<IReadOnlyList<ContentSeoReviewItem>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
 

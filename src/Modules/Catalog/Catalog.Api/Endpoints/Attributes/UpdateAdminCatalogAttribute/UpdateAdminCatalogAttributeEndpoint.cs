@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Attributes.Commands.UpdateCatalogAttribute;
 using Catalog.Contracts.Attributes;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class UpdateAdminCatalogAttributeEndpoint
             .WithName("updateAdminCatalogAttribute")
             .WithSummary("Edit an attribute (Admin)")
             .WithDescription("Names, filter flag, and order. The dictionary import no longer changes the attribute.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<AdminCatalogAttributeDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -13,12 +14,12 @@ public static class OverviewEndpoints
     {
         var adminContentOverview = endpoints.MapGroup("api/admin/content/overview")
             .WithTags("AdminContentOverview")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.Overview);
         GetAdminContentOverviewEndpoint.Map(adminContentOverview);
 
         var adminContentSeoReview = endpoints.MapGroup("api/admin/content/seo-review")
             .WithTags("AdminContentSeoReview")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteSeoReview);
         GetAdminContentSeoReviewEndpoint.Map(adminContentSeoReview);
 
         return endpoints;

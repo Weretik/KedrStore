@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Attributes.Commands.CreateAttributeValue;
 using Catalog.Contracts.Attributes;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class CreateAdminAttributeValueEndpoint
             .WithName("createAdminAttributeValue")
             .WithSummary("Add a value (Admin)")
             .WithDescription("Code and slug come from the request or from the name; a taken code or explicit slug is rejected.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<AdminCatalogAttributeDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

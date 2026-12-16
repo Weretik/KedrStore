@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -15,7 +16,7 @@ public static class CustomersEndpoints
     {
         var admin = endpoints.MapGroup("api/admin/customers")
             .WithTags("AdminCustomers")
-            .RequireAuthorization(PolicyNames.CanManageOrders);
+            .RequirePermission(PermissionCodes.Sections.SalesCustomers, PermissionCodes.Sections.SalesOrders, PermissionCodes.Sections.SalesHistory, PermissionCodes.Sections.SalesSiteOrders);
         GetCustomerListEndpoint.Map(admin);
         GetCustomerByIdEndpoint.Map(admin);
 

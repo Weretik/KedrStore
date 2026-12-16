@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Identity.Application.Abstractions.Roles;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -10,7 +12,7 @@ namespace IntegrationTests.TestSupport.Api;
 
 /// <summary>
 /// Replaces real sign-in in API tests: a request with <see cref="RoleHeader"/> is a user in that role;
-/// a request without it is anonymous. <see cref="UserHeader"/> optionally sets the user ID (default <c>test-user</c>).
+/// a request without it is anonymous. Built-in roles hold their default permissions (<see cref="DefaultRolePermissionsReader"/>). <see cref="UserHeader"/> optionally sets the user ID (default <c>test-user</c>).
 /// </summary>
 public static class TestRoleAuthentication
 {
@@ -29,6 +31,8 @@ public static class TestRoleAuthentication
                 options.DefaultForbidScheme = SchemeName;
             })
             .AddScheme<AuthenticationSchemeOptions, Handler>(SchemeName, _ => { });
+        services.RemoveAll<IRolePermissionsReader>();
+        services.AddSingleton<IRolePermissionsReader, DefaultRolePermissionsReader>();
         return services;
     }
 

@@ -11,7 +11,7 @@ internal static class CreateAdminSiteRedirectEndpoint
         group.MapPost("", Handle)
             .WithName("createAdminSiteRedirect")
             .WithSummary("Add a site redirect")
-            .WithDescription("Requires `CanManageContent`. The old address is stored as the site matches it (path only, decoded, lower case, no trailing slash). 409 when that address already has a redirect, so repeating the request is safe; 400 for a chain (the new address is redirected itself, or another redirect leads to the old one).")
+            .WithDescription("The old address is stored as the site matches it (path only, decoded, lower case, no trailing slash). 409 when that address already has a redirect, so repeating the request is safe; 400 for a chain (the new address is redirected itself, or another redirect leads to the old one).")
             .Produces<AdminSiteRedirectResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status409Conflict);

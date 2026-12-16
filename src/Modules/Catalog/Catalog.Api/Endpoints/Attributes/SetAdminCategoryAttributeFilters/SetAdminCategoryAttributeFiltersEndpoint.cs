@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Attributes.Commands.SetCategoryAttributeFilters;
 using Catalog.Contracts.Attributes;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class SetAdminCategoryAttributeFiltersEndpoint
             .WithName("setAdminCategoryAttributeFilters")
             .WithSummary("Turn category filters on or off and order them (Admin)")
             .WithDescription("Attributes left out stay as they are. The attribute import no longer changes the listed filters.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<List<AdminCategoryAttributeFilterDto>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

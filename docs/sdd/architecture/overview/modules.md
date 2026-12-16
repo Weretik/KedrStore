@@ -74,7 +74,7 @@ Owns the background tasks «Фонові задачі»: the code list of tasks,
 
 Layers: Identity.Api, Identity.Application, Identity.Contracts, Identity.Domain, Identity.Infrastructure.
 
-Owns identity persistence, roles, authorization policies, session/current-user services, and seed data. `Identity.Contracts` holds `PolicyNames`, `RoleNames`, and `IImportedCounterpartyIdentityProvisioningService`; other modules reference only it. Business modules use permission/current-user abstractions rather than Identity EF types.
+Owns identity persistence, staff roles with their permissions (spec identity/003, ADR-0020: `StaffRoles` table, the permission catalog, the authorization handler every staff endpoint goes through), session/current-user services, and seed data. `Identity.Contracts` holds `PermissionCodes`, `PolicyNames`, `RoleNames`, and `IImportedCounterpartyIdentityProvisioningService`; other modules reference only it and put permission codes on their endpoint groups with `BuildingBlocks.Api` `RequirePermission`. Business modules use permission/current-user abstractions rather than Identity EF types.
 
 ## BuildingBlocks
 

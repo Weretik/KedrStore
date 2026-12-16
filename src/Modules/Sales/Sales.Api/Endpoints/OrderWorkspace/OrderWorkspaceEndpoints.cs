@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -24,8 +25,10 @@ public static class OrderWorkspaceEndpoints
     {
         var admin = endpoints.MapGroup("api/admin/order-workspace")
             .WithTags("AdminOrderWorkspace")
-            .RequireAuthorization(PolicyNames.CanManageOrders);
-        GetWorkspaceOverviewEndpoint.Map(admin);
+            .RequirePermission(PermissionCodes.Sections.SalesOrders, PermissionCodes.Sections.SalesHistory);
+        GetWorkspaceOverviewEndpoint.Map(endpoints.MapGroup("api/admin/order-workspace")
+            .WithTags("AdminOrderWorkspace")
+            .RequirePermission(PermissionCodes.Sections.Overview));
         GetWorkspaceOrderListEndpoint.Map(admin);
         GetWorkspaceOrderByIdEndpoint.Map(admin);
         QuoteWorkspaceOrderEndpoint.Map(admin);

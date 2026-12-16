@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Reports.Api.Endpoints.Deviations.GetAdminSalesDeviations;
 
@@ -10,7 +11,7 @@ public static class DeviationsEndpoints
     {
         GetAdminSalesDeviationsEndpoint.Map(endpoints.MapGroup("api/admin/reports/sales")
             .WithTags("AdminReports")
-            .RequireAuthorization(PolicyNames.RequireAdminRole));
+            .RequirePermission(PermissionCodes.Sections.ReportsSales));
         return endpoints;
     }
 }

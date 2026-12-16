@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.CategoryPlacement.Commands.AddCategorySiteModels;
 using Catalog.Contracts.Category;
 using Identity.Contracts.Authorization;
@@ -13,7 +14,7 @@ internal static class AddAdminCategorySiteModelsEndpoint
             .WithName("addAdminCategorySiteModels")
             .WithSummary("Put site models into a category")
             .WithDescription("Spec catalog/012 MC-07, spec 007 R-22. 1–200 models into a final category in one transaction; a proposed model is accepted first. A parent category answers 400, an unknown model 404. Repeating the same request is safe.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

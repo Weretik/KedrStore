@@ -1,7 +1,12 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Authorization;
 namespace Host.Api.Security;
 
+/// <summary>
+/// The fallback (signed in) and the two named policies. Every admin section is checked by its permission
+/// (spec identity/003), which the Identity module's handler reads from the role's stored rights.
+/// </summary>
 public static class AuthorizationPoliciesRegistrationExtensions
 {
     public static IServiceCollection AddAuthorizationPolicies(this IServiceCollection services)
@@ -15,32 +20,8 @@ public static class AuthorizationPoliciesRegistrationExtensions
             options.AddPolicy(PolicyNames.RequireAdminRole, policy =>
                 policy.RequireRole(RoleNames.Admin));
 
-            options.AddPolicy(PolicyNames.RequireManagerRole, policy =>
-                policy.RequireRole(RoleNames.Manager, RoleNames.Seo, RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.CanManageUsers, policy =>
-                policy.RequireRole(RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.CanManageProducts, policy =>
-                policy.RequireRole(RoleNames.Manager, RoleNames.Seo, RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.CanManageOrders, policy =>
-                policy.RequireRole(RoleNames.Manager, RoleNames.Seo, RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.CanManageContent, policy =>
-                policy.RequireRole(RoleNames.Manager, RoleNames.Seo, RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.CanManageMedia, policy =>
-                policy.RequireRole(RoleNames.Manager, RoleNames.Seo, RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.CanManageSiteCatalog, policy =>
-                policy.RequireRole(RoleNames.Seo, RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.CatalogRead, policy =>
-                policy.RequireRole(RoleNames.User, RoleNames.Manager, RoleNames.Seo, RoleNames.Admin));
-
-            options.AddPolicy(PolicyNames.OrderCreate, policy =>
-                policy.RequireRole(RoleNames.User, RoleNames.Manager, RoleNames.Seo, RoleNames.Admin));
+            options.AddPolicy(PolicyNames.Staff, policy =>
+                policy.RequireAuthenticatedUser().AddRequirements(PermissionRequirement.ForStaff()));
         });
 
         return services;

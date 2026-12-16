@@ -2163,7 +2163,7 @@
           "MobileSyncCatalog"
         ],
         "summary": "Products, prices, categories and price types for offline work",
-        "description": "Requires `CanManageOrders` (Manager, Seo, or Admin); the app sends its bearer token. Deleted products and categories are left out. Responses carry a strong `ETag` (the same value as `version`) and are gzip or Brotli compressed when the client accepts it.",
+        "description": "Needs `extra.mobile-app`; the app sends its bearer token. Deleted products and categories are left out. Responses carry a strong `ETag` (the same value as `version`) and are gzip or Brotli compressed when the client accepts it.",
         "operationId": "getMobileCatalogSnapshot",
         "responses": {
           "200": {
@@ -2208,7 +2208,7 @@
           "AdminCatalogOverview"
         ],
         "summary": "Products without a photo and categories without site text",
-        "description": "Requires `CanManageProducts` (Manager, Seo, or Admin). Deleted products and categories are not counted.",
+        "description": "Deleted products and categories are not counted.",
         "operationId": "getAdminCatalogOverview",
         "responses": {
           "200": {
@@ -2240,7 +2240,7 @@
           "AdminCatalogSeoReview"
         ],
         "summary": "Category and model pages whose search texts need work",
-        "description": "Requires `CanManageSiteCatalog` (Seo or Admin). Spec platform/010: categories shown on the site and open to search engines, and accepted models in them, per language; only pages with an issue are listed. Read-only.",
+        "description": "Spec platform/010: categories shown on the site and open to search engines, and accepted models in them, per language; only pages with an issue are listed. Read-only.",
         "operationId": "getAdminCatalogSeoReview",
         "responses": {
           "200": {
@@ -2275,7 +2275,7 @@
           "AdminPriceTypes"
         ],
         "summary": "List the 1C price types with their currencies",
-        "description": "Spec sales/010. Policy CanManageProducts (Manager, Seo, and Admin). Every price type by code with its currency, `UAH` or `USD`; about fifteen rows, no paging.",
+        "description": "Spec sales/010. Every price type by code with its currency, `UAH` or `USD`; about fifteen rows, no paging.",
         "operationId": "getAdminPriceTypes",
         "responses": {
           "200": {
@@ -2310,7 +2310,7 @@
           "AdminPriceTypes"
         ],
         "summary": "Set a price type's currency and re-stamp its prices",
-        "description": "Spec sales/010 R-02. Policy CanManageProducts (Manager, Seo, and Admin). Sets the currency (`UAH` or `USD`) and moves every price of the type to it in the same transaction; nothing is converted. The 1C sync never changes it. 409 for the site's retail price type (`Catalog:Pricing:RetailPriceTypeId`), which stays UAH. Setting the same currency again changes nothing.",
+        "description": "Spec sales/010 R-02. Sets the currency (`UAH` or `USD`) and moves every price of the type to it in the same transaction; nothing is converted. The 1C sync never changes it. 409 for the site's retail price type (`Catalog:Pricing:RetailPriceTypeId`), which stays UAH. Setting the same currency again changes nothing.",
         "operationId": "setAdminPriceTypeCurrency",
         "parameters": [
           {
@@ -2732,7 +2732,7 @@
           "AdminProducts"
         ],
         "summary": "List admin product rows",
-        "description": "Policy CanManageProducts (Manager, Seo, and Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminProducts",
         "parameters": [
           {
@@ -2890,7 +2890,7 @@
           "AdminProducts"
         ],
         "summary": "List all admin product rows",
-        "description": "Policy CanManageProducts (Manager, Seo, and Admin). Returns the unpaged admin row model.",
+        "description": "Returns the unpaged admin row model.",
         "operationId": "getAllAdminProducts",
         "responses": {
           "200": {
@@ -2915,7 +2915,7 @@
           "AdminProducts"
         ],
         "summary": "Get one admin product by slug",
-        "description": "Policy CanManageProducts (Manager, Seo, and Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminProductBySlug",
         "parameters": [
           {
@@ -3041,7 +3041,7 @@
           "AdminProducts"
         ],
         "summary": "Get the photos and the scheme linked to a product",
-        "description": "Policies CanManageProducts and CanManageMedia (Manager, Seo, and Admin). Photos come in gallery order; file names are read from the media library.",
+        "description": "Photos come in gallery order; file names are read from the media library.",
         "operationId": "getAdminProductMedia",
         "parameters": [
           {
@@ -3746,7 +3746,7 @@
           "AdminRetailPrices"
         ],
         "summary": "Get the retail price type and how many of its prices the price file keeps from 1C",
-        "description": "Policy CanManageProducts (Manager, Seo, and Admin). The retail price type is the one the site shows (`Catalog:Pricing:RetailPriceTypeId`); its name is the price column the file must have.",
+        "description": "The retail price type is the one the site shows (`Catalog:Pricing:RetailPriceTypeId`); its name is the price column the file must have.",
         "operationId": "getAdminRetailPriceStatus",
         "responses": {
           "200": {
@@ -3778,7 +3778,7 @@
           "AdminRetailPrices"
         ],
         "summary": "Set the site's retail prices from the 1C price list in Excel",
-        "description": "Policy CanManageProducts (Manager, Seo, and Admin). Multipart `file` (.xlsx up to 10 MB) with a header row holding «Код» and the retail price type's name; only that price type changes, by product code. `protectFromOneC` (default true) keeps the prices from the file from the 1C sync; false gives them back to it. The product list is rebuilt before the answer. 409 when a 1C sync changed the same prices meanwhile.",
+        "description": "Multipart `file` (.xlsx up to 10 MB) with a header row holding «Код» and the retail price type's name; only that price type changes, by product code. `protectFromOneC` (default true) keeps the prices from the file from the 1C sync; false gives them back to it. The product list is rebuilt before the answer. 409 when a 1C sync changed the same prices meanwhile.",
         "operationId": "importAdminRetailPrices",
         "requestBody": {
           "content": {
@@ -3868,7 +3868,7 @@
           "AdminRetailPrices"
         ],
         "summary": "Give the retail prices from the price file back to the 1C sync",
-        "description": "Policy CanManageProducts (Manager, Seo, and Admin). Removes the lock from every retail price; the amounts stay until the next 1C price sync. A repeat changes nothing. 409 when a 1C sync changed the same prices meanwhile.",
+        "description": "Removes the lock from every retail price; the amounts stay until the next 1C price sync. A repeat changes nothing. 409 when a 1C sync changed the same prices meanwhile.",
         "operationId": "unlockAdminRetailPrices",
         "responses": {
           "200": {
@@ -5696,7 +5696,7 @@
           "AdminCompanyContacts"
         ],
         "summary": "Get the company contacts for editing",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminCompanyContacts",
         "responses": {
           "200": {
@@ -5726,7 +5726,7 @@
           "AdminCompanyContacts"
         ],
         "summary": "Replace all company contacts",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). All fields are required and replaced at once.",
+        "description": "All fields are required and replaced at once.",
         "operationId": "updateAdminCompanyContacts",
         "requestBody": {
           "content": {
@@ -5810,7 +5810,7 @@
           "AdminLegalDocuments"
         ],
         "summary": "List the documents with their published edition and waiting draft",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Always four items, in a fixed order.",
+        "description": "Always four items, in a fixed order.",
         "operationId": "getAdminLegalDocuments",
         "responses": {
           "200": {
@@ -5835,7 +5835,7 @@
           "AdminLegalDocuments"
         ],
         "summary": "List all editions of a document",
-        "description": "Requires `CanManageContent`. The draft first, then editions by number, newest first.",
+        "description": "The draft first, then editions by number, newest first.",
         "operationId": "getAdminLegalDocumentVersions",
         "parameters": [
           {
@@ -5878,7 +5878,7 @@
           "AdminLegalDocuments"
         ],
         "summary": "Start a draft",
-        "description": "Requires `CanManageContent`. Without a body (or without `texts`) the draft copies the published texts; with `texts` it starts from them (sanitized).",
+        "description": "Without a body (or without `texts`) the draft copies the published texts; with `texts` it starts from them (sanitized).",
         "operationId": "createAdminLegalDocumentDraft",
         "parameters": [
           {
@@ -5956,7 +5956,7 @@
           "AdminLegalDocuments"
         ],
         "summary": "Get one edition with both texts",
-        "description": "Requires `CanManageContent`.",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminLegalDocumentVersion",
         "parameters": [
           {
@@ -5998,7 +5998,7 @@
           "AdminLegalDocuments"
         ],
         "summary": "Replace both texts of a draft",
-        "description": "Requires `CanManageContent`. The HTML is sanitized on save.",
+        "description": "The HTML is sanitized on save.",
         "operationId": "updateAdminLegalDocumentDraft",
         "parameters": [
           {
@@ -6070,7 +6070,7 @@
           "AdminLegalDocuments"
         ],
         "summary": "Delete a draft",
-        "description": "Requires `CanManageContent`. Published and archived editions cannot be deleted.",
+        "description": "Published and archived editions cannot be deleted.",
         "operationId": "deleteAdminLegalDocumentDraft",
         "parameters": [
           {
@@ -6117,7 +6117,7 @@
           "AdminLegalDocuments"
         ],
         "summary": "Publish a draft",
-        "description": "Requires `CanManageContent`. The draft gets the next number and the given «Редакція від» date and goes on the site; the edition it replaces becomes archived. Both changes are saved together.",
+        "description": "The draft gets the next number and the given «Редакція від» date and goes on the site; the edition it replaces becomes archived. Both changes are saved together.",
         "operationId": "publishAdminLegalDocumentDraft",
         "parameters": [
           {
@@ -6251,7 +6251,7 @@
           "AdminGallery"
         ],
         "summary": "List the gallery cards with previews",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminGallery",
         "responses": {
           "200": {
@@ -6276,7 +6276,7 @@
           "AdminGallery"
         ],
         "summary": "Add media-library photos to the end of the gallery",
-        "description": "Requires `CanManageContent`. Up to 100 file IDs in the order to add; a photo already in the gallery is skipped. A file that is not in the library answers 400 and nothing is added.",
+        "description": "Up to 100 file IDs in the order to add; a photo already in the gallery is skipped. A file that is not in the library answers 400 and nothing is added.",
         "operationId": "addAdminGalleryPhotos",
         "requestBody": {
           "content": {
@@ -6321,7 +6321,7 @@
           "AdminGallery"
         ],
         "summary": "Add a YouTube video by its link to the end of the gallery",
-        "description": "Requires `CanManageContent`. `url` may be a watch, youtu.be, shorts, embed or live link, or the bare 11-character ID.",
+        "description": "`url` may be a watch, youtu.be, shorts, embed or live link, or the bare 11-character ID.",
         "operationId": "addAdminGalleryVideo",
         "requestBody": {
           "content": {
@@ -6376,7 +6376,7 @@
           "AdminGallery"
         ],
         "summary": "Resolve a pasted YouTube link before adding it",
-        "description": "Requires `CanManageContent`. `title` is what YouTube's public oEmbed gives, or `null` when it does not answer (private or deleted video, network error).",
+        "description": "`title` is what YouTube's public oEmbed gives, or `null` when it does not answer (private or deleted video, network error).",
         "operationId": "previewAdminGalleryYoutubeVideo",
         "parameters": [
           {
@@ -6417,7 +6417,7 @@
           "AdminGallery"
         ],
         "summary": "Replace the title and caption of a card",
-        "description": "Requires `CanManageContent`. Empty or missing values are stored as none.",
+        "description": "Empty or missing values are stored as none.",
         "operationId": "updateAdminGalleryItem",
         "parameters": [
           {
@@ -6482,7 +6482,7 @@
           "AdminGallery"
         ],
         "summary": "Remove a card from the gallery",
-        "description": "Requires `CanManageContent`. The picture stays in the media library.",
+        "description": "The picture stays in the media library.",
         "operationId": "deleteAdminGalleryItem",
         "parameters": [
           {
@@ -6529,7 +6529,7 @@
           "AdminGallery"
         ],
         "summary": "Save the order of all cards",
-        "description": "Requires `CanManageContent`. `ids` must hold every current card exactly once, first shown first; a list built from a stale page answers 409.",
+        "description": "`ids` must hold every current card exactly once, first shown first; a list built from a stale page answers 409.",
         "operationId": "reorderAdminGallery",
         "requestBody": {
           "content": {
@@ -6629,7 +6629,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "List the home page FAQ and brands",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminHomeBlocks",
         "responses": {
           "200": {
@@ -6651,7 +6651,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Add a question to the end of the FAQ",
-        "description": "Requires `CanManageContent`. All four texts are required.",
+        "description": "All four texts are required.",
         "operationId": "createAdminHomeFaqItem",
         "requestBody": {
           "content": {
@@ -6693,7 +6693,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Replace the texts of a question",
-        "description": "Requires `CanManageContent`.",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "updateAdminHomeFaqItem",
         "parameters": [
           {
@@ -6755,7 +6755,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Remove a question",
-        "description": "Requires `CanManageContent`.",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "deleteAdminHomeFaqItem",
         "parameters": [
           {
@@ -6799,7 +6799,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Save the order of all questions",
-        "description": "Requires `CanManageContent`. `ids` must hold every current question exactly once, first shown first; a list built from a stale page answers 409.",
+        "description": "`ids` must hold every current question exactly once, first shown first; a list built from a stale page answers 409.",
         "operationId": "reorderAdminHomeFaq",
         "requestBody": {
           "content": {
@@ -6851,7 +6851,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Add a brand to the end of the list",
-        "description": "Requires `CanManageContent`. The logo must be a media library file.",
+        "description": "The logo must be a media library file.",
         "operationId": "createAdminHomeBrand",
         "requestBody": {
           "content": {
@@ -6893,7 +6893,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Change a brand's name or logo",
-        "description": "Requires `CanManageContent`.",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "updateAdminHomeBrand",
         "parameters": [
           {
@@ -6955,7 +6955,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Remove a brand",
-        "description": "Requires `CanManageContent`. The logo stays in the media library.",
+        "description": "The logo stays in the media library.",
         "operationId": "deleteAdminHomeBrand",
         "parameters": [
           {
@@ -6999,7 +6999,7 @@
           "AdminHomeBlocks"
         ],
         "summary": "Save the order of all brands",
-        "description": "Requires `CanManageContent`. `ids` must hold every current brand exactly once; a stale list answers 409.",
+        "description": "`ids` must hold every current brand exactly once; a stale list answers 409.",
         "operationId": "reorderAdminHomeBrands",
         "requestBody": {
           "content": {
@@ -7093,7 +7093,7 @@
           "AdminContentOverview"
         ],
         "summary": "Article drafts, legacy covers and document drafts",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminContentOverview",
         "responses": {
           "200": {
@@ -7115,7 +7115,7 @@
           "AdminContentSeoReview"
         ],
         "summary": "Article pages whose search texts need work",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Spec platform/010: published articles per language; `kind` is `article`; `issues` holds `noDescription`, `longTitle`, `duplicateTitle`. Only articles with an issue are listed. Read-only.",
+        "description": "Spec platform/010: published articles per language; `kind` is `article`; `issues` holds `noDescription`, `longTitle`, `duplicateTitle`. Only articles with an issue are listed. Read-only.",
         "operationId": "getAdminContentSeoReview",
         "responses": {
           "200": {
@@ -7289,7 +7289,7 @@
           "AdminSiteSeoSettings"
         ],
         "summary": "Read the settings for editing",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminSiteSeoSettings",
         "responses": {
           "200": {
@@ -7319,7 +7319,7 @@
           "AdminSiteSeoSettings"
         ],
         "summary": "Replace all settings",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Ids are trimmed and upper-cased; for a verification code the whole meta tag may be sent and its `content` is kept. A blank or missing value removes that code or picture. A new picture must be in the media library. Repeating it is safe.",
+        "description": "Ids are trimmed and upper-cased; for a verification code the whole meta tag may be sent and its `content` is kept. A blank or missing value removes that code or picture. A new picture must be in the media library. Repeating it is safe.",
         "operationId": "updateAdminSiteSeoSettings",
         "requestBody": {
           "content": {
@@ -7413,7 +7413,7 @@
           "AdminSiteRefresh"
         ],
         "summary": "Ask the public site to drop its cached content and catalog",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). No request body.",
+        "description": "No request body.",
         "operationId": "refreshSite",
         "responses": {
           "200": {
@@ -7455,7 +7455,7 @@
           "AdminPageSeo"
         ],
         "summary": "List every site page with its texts",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Pages never saved have empty values.",
+        "description": "Pages never saved have empty values.",
         "operationId": "listAdminPageSeo",
         "responses": {
           "200": {
@@ -7480,7 +7480,7 @@
           "AdminPageSeo"
         ],
         "summary": "Replace the texts of one page",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Values are trimmed; an empty or missing value returns that text to the site default. The first save creates the page row. Repeating it is safe.",
+        "description": "Values are trimmed; an empty or missing value returns that text to the site default. The first save creates the page row. Repeating it is safe.",
         "operationId": "updateAdminPageSeo",
         "parameters": [
           {
@@ -7587,7 +7587,7 @@
           "AdminSiteRedirects"
         ],
         "summary": "List site redirects",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Newest change first; every word of `search` must appear in the old or the new address. `pageSize` is 1–100.",
+        "description": "Newest change first; every word of `search` must appear in the old or the new address. `pageSize` is 1–100.",
         "operationId": "listAdminSiteRedirects",
         "parameters": [
           {
@@ -7642,7 +7642,7 @@
           "AdminSiteRedirects"
         ],
         "summary": "Add a site redirect",
-        "description": "Requires `CanManageContent`. The old address is stored as the site matches it (path only, decoded, lower case, no trailing slash). 409 when that address already has a redirect, so repeating the request is safe; 400 for a chain (the new address is redirected itself, or another redirect leads to the old one).",
+        "description": "The old address is stored as the site matches it (path only, decoded, lower case, no trailing slash). 409 when that address already has a redirect, so repeating the request is safe; 400 for a chain (the new address is redirected itself, or another redirect leads to the old one).",
         "operationId": "createAdminSiteRedirect",
         "requestBody": {
           "content": {
@@ -7694,7 +7694,7 @@
           "AdminSiteRedirects"
         ],
         "summary": "Change a site redirect",
-        "description": "Requires `CanManageContent`. Replaces both addresses under the same rules as the create; a `version` older than the stored one answers 409. Repeating it is safe.",
+        "description": "Replaces both addresses under the same rules as the create; a `version` older than the stored one answers 409. Repeating it is safe.",
         "operationId": "updateAdminSiteRedirect",
         "parameters": [
           {
@@ -7766,7 +7766,7 @@
           "AdminSiteRedirects"
         ],
         "summary": "Remove a site redirect",
-        "description": "Requires `CanManageContent`. A repeat answers 404.",
+        "description": "A repeat answers 404.",
         "operationId": "deleteAdminSiteRedirect",
         "parameters": [
           {
@@ -7828,7 +7828,7 @@
           "AdminWholesalePage"
         ],
         "summary": "Get both languages for editing",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminWholesalePage",
         "responses": {
           "200": {
@@ -7858,7 +7858,7 @@
           "AdminWholesalePage"
         ],
         "summary": "Replace both languages at once",
-        "description": "Requires `CanManageContent` (Manager, Seo, or Admin). Every text is required. Repeating it is safe.",
+        "description": "Every text is required. Repeating it is safe.",
         "operationId": "updateAdminWholesalePage",
         "requestBody": {
           "content": {
@@ -8259,7 +8259,7 @@
           "Profile"
         ],
         "summary": "The signed-in staff account's profile",
-        "description": "Policy `RequireManagerRole` (Manager, Seo, or Admin). Customers get 403.",
+        "description": "Customers get 403.",
         "operationId": "getMyProfile",
         "responses": {
           "200": {
@@ -8587,7 +8587,7 @@
           "AdminUsers"
         ],
         "summary": "List administrators, SEO specialists, and managers",
-        "description": "Policy `CanManageUsers` (role Admin). Customers are not listed.",
+        "description": "Customers are not listed.",
         "operationId": "getStaffAccounts",
         "responses": {
           "200": {
@@ -9396,6 +9396,348 @@
         }
       }
     },
+    "/api/admin/roles": {
+      "get": {
+        "tags": [
+          "AdminRoles"
+        ],
+        "summary": "List staff roles with their permissions",
+        "description": "Permission `system.roles:view`. The administrator role comes first, then by title.",
+        "operationId": "getStaffRoles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffRoleResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminRoles"
+        ],
+        "summary": "Create a staff role",
+        "description": "Permission `system.roles:edit`. A title another role has answers 409, so a repeat creates nothing.",
+        "operationId": "createStaffRole",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffRoleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/roles/catalog": {
+      "get": {
+        "tags": [
+          "AdminRoles"
+        ],
+        "summary": "List the sections and special actions a role can be given",
+        "description": "Permission `system.roles:view`. Fixed in code, in the order of the Admin menu.",
+        "operationId": "getPermissionCatalog",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionCatalogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/roles/{roleId}": {
+      "put": {
+        "tags": [
+          "AdminRoles"
+        ],
+        "summary": "Change a staff role's title, description and permissions",
+        "description": "Permission `system.roles:edit`. Sets the whole permission set. The administrator role answers 403; a stale version 409. Users get the change within a minute.",
+        "operationId": "updateStaffRole",
+        "parameters": [
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffRoleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminRoles"
+        ],
+        "summary": "Delete a staff role, moving its users to another role",
+        "description": "Permission `system.roles:delete`. A role with users needs `replacementRoleId` (400 without it). The administrator role answers 403.",
+        "operationId": "deleteStaffRole",
+        "parameters": [
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "replacementRoleId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/media/files": {
       "get": {
         "tags": [
@@ -9659,7 +10001,7 @@
           "AdminMediaFiles"
         ],
         "summary": "Delete a file from the CDN and the library",
-        "description": "Admin only.",
+        "description": "Needs the media library delete permission (spec identity/003).",
         "operationId": "deleteAdminMediaFile",
         "parameters": [
           {
@@ -9966,7 +10308,7 @@
           "AdminMediaFolders"
         ],
         "summary": "Delete an empty folder",
-        "description": "Admin only.",
+        "description": "Needs the media library delete permission (spec identity/003).",
         "operationId": "deleteAdminMediaFolder",
         "parameters": [
           {
@@ -10098,7 +10440,7 @@
           "MobileSyncCustomers"
         ],
         "summary": "Customers and their price rules for offline work",
-        "description": "Requires `CanManageOrders` (Manager, Seo, or Admin); the app sends its bearer token. Deleted customers are left out. Responses carry a strong `ETag` (the same value as `version`) and are gzip or Brotli compressed when the client accepts it.",
+        "description": "Needs `extra.mobile-app`; the app sends its bearer token. Deleted customers are left out. Responses carry a strong `ETag` (the same value as `version`) and are gzip or Brotli compressed when the client accepts it.",
         "operationId": "getMobileCustomersSnapshot",
         "responses": {
           "200": {
@@ -10433,7 +10775,7 @@
           "AdminOrders"
         ],
         "summary": "Get the current 1C delivery status for an admin order",
-        "description": "Policy CanManageOrders (Manager, Seo, and Admin).",
+        "description": "Access by the section permission (spec identity/003).",
         "operationId": "getAdminOrderSyncStatus",
         "parameters": [
           {
@@ -10497,7 +10839,7 @@
           "AdminOrders"
         ],
         "summary": "Schedule a failed order for another 1C delivery cycle",
-        "description": "Allowed for BusinessError and DeadLetter (back in the outbox queue, state Pending, attempts from zero) and for RetryScheduled («Надіслати зараз»: the waiting attempt is due now, attempts kept). The request records an audit entry; it does not call 1C synchronously. Policy CanManageOrders (Manager, Seo, and Admin).",
+        "description": "Allowed for BusinessError and DeadLetter (back in the outbox queue, state Pending, attempts from zero) and for RetryScheduled («Надіслати зараз»: the waiting attempt is due now, attempts kept). The request records an audit entry; it does not call 1C synchronously. ",
         "operationId": "retryAdminOrderSync",
         "parameters": [
           {
@@ -10638,28 +10980,6 @@
         }
       }
     },
-    "/api/admin/order-workspace/overview": {
-      "get": {
-        "tags": [
-          "AdminOrderWorkspace"
-        ],
-        "summary": "Orders today, drafts, 1C problems and the newest orders",
-        "description": "Requires `CanManageOrders` (Manager, Seo, or Admin). Lists hold at most 5 rows, newest first.",
-        "operationId": "getAdminWorkspaceOverview",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkspaceOverview"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/order-workspace/orders": {
       "get": {
         "tags": [
@@ -10741,7 +11061,7 @@
           "AdminOrderWorkspace"
         ],
         "summary": "Create the priced orders of a checkout, one per currency, each with a pending 1C sync",
-        "description": "Spec sales/010 R-04. Policy CanManageOrders. Header `Idempotency-Key` (UUID). Lines priced in hryvnias and in dollars become two orders in one transaction, hryvnias first, each sent to 1C on its own; `orders` lists them and the top-level fields describe the first. The same key with the same data returns every order of the checkout (200); with other data 409 `idempotency_conflict`; a changed quote 409 `quote_changed` with the fresh `quote`.",
+        "description": "Spec sales/010 R-04. Header `Idempotency-Key` (UUID). Lines priced in hryvnias and in dollars become two orders in one transaction, hryvnias first, each sent to 1C on its own; `orders` lists them and the top-level fields describe the first. The same key with the same data returns every order of the checkout (200); with other data 409 `idempotency_conflict`; a changed quote 409 `quote_changed` with the fresh `quote`.",
         "operationId": "createAdminWorkspaceOrder",
         "parameters": [
           {
@@ -11121,6 +11441,28 @@
         }
       }
     },
+    "/api/admin/order-workspace/overview": {
+      "get": {
+        "tags": [
+          "AdminOrderWorkspace"
+        ],
+        "summary": "Orders today, drafts, 1C problems and the newest orders",
+        "description": "Lists hold at most 5 rows, newest first.",
+        "operationId": "getAdminWorkspaceOverview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/orders": {
       "post": {
         "tags": [
@@ -11199,7 +11541,7 @@
           "AdminQuickOrders"
         ],
         "summary": "Browse orders sent from the site",
-        "description": "Newest first. Search by the words of a name or phone, or by an order number (the first 8 hex digits of the id, as on the site and in Telegram) or a whole id; delivery=problem keeps the orders Telegram has not got. Policy CanManageOrders.",
+        "description": "Newest first. Search by the words of a name or phone, or by an order number (the first 8 hex digits of the id, as on the site and in Telegram) or a whole id; delivery=problem keeps the orders Telegram has not got. ",
         "operationId": "getAdminQuickOrders",
         "parameters": [
           {
@@ -11263,7 +11605,7 @@
           "AdminQuickOrders"
         ],
         "summary": "Get one order sent from the site",
-        "description": "The buyer, the cart lines and how the delivery to Telegram went. Policy CanManageOrders.",
+        "description": "The buyer, the cart lines and how the delivery to Telegram went. ",
         "operationId": "getAdminQuickOrderById",
         "parameters": [
           {
@@ -11316,7 +11658,7 @@
           "AdminQuickOrders"
         ],
         "summary": "Send a site order to Telegram again after its delivery failed",
-        "description": "Allowed only when the delivery failed (telegramStatus failed): the order goes back in the outbox queue with attempts from zero; Telegram is not called in the request. A sent order answers 409 already_sent, an order still being sent 409 delivery_in_progress, so a repeat sends nothing twice. Policy CanManageOrders.",
+        "description": "Allowed only when the delivery failed (telegramStatus failed): the order goes back in the outbox queue with attempts from zero; Telegram is not called in the request. A sent order answers 409 already_sent, an order still being sent 409 delivery_in_progress, so a repeat sends nothing twice. ",
         "operationId": "resendAdminQuickOrderToTelegram",
         "parameters": [
           {
@@ -15573,6 +15915,39 @@
           }
         }
       },
+      "ChangeRoleRequest": {
+        "required": [
+          "title",
+          "description",
+          "permissions",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "uint32"
+          }
+        }
+      },
       "ChangeSiteModelCategoryRequest": {
         "type": "object",
         "properties": {
@@ -16200,6 +16575,32 @@
               "type": "integer",
               "format": "int32"
             }
+          }
+        }
+      },
+      "CreateRoleRequest": {
+        "required": [
+          "title",
+          "description",
+          "copyFromRoleId"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "copyFromRoleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -18294,6 +18695,67 @@
             ],
             "items": {
               "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "PermissionCatalogResponse": {
+        "required": [
+          "groups",
+          "specials"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionGroupResponse"
+            }
+          },
+          "specials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecialPermissionResponse"
+            }
+          }
+        }
+      },
+      "PermissionGroupResponse": {
+        "required": [
+          "title",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionSectionResponse"
+            }
+          }
+        }
+      },
+      "PermissionSectionResponse": {
+        "required": [
+          "code",
+          "title",
+          "actions"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -20502,6 +20964,7 @@
           "email",
           "fullName",
           "roles",
+          "permissions",
           "avatarUrl"
         ],
         "type": "object",
@@ -20516,6 +20979,12 @@
             "type": "string"
           },
           "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
             "type": "array",
             "items": {
               "type": "string"
@@ -21559,12 +22028,28 @@
           }
         }
       },
+      "SpecialPermissionResponse": {
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "StaffAccountResponse": {
         "required": [
           "id",
           "email",
           "fullName",
           "role",
+          "roleTitle",
           "isBlocked",
           "avatarUrl"
         ],
@@ -21581,6 +22066,9 @@
             "type": "string"
           },
           "role": {
+            "type": "string"
+          },
+          "roleTitle": {
             "type": "string"
           },
           "isBlocked": {
@@ -21615,6 +22103,51 @@
           },
           "isCustomer": {
             "type": "boolean"
+          }
+        }
+      },
+      "StaffRoleResponse": {
+        "required": [
+          "id",
+          "key",
+          "title",
+          "description",
+          "isLocked",
+          "userCount",
+          "permissions",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isLocked": {
+            "type": "boolean"
+          },
+          "userCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
         }
       },
@@ -23407,6 +23940,9 @@
     },
     {
       "name": "AdminUsers"
+    },
+    {
+      "name": "AdminRoles"
     },
     {
       "name": "AdminMediaFiles"

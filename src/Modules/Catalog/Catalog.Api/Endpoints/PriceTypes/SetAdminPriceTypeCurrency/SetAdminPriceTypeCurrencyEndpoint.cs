@@ -11,7 +11,7 @@ internal static class SetAdminPriceTypeCurrencyEndpoint
         group.MapPut("{priceTypeId:int}/currency", Handle)
             .WithName("setAdminPriceTypeCurrency")
             .WithSummary("Set a price type's currency and re-stamp its prices")
-            .WithDescription("Spec sales/010 R-02. Policy CanManageProducts (Manager, Seo, and Admin). Sets the currency (`UAH` or `USD`) and moves every price of the type to it in the same transaction; nothing is converted. The 1C sync never changes it. 409 for the site's retail price type (`Catalog:Pricing:RetailPriceTypeId`), which stays UAH. Setting the same currency again changes nothing.")
+            .WithDescription("Spec sales/010 R-02. Sets the currency (`UAH` or `USD`) and moves every price of the type to it in the same transaction; nothing is converted. The 1C sync never changes it. 409 for the site's retail price type (`Catalog:Pricing:RetailPriceTypeId`), which stays UAH. Setting the same currency again changes nothing.")
             .Produces<AdminPriceTypeDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

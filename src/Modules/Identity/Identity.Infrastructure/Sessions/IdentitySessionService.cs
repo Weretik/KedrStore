@@ -1,3 +1,4 @@
+using Identity.Application.Abstractions.Roles;
 using Identity.Application.Features.Auth.Shared;
 using Identity.Infrastructure.Avatars;
 using Identity.Application.Features.Auth.Commands.SessionLogin;
@@ -21,6 +22,7 @@ public sealed class IdentitySessionService(
     SignInManager<AppUser> signInManager,
     IdentityBearerTokenIssuer bearerTokenIssuer,
     AvatarUrlBuilder avatarUrlBuilder,
+    IRolePermissionsReader rolePermissions,
     IHttpContextAccessor httpContextAccessor,
     ILogger<IdentitySessionService> logger,
     IOptions<IdentitySessionPerformanceOptions> performanceOptions,
@@ -174,12 +176,14 @@ public sealed class IdentitySessionService(
         }
 
         var roles = await userManager.GetRolesAsync(user);
+        var access = await rolePermissions.GetAsync(roles, cancellationToken);
 
         return new SessionMeResult(
             UserId: user.Id.ToString(),
             Email: user.Email ?? string.Empty,
             FullName: user.FullName,
             Roles: roles.ToArray(),
+            Permissions: access.Codes.Order(StringComparer.Ordinal).ToArray(),
             AvatarUrl: avatarUrlBuilder.Build(user.AvatarPath));
     }
 

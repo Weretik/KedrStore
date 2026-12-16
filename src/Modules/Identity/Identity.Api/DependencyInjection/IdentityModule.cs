@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using FluentValidation;
 using Identity.Api.Endpoints.Auth;
 using Identity.Api.Endpoints.Profile;
+using Identity.Api.Authorization;
+using Identity.Api.Endpoints.Roles;
 using Identity.Api.Endpoints.Users;
 using Identity.Infrastructure.DependencyInjection;
 using Microsoft.AspNetCore.Routing;
@@ -16,6 +18,7 @@ public static class IdentityModule
     {
         services.AddIdentityOptions(configuration);
         services.AddIdentityInfrastructure(configuration);
+        services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
         services.AddValidatorsFromAssembly(typeof(Identity.Application.IdentityApplicationAssemblyMarker).Assembly, includeInternalTypes: true);
 
         return services;
@@ -26,6 +29,7 @@ public static class IdentityModule
         endpoints.MapAuthEndpoints();
         endpoints.MapProfileEndpoints();
         endpoints.MapUsersEndpoints();
+        endpoints.MapRolesEndpoints();
         return endpoints;
     }
 }

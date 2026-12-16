@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.CategoryPlacement.Commands.DeleteManualCategory;
 using Catalog.Contracts.Category;
 using Identity.Contracts.Authorization;
@@ -13,7 +14,7 @@ internal static class DeleteAdminCategoryEndpoint
             .WithName("deleteAdminCategory")
             .WithSummary("Delete an empty category made by hand")
             .WithDescription("Spec catalog/012 MC-04. Only a category made by hand (400 for a 1C one) and only without subcategories, site models, or products (409). It moves to «Видалені».")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

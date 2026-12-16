@@ -10,7 +10,7 @@ Public `POST /api/orders`: a buyer without an account sends a name, a phone, an 
 
 **Telegram delivery.** [QuickOrderTelegramSender](../../../../src/Modules/Sales/Sales.Infrastructure/QuickOrders/QuickOrderTelegramSender.cs) sends the file and records on the order `TelegramSentAtUtc`, or `TelegramLastError` and `TelegramLastAttemptAtUtc` after a failed attempt (for example «Forbidden: bot was kicked from the group chat»). The outbox retries 1, 5, 15, 30 minutes, then hourly, ten attempts in all (about 7 hours); after the tenth [QuickOrderTelegramGiveUpHandler](../../../../src/Modules/Sales/Sales.Application/Features/QuickOrders/Messages/QuickOrderTelegramGiveUpHandler.cs) sets `TelegramFailedAtUtc`. No Telegram alert is sent for a given-up quick order: the same broken chat would swallow it; the Admin list is the signal. Retries run in the scheduled «Досилання повідомлень» task, which must be on in «Фонові задачі».
 
-**Admin.** Group `api/admin/quick-orders` (tag `AdminQuickOrders`, policy `CanManageOrders`):
+**Admin.** Group `api/admin/quick-orders` (tag `AdminQuickOrders`, permission `sales.site-orders`):
 
 | Endpoint | operationId | What it does | Rate limit |
 | --- | --- | --- | --- |

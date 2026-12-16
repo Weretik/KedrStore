@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -16,7 +17,7 @@ public static class RedirectsEndpoints
     {
         var admin = endpoints.MapGroup("api/admin/content/redirects")
             .WithTags("AdminSiteRedirects")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteRedirects);
         ListAdminSiteRedirectsEndpoint.Map(admin);
         CreateAdminSiteRedirectEndpoint.Map(admin);
         UpdateAdminSiteRedirectEndpoint.Map(admin);

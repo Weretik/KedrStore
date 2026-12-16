@@ -10,7 +10,7 @@ The [public and admin endpoint groups](../../../../src/Modules/Content/Content.A
 
 Rules: the code is 8 (ЄДРПОУ) or 10 (РНОКПП) digits, the IBAN is `UA` + 27 digits with a valid mod-97 checksum, the МФО is 6 digits and must equal digits 5–10 of the IBAN. The [validator](../../../../src/Modules/Content/Content.Application/Features/Requisites/Commands/UpdateCompanyRequisites/UpdateCompanyRequisitesValidator.cs) reports each field by its JSON name; the МФО mismatch goes to `bankCode`.
 
-Access: `GET /api/content/requisites` is anonymous; `/api/admin/content/requisites` and its `/history` need `RequireAdminRole`.
+Access: `GET /api/content/requisites` is anonymous; `/api/admin/content/requisites` and its `/history` need permission `system.requisites`.
 
 ## Code structure
 

@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Reports.Api.Endpoints.UploadKeys.CreateAdminUploadKey;
 using Reports.Api.Endpoints.UploadKeys.GetAdminUploadKey;
@@ -12,7 +13,7 @@ public static class UploadKeysEndpoints
     {
         var group = endpoints.MapGroup("api/admin/reports/upload-key")
             .WithTags("AdminReports")
-            .RequireAuthorization(PolicyNames.RequireAdminRole);
+            .RequirePermission(PermissionCodes.Sections.ReportsSales);
         GetAdminUploadKeyEndpoint.Map(group);
         CreateAdminUploadKeyEndpoint.Map(group);
         RevokeAdminUploadKeyEndpoint.Map(group);

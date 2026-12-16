@@ -9,7 +9,7 @@ public sealed class GrantStaffAccessValidator : AbstractValidator<GrantStaffAcce
     {
         RuleFor(x => x.UserId).NotEmpty();
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(256);
-        RuleFor(x => x.Role).Must(StaffRoles.IsStaffRole).WithMessage("Роль може бути лише Admin, Seo або Manager.");
+        RuleFor(x => x.Role).StaffRoleKey();
         RuleFor(x => x.Password).StaffPassword();
     }
 }

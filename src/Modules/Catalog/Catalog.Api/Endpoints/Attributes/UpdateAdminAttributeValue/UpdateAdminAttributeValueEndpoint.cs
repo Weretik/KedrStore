@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Attributes.Commands.UpdateAttributeValue;
 using Catalog.Contracts.Attributes;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class UpdateAdminAttributeValueEndpoint
             .WithName("updateAdminAttributeValue")
             .WithSummary("Edit a value (Admin)")
             .WithDescription("Names, order, and swatch (a color or a media-library texture). The dictionary import then leaves it.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<AdminCatalogAttributeDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

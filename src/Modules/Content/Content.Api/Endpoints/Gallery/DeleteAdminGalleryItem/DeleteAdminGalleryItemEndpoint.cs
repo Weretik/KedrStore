@@ -12,7 +12,7 @@ internal static class DeleteAdminGalleryItemEndpoint
         group.MapDelete("items/{id:long}", Handle)
             .WithName("deleteAdminGalleryItem")
             .WithSummary("Remove a card from the gallery")
-            .WithDescription("Requires `CanManageContent`. The picture stays in the media library.")
+            .WithDescription("The picture stays in the media library.")
             .Produces<IReadOnlyList<AdminGalleryItemResponse>>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
