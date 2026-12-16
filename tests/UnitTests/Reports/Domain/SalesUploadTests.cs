@@ -11,12 +11,11 @@ public sealed class SalesUploadTests
     [Fact]
     public void NewUpload_WaitsWithItsFile()
     {
-        var upload = SalesUpload.Create("  Sale Kedr.xlsx ", File, SalesUploadSource.Key, Now).Value;
+        var upload = SalesUpload.Create("  Sale Kedr.xlsx ", File, Now).Value;
 
         Assert.Equal(SalesUploadStatus.Queued, upload.Status);
         Assert.Equal("Sale Kedr.xlsx", upload.FileName);
         Assert.Equal(File.Length, upload.Size);
-        Assert.Equal(SalesUploadSource.Key, upload.Source);
         Assert.Same(File, upload.Content);
         Assert.Equal(Now, upload.CreatedAt);
         Assert.NotEqual(Guid.Empty, upload.Id.Value);
@@ -25,8 +24,8 @@ public sealed class SalesUploadTests
     [Fact]
     public void EmptyFileOrLongName_IsRefused()
     {
-        Assert.True(SalesUpload.Create("a.xlsx", [], SalesUploadSource.Admin, Now).IsFailure);
-        Assert.True(SalesUpload.Create(new string('x', 300), File, SalesUploadSource.Admin, Now).IsFailure);
+        Assert.True(SalesUpload.Create("a.xlsx", [], Now).IsFailure);
+        Assert.True(SalesUpload.Create(new string('x', 300), File, Now).IsFailure);
     }
 
     [Fact]
@@ -80,7 +79,7 @@ public sealed class SalesUploadTests
     [Fact]
     public void OnlyAQueuedUpload_Starts()
     {
-        var upload = SalesUpload.Create("a.xlsx", File, SalesUploadSource.Admin, Now).Value;
+        var upload = SalesUpload.Create("a.xlsx", File, Now).Value;
 
         Assert.True(upload.Interrupt(Now).IsFailure);
         Assert.True(upload.Start(Now).IsSuccess);
@@ -90,7 +89,7 @@ public sealed class SalesUploadTests
 
     private static SalesUpload Started()
     {
-        var upload = SalesUpload.Create("a.xlsx", File, SalesUploadSource.Admin, Now).Value;
+        var upload = SalesUpload.Create("a.xlsx", File, Now).Value;
         upload.Start(Now);
         return upload;
     }

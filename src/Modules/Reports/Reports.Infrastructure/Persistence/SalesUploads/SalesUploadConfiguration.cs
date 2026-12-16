@@ -16,7 +16,9 @@ internal sealed class SalesUploadConfiguration : IEntityTypeConfiguration<SalesU
             .HasConversion(id => id.Value, value => SalesUploadId.FromStorage(value))
             .ValueGeneratedNever();
         builder.Property(upload => upload.FileName).HasMaxLength(SalesUploadErrors.FileNameMaxLength).IsRequired();
-        builder.Property(upload => upload.Source).HasConversion<string>().HasMaxLength(16);
+        // The column «Source» (admin or the removed upload key) stays one release so the previous release can still
+        // write it (database rules 5.2, expand then contract); the next change drops it with reports.UploadKeys.
+        builder.Property<string>("Source").HasMaxLength(16).HasDefaultValue("Admin");
         builder.Property(upload => upload.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(upload => upload.Error).HasMaxLength(SalesUploadErrors.ErrorMaxLength);
         // The file until the upload finishes (R-13); PostgreSQL keeps a large value out of the row.

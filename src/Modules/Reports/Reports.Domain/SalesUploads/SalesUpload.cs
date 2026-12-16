@@ -10,7 +10,6 @@ public sealed class SalesUpload : BaseAuditableEntity<SalesUploadId>, IAggregate
 
     public string FileName { get; private set; } = null!;
     public long Size { get; private set; }
-    public SalesUploadSource Source { get; private set; }
     public SalesUploadStatus Status { get; private set; }
     public int Attempts { get; private set; }
     public DateTimeOffset? StartedAt { get; private set; }
@@ -21,8 +20,7 @@ public sealed class SalesUpload : BaseAuditableEntity<SalesUploadId>, IAggregate
     /// <summary>The file; null once the upload has finished.</summary>
     public byte[]? Content { get; private set; }
 
-    public static DomainResult<SalesUpload> Create(string fileName, byte[] content, SalesUploadSource source,
-        DateTimeOffset now)
+    public static DomainResult<SalesUpload> Create(string fileName, byte[] content, DateTimeOffset now)
     {
         if (content.Length == 0)
             return SalesUploadErrors.Empty();
@@ -35,7 +33,6 @@ public sealed class SalesUpload : BaseAuditableEntity<SalesUploadId>, IAggregate
             Id = SalesUploadId.New(now),
             FileName = name,
             Size = content.LongLength,
-            Source = source,
             Status = SalesUploadStatus.Queued,
             Content = content,
         };

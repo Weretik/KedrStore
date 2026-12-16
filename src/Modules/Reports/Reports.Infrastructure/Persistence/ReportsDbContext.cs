@@ -17,7 +17,6 @@ public sealed class ReportsDbContext(DbContextOptions<ReportsDbContext> options)
     public DbSet<SalesMonth> SalesMonths => Set<SalesMonth>();
     public DbSet<SalesLine> SalesLines => Set<SalesLine>();
     public DbSet<NameLink> NameLinks => Set<NameLink>();
-    public DbSet<UploadKey> UploadKeys => Set<UploadKey>();
     public DbSet<SalesUpload> SalesUploads => Set<SalesUpload>();
 
     void IReportsChangeTracker.Clear() => ChangeTracker.Clear();
