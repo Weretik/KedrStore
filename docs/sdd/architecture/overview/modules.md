@@ -54,11 +54,11 @@ Owns the staff members' own tasks and the automatic log of their admin changes (
 
 Layers: Reports.Api, Reports.Application, Reports.Contracts, Reports.Domain, Reports.Infrastructure.
 
-Aggregates (root → children): `SalesMonth` → lines; `NameLink`.
+Aggregates (root → children): `SalesMonth` → lines; `NameLink`; `UploadKey`; `SalesUpload` (a report file in the background queue).
 
 `Reports.Contracts` offers nothing yet; no other module uses Reports.
 
-Owns the owner's reports built from uploaded 1C reports: the sales report «Покупатель - Товар» by month, sales by month, products that sag or sell over the norm, and links of report names to Admin products and clients (spec reports/001). Its tables live in the PostgreSQL schema `reports` with their own migration history. It reads product and client names only through `Catalog.Contracts` (`ICatalogProductNames`) and `Sales.Contracts` (`ICounterpartyNames`), behind its own `INameDirectory` port; links keep the 1C code as a value, with no foreign key.
+Owns the owner's reports built from uploaded 1C reports: the sales report «Покупатель - Товар» by month, sales by month, products that sag or sell over the norm, and links of report names to Admin products and clients (spec reports/001). Its tables live in the PostgreSQL schema `reports` with their own migration history. It reads product and client names only through `Catalog.Contracts` (`ICatalogProductNames`) and `Sales.Contracts` (`ICounterpartyNames`), behind its own `INameDirectory` port; links keep the 1C code as a value, with no foreign key. An upload only queues the file with its outbox message `reports.sales-upload-queued`; the handler asks `Scheduling.Contracts` (`IScheduledTaskRunRequests`) to run the task `reports-sales-uploads`, which `Host.Jobs` runs in the Cloud Run Job (R-13).
 
 ## Scheduling
 
@@ -66,9 +66,9 @@ Layers: Scheduling.Api, Scheduling.Application, Scheduling.Contracts, Scheduling
 
 Aggregates: `ScheduledTask` (one per task of the code catalogue, with its `TaskSchedule` value). Append-only journal: `ScheduledTaskRun`.
 
-`Scheduling.Contracts` offers `IScheduledTaskRunJournal`, which `Host.Jobs` uses to mark a run started and record its result.
+`Scheduling.Contracts` offers `IScheduledTaskRunJournal`, which `Host.Jobs` uses to mark a run started and record its result, and `IScheduledTaskRunRequests`, with which another module asks for a run of its task like «Запустити зараз» (Reports, from its outbox handler).
 
-Owns the background tasks «Фонові задачі»: the code list of tasks, their schedules in Kyiv time, the scheduler tick that runs the outbox and starts the Cloud Run Job `kedr-tasks`, and the run journal. Its tables live in the PostgreSQL schema `scheduling`. The task runners themselves are the existing Catalog, Sales and Media jobs in `Host.Jobs`.
+Owns the background tasks «Фонові задачі»: the code list of tasks, their schedules in Kyiv time, the scheduler tick that runs the outbox and starts the Cloud Run Job `kedr-tasks`, and the run journal. Its tables live in the PostgreSQL schema `scheduling`. The task runners themselves are the existing Catalog, Sales, Media and Reports jobs in `Host.Jobs`.
 
 ## Identity
 

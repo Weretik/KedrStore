@@ -89,10 +89,13 @@ KedrStore PostgreSQL
         ├── WorkActivities                # automatic log of admin changes, repeats merged
         └── __EFMigrationsHistory         # Work migration history
 └── schema reports
-    └── Reports / ReportsDbContext — 3 tables
+    └── Reports / ReportsDbContext — 6 tables
         ├── SalesMonths                   # one uploaded month of the 1C sales report: period, file name
         ├── SalesLines                    # one product of one buyer in a month: quantity, turnover, currency
         ├── NameLinks                     # report name → Admin product or client 1C code, automatic or manual
+        ├── UploadKeys                    # the script's upload key: hash and prefix only
+        ├── SalesUploads                  # a report file in the background queue: status, result or reason
+        ├── OutboxMessages                # Reports outbox: «upload queued» → run the processing task
         └── __EFMigrationsHistory         # Reports migration history
 └── schema scheduling
     └── Scheduling / SchedulingDbContext — 2 tables
@@ -116,7 +119,7 @@ KedrStore PostgreSQL
 | Site articles, company contacts, requisites, documents, gallery, home page blocks, the page «Співпраця» and search texts of the site pages, site redirects | [Content](content-articles.md) | [Site articles](../../features/content/articles.md), [Company contacts](../../features/content/company-contacts.md), [Company requisites](../../features/content/company-requisites.md), [Site documents](../../features/content/legal-documents.md), [Site gallery](../../features/content/gallery.md), [Home page FAQ and brands](../../features/content/home-blocks.md), [Page «Співпраця»](../../features/content/wholesale-page.md), [Search texts of the site pages](../../features/content/page-seo.md), [Site redirects](../../features/content/site-redirects.md) |
 | Library folders and CDN files | [Media](media-library.md) | [Media library](../../features/media/media-library.md) |
 | Staff tasks and the activity log | [Work](work-tasks.md) | [Staff tasks and the activity log](../../features/work/staff-work.md) |
-| Uploaded sales reports and name links | [Reports](reports-sales.md) | [Sales analysis](../../features/reports/sales-analysis.md) |
+| Uploaded sales reports, their upload queue and name links | [Reports](reports-sales.md) | [Sales analysis](../../features/reports/sales-analysis.md) |
 | Background tasks and their runs | [Scheduling](scheduling-tasks.md) | [Background tasks](../../features/platform/background-tasks.md) |
 
 Each EF model table is described in exactly **one** document above. Physical FKs are shown in its ER diagram; ID references without an FK are explained separately. `__EFMigrationsHistory` is an infrastructure table and is not one of the EF model tables; its presence in a specific environment depends on applied migrations. After a schema change, update the relevant document and this tree only if the table list or placement changed.

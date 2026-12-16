@@ -1,5 +1,5 @@
 using Reports.Application.Abstractions.Files;
-using Reports.Application.Features.SalesMonths.Commands.UploadSalesMonth;
+using Reports.Application.Features.SalesUploads.Jobs.ProcessSalesUploads;
 
 namespace UnitTests.Reports.Application;
 

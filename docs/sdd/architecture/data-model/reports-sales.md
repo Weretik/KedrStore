@@ -1,4 +1,4 @@
-# Reports: sales months and name links
+# Reports: sales months, uploads and name links
 
 **Checked:** 2026-12-16 against `ReportsDbContext` and its configurations. Schema `reports`; migration history in `reports."__EFMigrationsHistory"`.
 
@@ -47,6 +47,29 @@ erDiagram
         timestamptz CreatedAt
         timestamptz UpdatedAt
     }
+    SalesUploads {
+        uuid Id PK "v7, given to the script (R-13)"
+        varchar260 FileName
+        bigint Size "bytes of the file"
+        varchar16 Source "Admin or Key"
+        varchar16 Status "Queued, Processing, Done, Failed"
+        int Attempts "starts; a stopped job requeues up to 3"
+        bytea Content "the file; null once finished"
+        jsonb Result "months, lines, unlinked names, skipped rows; when Done"
+        varchar2000 Error "reason; when Failed"
+        timestamptz StartedAt
+        timestamptz FinishedAt
+        timestamptz CreatedAt "received"
+        timestamptz UpdatedAt
+    }
+    OutboxMessages {
+        uuid Id PK
+        varchar Type "reports.sales-upload-queued"
+        text Payload "the upload id"
+    }
 ```
 
-Indexes: `SalesMonths(Month)` unique; `SalesLines(Month, ProductKey)` for sums by month, `SalesLines(BuyerKey, Month)` for the buyer filter, GIN trigram indexes on `SalesLines.ProductKey` and `SalesLines.BuyerKey` for word search (LIKE on the lower-case keys); `NameLinks(Kind, NameKey)` unique; check `CK_NameLinks_TargetOrMark`: a row has a target unless `NotInAdmin`. `TargetCode` refers to Catalog `Products.Id` or Sales `Counterparties.Id` as a value only, by the [module rules](../../standards/module-rules.md).
+Indexes: `SalesMonths(Month)` unique; `SalesLines(Month, ProductKey)` for sums by month, `SalesLines(BuyerKey, Month)` for the buyer filter, GIN trigram indexes on `SalesLines.ProductKey` and `SalesLines.BuyerKey` for word search (LIKE on the lower-case keys); `NameLinks(Kind, NameKey)` unique; `SalesUploads(Status, CreatedAt)` for the queue, `SalesUploads(CreatedAt)` for the list; check `CK_NameLinks_TargetOrMark`: a row has a target unless `NotInAdmin`. `TargetCode` refers to Catalog `Products.Id` or Sales `Counterparties.Id` as a value only, by the [module rules](../../standards/module-rules.md).
+
+
+`OutboxMessages` is the module's outbox table of the shared outbox ([platform/006](../../specs/platform/006-transactional-outbox/README.md)): the queued upload and its message are saved together, and the scheduler tick delivers it (R-13).

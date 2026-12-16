@@ -1,6 +1,8 @@
 using Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
 using Reports.Application.Features.NameLinks.Commands.LinkName;
-using Reports.Application.Features.SalesMonths.Commands.UploadSalesMonth;
+using Reports.Application.Features.SalesUploads.Commands.QueueSalesUpload;
+using Reports.Application.Features.SalesUploads.Queries.GetSalesUpload;
+using Reports.Domain.SalesUploads;
 using Reports.Domain.NameLinks;
 
 namespace UnitTests.Reports.Application;
@@ -25,14 +27,23 @@ public sealed class ReportsValidatorTests
     }
 
     [Fact]
-    public void Upload_NeedsFileUpTo10Megabytes()
+    public void Upload_NeedsFileUpTo20Megabytes()
     {
-        var validator = new UploadSalesMonthValidator();
-        Assert.False(validator.Validate(new UploadSalesMonthCommand(null!)).IsValid);
-        Assert.False(validator.Validate(new UploadSalesMonthCommand(Upload(0))).IsValid);
-        Assert.False(validator.Validate(new UploadSalesMonthCommand(Upload(UploadSalesMonthValidator.MaxUploadBytes + 1)))
-            .IsValid);
-        Assert.True(validator.Validate(new UploadSalesMonthCommand(Upload(1024))).IsValid);
+        var validator = new QueueSalesUploadValidator();
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(null!, SalesUploadSource.Admin)).IsValid);
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(0), SalesUploadSource.Admin)).IsValid);
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(QueueSalesUploadValidator.MaxUploadBytes + 1),
+            SalesUploadSource.Admin)).IsValid);
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(1024), (SalesUploadSource)9)).IsValid);
+        Assert.True(validator.Validate(new QueueSalesUploadCommand(Upload(1024), SalesUploadSource.Key)).IsValid);
+    }
+
+    [Fact]
+    public void UploadStatus_NeedsId()
+    {
+        var validator = new GetSalesUploadValidator();
+        Assert.False(validator.Validate(new GetSalesUploadQuery(Guid.Empty)).IsValid);
+        Assert.True(validator.Validate(new GetSalesUploadQuery(Guid.NewGuid())).IsValid);
     }
 
     [Fact]

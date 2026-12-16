@@ -35,7 +35,7 @@ A permission is `<section>:<action>` or a special action `extra.<name>`. The act
 | Mobile manager app sync | `/api/mobile/sync/**` | `extra.mobile-app` |
 | Own profile | `/api/profile` | policy `Staff` (any staff role); `email` and `password` need `RequireAdminRole` |
 | Scheduler tick | `POST /internal/scheduler/tick` | anonymous for the auth middleware; only Cloud Scheduler's Google OIDC token (`Scheduler:Audience`, `Scheduler:SchedulerServiceAccount`) passes, otherwise `401`; `404` until configured |
-| Sales report upload by key | `POST /api/reports/sales/months` | anonymous for the auth middleware; only the active upload key in `X-Reports-Key` passes (SHA-256 hash lookup, made and revoked by an administrator in Reports, spec reports/001 R-12), otherwise `401`; rate limit `Upload` |
+| Sales report upload by key | `POST /api/reports/sales/months`, `GET /api/reports/sales/uploads/{id}` (status, R-13) | anonymous for the auth middleware; only the active upload key in `X-Reports-Key` passes (SHA-256 hash lookup, made and revoked by an administrator in Reports, spec reports/001 R-12), otherwise `401`; rate limit `Upload` for the upload, `PublicRead` for the status |
 | Sales endpoints, tag `Catalog` | `/api/sales/{lang}/catalog` | any signed-in user |
 | Public catalog, articles, contacts, requisites, documents, gallery, home | `/api/catalog/{lang}`, `/api/content/**` | public |
 | Quick order | `POST /api/orders` | public, rate-limited |

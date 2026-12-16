@@ -14,4 +14,7 @@ public static class ScheduledTaskKeys
     public const string Media = "media";
     public const string FullSync = "full-sync";
     public const string ProductList = "product-list";
+
+    /// <summary>Reports (reports/001 R-13); the Reports module names the same key.</summary>
+    public const string SalesUploads = "reports-sales-uploads";
 }

@@ -121,6 +121,7 @@ flowchart LR
     reports -->|"Catalog.Contracts (product names)"| catalog
     reports -->|"Sales.Contracts (client names)"| sales
     reports -.->|"Identity.Contracts (permission codes)"| identity
+    reports ==>|"Outbox: Scheduling.Contracts (run request)"| scheduling
     compose -->|"Scheduling.Contracts (run journal)"| scheduling
     media -.->|"Media.Contracts listener: file changes"| catalog
     onec ==>|"ACL Integrations/OneC: products, prices, stock"| catalog
