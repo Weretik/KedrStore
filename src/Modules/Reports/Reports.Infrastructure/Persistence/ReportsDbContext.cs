@@ -12,6 +12,7 @@ public sealed class ReportsDbContext(DbContextOptions<ReportsDbContext> options)
     public DbSet<SalesMonth> SalesMonths => Set<SalesMonth>();
     public DbSet<SalesLine> SalesLines => Set<SalesLine>();
     public DbSet<NameLink> NameLinks => Set<NameLink>();
+    public DbSet<UploadKey> UploadKeys => Set<UploadKey>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.AddKernelIds();

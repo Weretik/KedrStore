@@ -6,4 +6,5 @@ public interface IReadReportsDbContext
     DbSet<SalesMonth> SalesMonths { get; }
     DbSet<SalesLine> SalesLines { get; }
     DbSet<NameLink> NameLinks { get; }
+    DbSet<UploadKey> UploadKeys { get; }
 }

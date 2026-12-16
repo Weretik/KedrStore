@@ -38,6 +38,15 @@ erDiagram
         timestamptz CreatedAt
         timestamptz UpdatedAt
     }
+    UploadKeys {
+        bigint Id PK "identity"
+        varchar13 Prefix "kedr_rep_ and 4 characters, to recognise the key"
+        char64 Hash "SHA-256 of the key, unique; the key is never stored"
+        timestamptz LastUsedAt
+        timestamptz RevokedAt "null while the key works"
+        timestamptz CreatedAt
+        timestamptz UpdatedAt
+    }
 ```
 
 Indexes: `SalesMonths(Month)` unique; `SalesLines(Month, ProductKey)` for sums by month, `SalesLines(BuyerKey, Month)` for the buyer filter, GIN trigram indexes on `SalesLines.ProductKey` and `SalesLines.BuyerKey` for word search (LIKE on the lower-case keys); `NameLinks(Kind, NameKey)` unique; check `CK_NameLinks_TargetOrMark`: a row has a target unless `NotInAdmin`. `TargetCode` refers to Catalog `Products.Id` or Sales `Counterparties.Id` as a value only, by the [module rules](../../standards/module-rules.md).

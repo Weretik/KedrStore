@@ -6,7 +6,9 @@ using Reports.Application.Abstractions.Files;
 namespace Reports.Application.Features.SalesMonths.Commands.UploadSalesMonth;
 
 /// <summary>What the report holds: its period and its product lines by buyer.</summary>
-public sealed record ParsedSalesReport(ReportPeriod Period, IReadOnlyList<SalesLineData> Lines);
+/// <param name="Skipped">R-2: product rows whose numbers could not be read, «Рядок N: …»; the rest is stored.</param>
+public sealed record ParsedSalesReport(ReportPeriod Period, IReadOnlyList<SalesLineData> Lines,
+    IReadOnlyList<string> Skipped);
 
 /// <summary>
 /// Reads the 1C report «Покупатель - Товар» from its rows (spec reports/001 R-1…R-3): the period in the first rows,
@@ -35,6 +37,7 @@ public static partial class SalesReportParser
             return Invalid("У файлі немає рядка заголовка «Покупатель\\Товар».");
 
         var lines = new List<SalesLineData>();
+        var skipped = new List<string>();
         ReportName? buyer = null;
         foreach (var row in rows.Where(row => row.Number > header.Number))
         {
@@ -55,15 +58,25 @@ public static partial class SalesReportParser
 
             if (buyer is not { } owner)
                 return Invalid($"Рядок {row.Number}: товар «{name}» стоїть до першого покупця.");
-            var line = ReadLine(row, owner, name);
-            if (!line.IsSuccess)
-                return Result<ParsedSalesReport>.Invalid(line.ValidationErrors.ToArray());
-            lines.Add(line.Value);
+            var product = ReportName.Create(name);
+            if (product.IsFailure)
+                return Invalid($"Рядок {row.Number}: {product.Error!.Message}");
+            switch (ReadLine(row, owner, product.Value))
+            {
+                case (SalesLineData line, _):
+                    lines.Add(line);
+                    break;
+                case (null, string problem):
+                    skipped.Add(problem);
+                    break;
+            }
         }
 
-        if (lines.Count == 0)
+        if (lines.Count == 0 && skipped.Count == 0)
             return Invalid("У звіті немає жодного рядка товару.");
-        return Result.Success(new ParsedSalesReport(period.Value, lines));
+        if (lines.Count == 0)
+            return Invalid($"Жодного рядка товару не вдалося прочитати. {skipped[0]}");
+        return Result.Success(new ParsedSalesReport(period.Value, lines, skipped));
     }
 
     /// <summary>
@@ -111,24 +124,33 @@ public static partial class SalesReportParser
         }
     }
 
-    private static Result<SalesLineData> ReadLine(SalesReportRow row, ReportName buyer, string name)
+    /// <summary>
+    /// R-2: the line of a product row; none for a row 1C writes without a sale (quantity and turnover «.» or empty),
+    /// a problem text for a number that cannot be read, so that one row does not stop the upload.
+    /// </summary>
+    private static (SalesLineData? Line, string? Problem) ReadLine(SalesReportRow row, ReportName buyer,
+        ReportName product)
     {
-        var product = ReportName.Create(name);
-        if (product.IsFailure)
-            return LineInvalid($"Рядок {row.Number}: {product.Error!.Message}");
-
         var quantityText = row.Cell(QuantityColumn);
-        if (!TryParseNumber(quantityText, out var quantity, out _))
-            return LineInvalid($"Рядок {row.Number}: не вдалося прочитати кількість «{quantityText.Trim()}».");
-
         var turnoverText = row.Cell(TurnoverColumn);
+        if (IsEmptyNumber(quantityText) && IsEmptyNumber(turnoverText))
+            return (null, null);
+
+        var quantity = 0m;
+        if (!IsEmptyNumber(quantityText) && !TryParseNumber(quantityText, out quantity, out _))
+            return (null, $"Рядок {row.Number}: не вдалося прочитати кількість «{quantityText.Trim()}».");
+
         var turnover = 0m;
         var currency = CurrencyCode.Uah;
-        if (turnoverText.Trim().Length > 0 && !TryParseNumber(turnoverText, out turnover, out currency))
-            return LineInvalid($"Рядок {row.Number}: не вдалося прочитати оборот «{turnoverText.Trim()}».");
+        if (!IsEmptyNumber(turnoverText) && !TryParseNumber(turnoverText, out turnover, out currency))
+            return (null, $"Рядок {row.Number}: не вдалося прочитати оборот «{turnoverText.Trim()}».");
 
-        return Result.Success(new SalesLineData(buyer, product.Value, quantity, turnover, currency));
+        return (new SalesLineData(buyer, product, quantity, turnover, currency), null);
     }
+
+    /// <summary>R-2: 1C writes a month without that number as «.» (or leaves the cell empty): no digit, no letter.</summary>
+    public static bool IsEmptyNumber(string? text) =>
+        string.IsNullOrWhiteSpace(text) || !text.Any(symbol => char.IsLetterOrDigit(symbol));
 
     private static (DateOnly From, DateOnly To)? FindPeriod(IReadOnlyList<SalesReportRow> rows)
     {
@@ -151,9 +173,6 @@ public static partial class SalesReportParser
         Result<ParsedSalesReport>.Invalid(new ValidationError(SalesMonthErrors.FileField, message, null,
             ValidationSeverity.Error));
 
-    private static Result<SalesLineData> LineInvalid(string message) =>
-        Result<SalesLineData>.Invalid(new ValidationError(SalesMonthErrors.FileField, message, null,
-            ValidationSeverity.Error));
 
     [GeneratedRegex(@"с\s+(?<from>\d{2}\.\d{2}\.\d{2,4})\s+по\s+(?<to>\d{2}\.\d{2}\.\d{2,4})", RegexOptions.IgnoreCase)]
     private static partial Regex PeriodPattern();

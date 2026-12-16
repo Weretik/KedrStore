@@ -36,4 +36,9 @@
 
 Re-audit 2026-12-16 of the change (upload of all tabs, R-10 mark): the new command has one use case folder (command, handler, validator), the rule lives in `NameLink` (`CreateNotInAdmin`, `MarkNotInAdmin`, `LinkFoundClient`), one `SaveChanges` per command, a repeat is a no-op, the endpoint is a cheap signed-in write under the global limit, the migration only widens columns and adds a defaulted column and a check (the previous release keeps working until a mark is made), the folder axiom test passes.
 
+| AF-007 | Medium | Change 2026-12-16 (year file): the owner's December tab has a product row with «.» as quantity and turnover (no sale); the strict parser refused the whole file for it. | Fixed and verified: such a row is no sale; an unreadable row is skipped and reported with its tab and row (`SalesReportParserTests`, `ReportsApiTests.UploadKey_…`). |
+| AF-008 | Info | Change 2026-12-16 (R-12): an anonymous upload endpoint. | Addressed: only the active key passes (hash lookup, unique index, no key stored), rate limit `Upload`, the key can only upload, 401 for every wrong key (no 400 that tells keys apart), revoke in the admin; documented in endpoint access. A second `SaveChanges` records the last use before the upload's own save: a failed upload still counts as a use, accepted. |
+
+Re-audit 2026-12-16 of the change (R-2 empty rows, R-11 month totals, R-12 upload key): one use case per folder, rules in `UploadKey` (`Create`, `Revoke`, `MarkUsed`), the hash in the `UploadKeySecret` value object, month totals summed in SQL with the same filters, migration adds a table only, folder axiom and validator coverage tests pass.
+
 No open finding blocks delivery.

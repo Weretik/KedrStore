@@ -12012,6 +12012,92 @@
         }
       }
     },
+    "/api/reports/sales/months": {
+      "post": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Store the months of the 1C sales report with the upload key",
+        "description": "Header `X-Reports-Key` (made in the admin «Звіти → Завантаження продажів»), multipart `file` (.xlsx up to 20 MB). The same work and answer as `uploadAdminSalesMonth`. 401 for a missing, unknown or revoked key.",
+        "operationId": "uploadSalesMonthsByKey",
+        "parameters": [
+          {
+            "name": "X-Reports-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSalesMonthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/reports/sales/months": {
       "post": {
         "tags": [
@@ -12541,6 +12627,59 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/upload-key": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Whether an upload key works now, with its prefix and dates",
+        "operationId": "getAdminUploadKey",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadKeyDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Make a new upload key; the earlier key stops working",
+        "description": "The answer holds the whole key once; only its hash is stored. Each call makes another key, so a repeat only replaces the key again.",
+        "operationId": "createAdminUploadKey",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedUploadKeyDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Revoke the upload key; a repeat changes nothing",
+        "operationId": "revokeAdminUploadKey",
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -15969,6 +16108,26 @@
               "null",
               "boolean"
             ]
+          }
+        }
+      },
+      "CreatedUploadKeyDto": {
+        "required": [
+          "key",
+          "prefix",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -19534,7 +19693,8 @@
           "products",
           "page",
           "pageSize",
-          "totalProducts"
+          "totalProducts",
+          "monthTotals"
         ],
         "type": "object",
         "properties": {
@@ -19562,6 +19722,12 @@
           "totalProducts": {
             "type": "integer",
             "format": "int32"
+          },
+          "monthTotals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthSalesDto"
+            }
           }
         }
       },
@@ -21644,6 +21810,40 @@
           }
         }
       },
+      "UploadKeyDto": {
+        "required": [
+          "active",
+          "prefix",
+          "createdAt",
+          "lastUsedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "prefix": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "UploadSalesMonthResponse": {
         "required": [
           "months",
@@ -21651,7 +21851,9 @@
           "buyers",
           "products",
           "unlinkedProducts",
-          "unlinkedBuyers"
+          "unlinkedBuyers",
+          "skippedRows",
+          "skippedExamples"
         ],
         "type": "object",
         "properties": {
@@ -21680,6 +21882,16 @@
           "unlinkedBuyers": {
             "type": "integer",
             "format": "int32"
+          },
+          "skippedRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -23231,6 +23443,9 @@
     },
     {
       "name": "AdminScheduledTasks"
+    },
+    {
+      "name": "Reports"
     },
     {
       "name": "AdminReports"

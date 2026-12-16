@@ -104,6 +104,11 @@ public sealed class ReportsApiTests
         Assert.Equal(6m, lockRow.GetProperty("totalQuantity").GetDecimal());
         Assert.Equal(4m, lockRow.GetProperty("months")[1].GetProperty("quantity").GetDecimal());
         Assert.Equal("USD", lockRow.GetProperty("totalTurnover")[0].GetProperty("currency").GetString());
+        // R-11: the chart totals sum every product of the month, not only the page.
+        var november = all.GetProperty("monthTotals")[1];
+        Assert.Equal("2026-11-01", november.GetProperty("month").GetString());
+        Assert.Equal(5m, november.GetProperty("quantity").GetDecimal());
+        Assert.Equal(12.56m, november.GetProperty("turnover")[0].GetProperty("amount").GetDecimal());
 
         var buyers = Json(await admin.GetStringAsync($"{Base}/buyers"));
         Assert.Equal(2, buyers.GetArrayLength());
@@ -116,6 +121,8 @@ public sealed class ReportsApiTests
         var search = Json(await admin.GetStringAsync($"{Base}/by-month?product={Uri.EscapeDataString("ЦИЛІНДР zink")}"));
         Assert.Equal(Cylinder, Assert.Single(search.GetProperty("products").EnumerateArray())
             .GetProperty("productName").GetString());
+        Assert.Equal(1m, Assert.Single(search.GetProperty("monthTotals").EnumerateArray())
+            .GetProperty("quantity").GetDecimal());
     }
 
     [Fact]
@@ -214,6 +221,44 @@ public sealed class ReportsApiTests
             new { name = "Немає у звітах" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Base}/name-links/not-in-admin",
             new { name = "" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task UploadKey_LetsAScriptUpload_UntilItIsReplacedOrRevoked()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+        using var script = factory.CreateClient();
+        const string ByKey = "/api/reports/sales/months";
+        var report = () => ReportsTestHost.Report("За период с 01.11.26 по 30.11.26",
+            ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD ."), ("CLASS Корпус замка ЗВ-7-72/55 SN (шт.)", ".", ".")]));
+
+        Assert.False(Json(await admin.GetStringAsync("/api/admin/reports/upload-key")).GetProperty("active").GetBoolean());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await script.PostAsync(ByKey, report())).StatusCode);
+
+        using var created = await admin.PostAsync("/api/admin/reports/upload-key", null);
+        var key = Json(await created.Content.ReadAsStringAsync()).GetProperty("key").GetString()!;
+        var state = Json(await admin.GetStringAsync("/api/admin/reports/upload-key"));
+        Assert.True(state.GetProperty("active").GetBoolean());
+        Assert.Equal(key[..13], state.GetProperty("prefix").GetString());
+
+        using var upload = new HttpRequestMessage(HttpMethod.Post, ByKey) { Content = report() };
+        upload.Headers.Add("X-Reports-Key", key);
+        using var stored = await script.SendAsync(upload);
+        var body = await stored.Content.ReadAsStringAsync();
+        Assert.True(stored.StatusCode == HttpStatusCode.OK, body);
+        // A product row 1C writes as «.» is no sale and does not stop the upload.
+        Assert.Equal(1, Json(body).GetProperty("lines").GetInt32());
+        Assert.NotEqual(JsonValueKind.Null,
+            Json(await admin.GetStringAsync("/api/admin/reports/upload-key")).GetProperty("lastUsedAt").ValueKind);
+
+        using var revoked = await admin.DeleteAsync("/api/admin/reports/upload-key");
+        Assert.True(revoked.IsSuccessStatusCode);
+        using var again = new HttpRequestMessage(HttpMethod.Post, ByKey) { Content = report() };
+        again.Headers.Add("X-Reports-Key", key);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await script.SendAsync(again)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await factory.CreateClientWithRole("Manager").PostAsync("/api/admin/reports/upload-key", null)).StatusCode);
     }
 
     private static async Task<JsonElement> Upload(HttpClient client, string period,
