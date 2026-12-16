@@ -73,9 +73,32 @@ public sealed class SalesReportParserTests
             "до першого покупця");
 
     [Fact]
-    public void Report_UnreadableQuantity_NamesTheRow() =>
+    public void Report_RowWithoutSale_IsLeftOut_AndAnUnreadableRowIsSkippedWithItsNumber()
+    {
+        // Real December row: 1C writes a product without sales as «.» in both number columns.
+        var parsed = SalesReportParser.Parse(Rows(["За период с 01.12.26 по 16.12.26"], ["Покупатель\\Товар"],
+            ["Покупець", "1", "1", "0", "0", "0"],
+            ["CLASS Корпус замка ЗВ-7-72/55 SN (шт.)", ".", ".", "0", "0"],
+            ["Товар (шт.)", "багато", "1"],
+            ["Інший товар (шт.)", "2.000    .", "4 USD", "0", "0"]));
+
+        Assert.True(parsed.IsSuccess);
+        var line = Assert.Single(parsed.Value.Lines);
+        Assert.Equal(2m, line.Quantity);
+        Assert.Contains("Рядок 5", Assert.Single(parsed.Value.Skipped));
+    }
+
+    [Fact]
+    public void Report_WithOnlyUnreadableRows_IsRefused() =>
         AssertRefused(Rows(["За период с 01.11.26 по 30.11.26"], ["Покупатель\\Товар"],
             ["Покупець", "1", "1", "0", "0", "0"], ["Товар (шт.)", "багато", "1"]), "Рядок 4");
+
+    [Theory]
+    [InlineData(".")]
+    [InlineData("  .  ")]
+    [InlineData("")]
+    [InlineData("-")]
+    public void EmptyNumber_IsDotOrNothing(string text) => Assert.True(SalesReportParser.IsEmptyNumber(text));
 
     [Fact]
     public void Report_WithoutProducts_IsRefused() =>

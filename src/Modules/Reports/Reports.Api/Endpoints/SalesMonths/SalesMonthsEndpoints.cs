@@ -3,6 +3,7 @@ using Reports.Api.Endpoints.SalesMonths.GetAdminSalesBuyers;
 using Reports.Api.Endpoints.SalesMonths.GetAdminSalesByMonth;
 using Reports.Api.Endpoints.SalesMonths.GetAdminSalesMonths;
 using Reports.Api.Endpoints.SalesMonths.UploadAdminSalesMonth;
+using Reports.Api.Endpoints.SalesMonths.UploadSalesMonthsByKey;
 
 namespace Reports.Api.Endpoints.SalesMonths;
 
@@ -18,6 +19,8 @@ public static class SalesMonthsEndpoints
         GetAdminSalesMonthsEndpoint.Map(group);
         GetAdminSalesByMonthEndpoint.Map(group);
         GetAdminSalesBuyersEndpoint.Map(group);
+        // R-12: the script's upload signs in with the upload key, not a session.
+        UploadSalesMonthsByKeyEndpoint.Map(endpoints);
         return endpoints;
     }
 }

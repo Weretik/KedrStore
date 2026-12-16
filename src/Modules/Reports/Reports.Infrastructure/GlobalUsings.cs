@@ -12,3 +12,4 @@ global using Reports.Domain.NameLinks;
 global using Reports.Domain.SalesMonths;
 global using Reports.Domain.SalesMonths.Lines;
 global using Reports.Infrastructure.Persistence;
+global using Reports.Domain.UploadKeys;
