@@ -48,7 +48,7 @@ public sealed class GetSalesByMonthHandler(IReadReportsDbContext db)
             })
             .ToListAsync(cancellationToken);
         var codes = await db.NameLinks.AsNoTracking()
-            .Where(link => link.Kind == NameLinkKind.Product && keys.Contains(link.NameKey))
+            .Where(link => link.Kind == NameLinkKind.Product && keys.Contains(link.NameKey) && link.TargetCode != null)
             .ToDictionaryAsync(link => link.NameKey, link => link.TargetCode, cancellationToken);
 
         var rows = page.Select(row => Row(row.Key, row.Name, codes.GetValueOrDefault(row.Key),

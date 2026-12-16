@@ -1,4 +1,4 @@
-namespace Reports.Application.Features.NameLinks.Commands.LinkName;
+namespace Reports.Application.Features.NameLinks.Shared;
 
 public sealed class NameLinkByKeySpec : Specification<NameLink>, ISingleResultSpecification<NameLink>
 {

@@ -31,12 +31,13 @@ erDiagram
         int Kind "1 product, 2 buyer"
         varchar300 NameKey "unique with Kind"
         varchar300 Name
-        varchar50 TargetCode "1C code of the Admin product or client, no FK"
-        varchar300 TargetName "its name when linked"
+        varchar50 TargetCode "1C code of the Admin product or client, no FK; null for a mark"
+        varchar300 TargetName "its name when linked; null for a mark"
         bool IsManual
+        bool NotInAdmin "buyer 1C does not send (R-10)"
         timestamptz CreatedAt
         timestamptz UpdatedAt
     }
 ```
 
-Indexes: `SalesMonths(Month)` unique; `SalesLines(Month, ProductKey)` for sums by month, `SalesLines(BuyerKey, Month)` for the buyer filter, GIN trigram indexes on `SalesLines.ProductKey` and `SalesLines.BuyerKey` for word search (LIKE on the lower-case keys); `NameLinks(Kind, NameKey)` unique. `TargetCode` refers to Catalog `Products.Id` or Sales `Counterparties.Id` as a value only, by the [module rules](../../standards/module-rules.md).
+Indexes: `SalesMonths(Month)` unique; `SalesLines(Month, ProductKey)` for sums by month, `SalesLines(BuyerKey, Month)` for the buyer filter, GIN trigram indexes on `SalesLines.ProductKey` and `SalesLines.BuyerKey` for word search (LIKE on the lower-case keys); `NameLinks(Kind, NameKey)` unique; check `CK_NameLinks_TargetOrMark`: a row has a target unless `NotInAdmin`. `TargetCode` refers to Catalog `Products.Id` or Sales `Counterparties.Id` as a value only, by the [module rules](../../standards/module-rules.md).

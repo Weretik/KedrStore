@@ -27,7 +27,8 @@ internal static class ReportsTestHost
 
     public static readonly DirectoryEntry[] Clients = [new("000001", "ОРІОН ТОВ"), new("000002", "Клієнт Два")];
 
-    public static WebApplicationFactory<Program> Create()
+    /// <param name="clients">The Admin clients; a test adds to the list to show a client 1C sent later.</param>
+    public static WebApplicationFactory<Program> Create(List<DirectoryEntry>? clients = null)
     {
         var reports = new ReportsDbContext(new DbContextOptionsBuilder<ReportsDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -49,7 +50,7 @@ internal static class ReportsTestHost
                 services.AddSingleton<IReadWorkDbContext>(work);
                 services.RemoveAll<INameDirectory>();
                 services.AddSingleton<INameDirectory>(new FakeDirectory(NameLinkKind.Product, Products));
-                services.AddSingleton<INameDirectory>(new FakeDirectory(NameLinkKind.Buyer, Clients));
+                services.AddSingleton<INameDirectory>(new FakeDirectory(NameLinkKind.Buyer, clients ?? [.. Clients]));
             });
         });
     }

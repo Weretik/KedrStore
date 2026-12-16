@@ -22,7 +22,7 @@ public static class ReportsInfrastructure
         services.AddDbContext<ReportsDbContext>(options => ReportsDbContext.Configure(options, connectionString));
         services.AddScoped<IReadReportsDbContext>(sp => sp.GetRequiredService<ReportsDbContext>());
         services.AddScoped(typeof(IReportsRepository<>), typeof(ReportsEfRepository<>));
-        services.AddSingleton<ISalesReportReader, ClosedXmlSalesReportReader>();
+        services.AddSingleton<ISalesReportReader, OpenXmlSalesReportReader>();
         services.AddScoped<INameDirectory, ProductNameDirectory>();
         services.AddScoped<INameDirectory, BuyerNameDirectory>();
         services.TryAddSingleton(TimeProvider.System);

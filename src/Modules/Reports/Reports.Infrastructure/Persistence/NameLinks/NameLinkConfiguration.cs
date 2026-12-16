@@ -14,9 +14,13 @@ internal sealed class NameLinkConfiguration : IEntityTypeConfiguration<NameLink>
         builder.Property(link => link.Kind).HasConversion<int>().IsRequired();
         builder.Property(link => link.NameKey).HasMaxLength(ReportName.MaxLength).IsRequired();
         builder.Property(link => link.Name).HasMaxLength(ReportName.MaxLength).IsRequired();
-        builder.Property(link => link.TargetCode).HasMaxLength(LinkTarget.CodeMaxLength).IsRequired();
-        builder.Property(link => link.TargetName).HasMaxLength(LinkTarget.NameMaxLength).IsRequired();
+        builder.Property(link => link.TargetCode).HasMaxLength(LinkTarget.CodeMaxLength);
+        builder.Property(link => link.TargetName).HasMaxLength(LinkTarget.NameMaxLength);
         builder.Property(link => link.IsManual).IsRequired();
+        builder.Property(link => link.NotInAdmin).IsRequired().HasDefaultValue(false);
+        // R-10: a link has a target unless it is a buyer marked «not in the Admin».
+        builder.ToTable(table => table.HasCheckConstraint("CK_NameLinks_TargetOrMark",
+            "\"NotInAdmin\" OR (\"TargetCode\" IS NOT NULL AND \"TargetName\" IS NOT NULL)"));
         builder.Ignore(link => link.Target);
 
         // R-8: one link per kind and name, kept for every month.

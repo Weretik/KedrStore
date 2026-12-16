@@ -12017,8 +12017,8 @@
         "tags": [
           "AdminReports"
         ],
-        "summary": "Store one month of the 1C sales report «Покупатель - Товар»",
-        "description": "Multipart `file` (.xlsx up to 10 MB): the 1C report or a tab of the «Sale Kedr» spreadsheet downloaded as .xlsx. The period in the first rows gives the month; a month already stored is replaced. New product and buyer names are linked with the Admin products and clients whose name matches.",
+        "summary": "Store the months of the 1C sales report «Покупатель - Товар»",
+        "description": "Multipart `file` (.xlsx up to 20 MB): the 1C report or the whole «Sale Kedr» spreadsheet downloaded as .xlsx. Every non-empty tab is one month, given by the period in its first rows; a month already stored is replaced, and one month on two tabs is refused. New product and buyer names are linked with the Admin products and clients whose name matches.",
         "operationId": "uploadAdminSalesMonth",
         "requestBody": {
           "content": {
@@ -12472,6 +12472,68 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/name-links/not-in-admin": {
+      "put": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Mark a report buyer as missing from the Admin",
+        "description": "For a buyer that 1C does not send to the site yet: the buyer is no longer counted as unlinked, and an earlier link is dropped. A later upload links the buyer automatically once a client with the same name appears. A repeat changes nothing. 404 when the buyer is not in the reports.",
+        "operationId": "markAdminNameNotInAdmin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkAdminNameNotInAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkNameNotInAdminResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -17266,6 +17328,31 @@
           }
         }
       },
+      "MarkAdminNameNotInAdminRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MarkNameNotInAdminResponse": {
+        "required": [
+          "nameKey"
+        ],
+        "type": "object",
+        "properties": {
+          "nameKey": {
+            "type": "string"
+          }
+        }
+      },
       "MediaFileItem": {
         "required": [
           "id",
@@ -17541,7 +17628,8 @@
           "lines",
           "targetCode",
           "targetName",
-          "isManual"
+          "isManual",
+          "notInAdmin"
         ],
         "type": "object",
         "properties": {
@@ -17568,6 +17656,9 @@
             ]
           },
           "isManual": {
+            "type": "boolean"
+          },
+          "notInAdmin": {
             "type": "boolean"
           }
         }

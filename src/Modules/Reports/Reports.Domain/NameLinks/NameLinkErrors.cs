@@ -13,4 +13,7 @@ public static class NameLinkErrors
 
     public static DomainError NameNotInReports() =>
         DomainError.NotFound("Reports.NameLink.NameNotInReports", "Такої назви немає в завантажених звітах.");
+
+    public static DomainError OnlyBuyerNotInAdmin() =>
+        new("Reports.NameLink.OnlyBuyerNotInAdmin", "Позначити «немає на сайті» можна лише покупця.", Field: "kind");
 }
