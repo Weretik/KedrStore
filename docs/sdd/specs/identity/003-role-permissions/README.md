@@ -91,7 +91,7 @@ Checks: `PermissionAuthorizationHandler` reads the user's role claims, asks `IRo
 
 | Method | Route | Access | Answer |
 | --- | --- | --- | --- |
-| GET | `/api/admin/roles` | `system.roles:view` | roles with id, key, title, description, locked, user count, permission codes, version |
+| GET | `/api/admin/roles` | `system.roles:view` (also `system.users:view`, which offers the roles in «Користувачі») | roles with id, key, title, description, locked, user count, permission codes, version |
 | GET | `/api/admin/roles/catalog` | `system.roles:view` | groups, sections with their actions and titles, special actions |
 | POST | `/api/admin/roles` | `system.roles:edit` | `{ title, description?, copyFromRoleId? }` → 201 with the role; title taken → 409 |
 | PUT | `/api/admin/roles/{roleId}` | `system.roles:edit` | `{ title, description?, permissions[], version? }` → 200; locked → 403; stale version → 409; unknown code → 400 |

@@ -17,7 +17,8 @@ public static class RolesEndpoints
     {
         var admin = endpoints.MapGroup("api/admin/roles")
             .WithTags("AdminRoles")
-            .RequirePermission(PermissionCodes.Sections.SystemRoles);
+            // «Користувачі» reads the list to offer roles (spec identity/003 R-9).
+            .RequirePermission(PermissionCodes.Sections.SystemRoles, PermissionCodes.Sections.SystemUsers);
         GetRolesEndpoint.Map(admin);
         GetPermissionCatalogEndpoint.Map(admin);
         CreateRoleEndpoint.Map(admin);

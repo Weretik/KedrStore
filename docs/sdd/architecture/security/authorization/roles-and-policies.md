@@ -29,7 +29,7 @@ A permission is `<section>:<action>` or a special action `extra.<name>`. The act
 | Reports | `/api/admin/reports/**` | `reports.sales` |
 | Requisites | `/api/admin/content/requisites` | `system.requisites` |
 | Staff accounts | `/api/admin/users` | `system.users` |
-| Roles and permissions | `/api/admin/roles` | `system.roles` |
+| Roles and permissions | `/api/admin/roles` | `system.roles` (reader «Користувачі», which offers the roles) |
 | Work report and tasks for others | `/api/admin/work` | `system.work-report` |
 | Background tasks | `/api/admin/scheduling/tasks` | `system.background-tasks` |
 | Mobile manager app sync | `/api/mobile/sync/**` | `extra.mobile-app` |
