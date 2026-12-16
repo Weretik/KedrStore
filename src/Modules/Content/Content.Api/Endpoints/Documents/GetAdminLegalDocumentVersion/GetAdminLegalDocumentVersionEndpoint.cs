@@ -12,7 +12,7 @@ internal static class GetAdminLegalDocumentVersionEndpoint
         group.MapGet("versions/{id:long}", Handle)
             .WithName("getAdminLegalDocumentVersion")
             .WithSummary("Get one edition with both texts")
-            .WithDescription("Requires `CanManageContent`.")
+            .WithDescription("Access by the section permission (spec identity/003).")
             .Produces<LegalDocumentVersionResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 

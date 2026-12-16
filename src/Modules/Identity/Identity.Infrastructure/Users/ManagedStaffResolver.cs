@@ -1,5 +1,5 @@
 using Ardalis.Result;
-using Identity.Application.Features.Users.Shared;
+using Identity.Infrastructure.Roles;
 using Identity.Contracts.Authorization;
 using Identity.Infrastructure.Persistence.Roles;
 using Identity.Infrastructure.Persistence.Sessions;
@@ -11,7 +11,7 @@ namespace Identity.Infrastructure.Users;
 /// Finds the account an administrator edits on the Users page. Only managers can be edited;
 /// an administrator account (including the acting one) is forbidden.
 /// </summary>
-public sealed class ManagedStaffResolver(UserManager<AppUser> userManager)
+public sealed class ManagedStaffResolver(UserManager<AppUser> userManager, StaffRoleDirectory staffRoles)
 {
     public async Task<ManagedStaff> ResolveAsync(Guid userId)
     {
@@ -21,13 +21,13 @@ public sealed class ManagedStaffResolver(UserManager<AppUser> userManager)
             return new ManagedStaff(null, Result.NotFound());
         }
 
-        var roles = await userManager.GetRolesAsync(user);
-        if (!roles.Any(StaffRoles.IsStaffRole))
+        var roles = await staffRoles.OfAsync(await userManager.GetRolesAsync(user));
+        if (roles.Count == 0)
         {
             return new ManagedStaff(null, Result.NotFound());
         }
 
-        return roles.Contains(RoleNames.Admin, StringComparer.Ordinal)
+        return roles.Any(role => role.IsLocked)
             ? new ManagedStaff(null, Result.Forbidden())
             : new ManagedStaff(user, Result.Success());
     }

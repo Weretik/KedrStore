@@ -13,7 +13,7 @@ The Minimal API group [ProfileEndpoints](../../../../src/Modules/Identity/Identi
 ```text
 src/Modules/Identity/
 ├── Identity.Api/Endpoints/
-│   ├── Profile/  # ProfileEndpoints (RequireManagerRole; email/password: RequireAdminRole), one endpoint per use case, requests and responses
+│   ├── Profile/  # ProfileEndpoints (policy Staff — any staff role; email/password: RequireAdminRole), one endpoint per use case, requests and responses
 │   └── Avatars/AvatarUploads.cs  # multipart limit, antiforgery off (host CSRF check), 200/400/503 mapping
 ├── Identity.Application/
 │   ├── Abstractions/Accounts/  # IProfileService, IStaffProfileEditService
@@ -32,7 +32,7 @@ src/Modules/Identity/
 
 ## Tests
 
-Unit: [ProfileAndSessionValidatorsTests](../../../../tests/UnitTests/Identity/ProfileAndSessionValidatorsTests.cs) check the own name, password and avatar input — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~UnitTests.Identity"`.
+Unit: [ProfileAndSessionValidatorsTests](../../../../tests/UnitTests/Identity/Application/ProfileAndSessionValidatorsTests.cs) check the own name, password and avatar input — `dotnet test tests/UnitTests/UnitTests.csproj --filter "FullyQualifiedName~UnitTests.Identity"`.
 
 [ProfileApiTests](../../../../tests/IntegrationTests/Identity/Api/ProfileApiTests.cs) and [AdminUsersProfileApiTests](../../../../tests/IntegrationTests/Identity/Api/AdminUsersProfileApiTests.cs) run through the real API against PostgreSQL with an in-memory storage. [AvatarImageProcessorTests](../../../../tests/IntegrationTests/Identity/Avatars/AvatarImageProcessorTests.cs) need no database.
 

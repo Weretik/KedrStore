@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Security.Claims;
-using Identity.Contracts.Authorization;
-using Microsoft.AspNetCore.Authorization;
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,9 +27,8 @@ public sealed class WorkActivityMiddleware(RequestDelegate next, ILogger<WorkAct
             return;
         if (!Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
             return;
-        // Staff only, by the same policy as the staff areas of the admin.
-        var authorization = http.RequestServices.GetRequiredService<IAuthorizationService>();
-        if (!(await authorization.AuthorizeAsync(http.User, PolicyNames.RequireManagerRole)).Succeeded)
+        // Staff only: any staff role (spec identity/003).
+        if (!await http.IsStaffAsync())
             return;
 
         var command = new RecordWorkActivityCommand(

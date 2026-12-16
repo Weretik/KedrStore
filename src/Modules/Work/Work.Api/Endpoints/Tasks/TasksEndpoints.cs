@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -23,7 +24,7 @@ public static class TasksEndpoints
     {
         var own = endpoints.MapGroup("api/work")
             .WithTags("WorkTasks")
-            .RequireAuthorization(PolicyNames.RequireManagerRole);
+            .RequirePermission(PermissionCodes.Sections.WorkTasks);
         GetMyWorkTasksEndpoint.Map(own);
         CreateMyWorkTaskEndpoint.Map(own);
         UpdateMyWorkTaskEndpoint.Map(own);
@@ -33,7 +34,7 @@ public static class TasksEndpoints
 
         var admin = endpoints.MapGroup("api/admin/work")
             .WithTags("AdminWork")
-            .RequireAuthorization(PolicyNames.RequireAdminRole);
+            .RequirePermission(PermissionCodes.Sections.SystemWorkReport);
         CreateWorkTaskForUserEndpoint.Map(admin);
 
         return endpoints;

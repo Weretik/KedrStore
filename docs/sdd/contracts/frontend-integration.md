@@ -29,24 +29,25 @@ The host has a fallback policy that requires authentication. Public endpoints ar
 | --- | --- | --- |
 | Public catalog | `GET /api/catalog/{lang}/products`, product details | Anonymous |
 | Public category navigation | `GET /api/catalog/{lang}/categories`, `GET /api/catalog/{lang}/categories/by-slug/{categorySlug}` | Anonymous |
-| Admin catalog | `GET /api/categories`, `/api/categories/{id}`, `/api/admin/products/**` | Manager, Seo, or Admin (`CanManageProducts`) |
-| Admin orders and customers | `/api/admin/orders/**`, `/api/admin/order-workspace/**`, `/api/admin/customers/**` | Manager, Seo, or Admin (`CanManageOrders`) |
-| Staff accounts | `/api/admin/users/**` | Admin (`CanManageUsers`) |
+| Admin catalog | `GET /api/categories`, `/api/categories/{id}`, `/api/admin/products/**` | `catalog.products` / `catalog.categories` (reads also by reader sections, spec identity/003) |
+| Admin orders and customers | `/api/admin/orders/**`, `/api/admin/order-workspace/**`, `/api/admin/customers/**` | `sales.history` / `sales.orders` / `sales.customers` |
+| Staff accounts | `/api/admin/users/**` | `system.users` |
 | Site articles | `GET /api/content/{lang}/articles`, `/api/content/{lang}/articles/{slug}`, `/api/content/articles/{id}/cover` | Anonymous; `coverPath` in responses is relative to the API base URL |
-| Admin articles | `/api/admin/articles/**` | Manager, Seo, or Admin (`CanManageContent`) |
+| Admin articles | `/api/admin/articles/**` | `site.articles` |
 | Company contacts | `GET /api/content/contacts` | Anonymous; phones in E.164, clients format them |
-| Admin company contacts | `GET`/`PUT /api/admin/content/contacts` | Manager, Seo, or Admin (`CanManageContent`) |
+| Admin company contacts | `GET`/`PUT /api/admin/content/contacts` | `site.contacts` |
 | Company requisites | `GET /api/content/requisites` | Anonymous; IBAN without spaces, clients group it |
-| Admin company requisites | `GET`/`PUT /api/admin/content/requisites`, `GET …/history` | Admin only (`RequireAdminRole`); each change logged |
+| Admin company requisites | `GET`/`PUT /api/admin/content/requisites`, `GET …/history` | `system.requisites`; each change logged |
 | Site documents | `GET /api/content/{lang}/documents/{kind}` | Anonymous; published edition, sanitized HTML with `{site}`/`{email}`/`{phone}` placeholders the site fills |
-| Admin site documents | `GET /api/admin/content/documents`, `GET`/`POST …/{kind}/versions`, `GET`/`PUT`/`DELETE …/versions/{id}`, `POST …/versions/{id}/publish` | `CanManageContent`; one draft per document, publish with «Редакція від» |
+| Admin site documents | `GET /api/admin/content/documents`, `GET`/`POST …/{kind}/versions`, `GET`/`PUT`/`DELETE …/versions/{id}`, `POST …/versions/{id}/publish` | `site.documents`; one draft per document, publish with «Редакція від» |
 | Site gallery | `GET /api/content/{lang}/gallery` | Anonymous; photos and YouTube videos in site order, `imageUrl` is the CDN picture or YouTube poster |
 | Home page FAQ and brands | `GET /api/content/{lang}/home` | Anonymous; `faq` and `brands` in site order, a brand without a library logo is left out |
-| Admin home page FAQ and brands | `GET /api/admin/content/home`, `POST …/faq`, `PUT`/`DELETE …/faq/{id}`, `PUT …/faq/order`, the same under `…/brands` | `CanManageContent`; every change answers with both lists |
-| Admin site gallery | `GET /api/admin/content/gallery`, `POST …/photos`, `POST …/videos`, `GET …/youtube-preview?url=`, `PUT`/`DELETE …/items/{id}`, `PUT …/order` | `CanManageContent`; every change answers with the whole gallery |
+| Admin home page FAQ and brands | `GET /api/admin/content/home`, `POST …/faq`, `PUT`/`DELETE …/faq/{id}`, `PUT …/faq/order`, the same under `…/brands` | `site.home`; every change answers with both lists |
+| Admin site gallery | `GET /api/admin/content/gallery`, `POST …/photos`, `POST …/videos`, `GET …/youtube-preview?url=`, `PUT`/`DELETE …/items/{id}`, `PUT …/order` | `site.gallery`; every change answers with the whole gallery |
 | Quick order | `POST /api/orders` | Anonymous |
 | Session | cookie and mobile login, refresh, logout, current user | Login and refresh anonymous and rate-limited; see Identity contract |
 | Sales catalog | `POST /api/sales/{lang}/catalog/products` | Any signed-in user |
+| Staff roles and permissions | `GET /api/admin/roles`, `GET …/catalog`, `POST`, `PUT …/{roleId}`, `DELETE …/{roleId}?replacementRoleId=` | `system.roles`; `GET /api/auth/session/me` gives the caller's `permissions` and `roleTitle`; `GET /api/profile` gives `roleTitle` |
 
 For catalog read APIs, `lang` accepts `uk` or `ru`. The category collection is a navigation tree with no paging: use the server-provided `id`, `slug`, `parentId`, `sortOrder`, `level`, and `children` fields; do not reconstruct order or hierarchy from names. Category names are already localized for `lang`; category details add the path from the root to the current node. Product page size is capped at 100. The server currently normalizes invalid lower page values at runtime, but clients must always send `page >= 1` and `pageSize` from 1 to 100.
 

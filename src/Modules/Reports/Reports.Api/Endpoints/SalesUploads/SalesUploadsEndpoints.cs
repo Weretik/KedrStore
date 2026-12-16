@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Reports.Api.Endpoints.SalesUploads.GetAdminSalesUpload;
 using Reports.Api.Endpoints.SalesUploads.GetAdminSalesUploads;
@@ -9,7 +10,7 @@ namespace Reports.Api.Endpoints.SalesUploads;
 
 /// <summary>
 /// Spec reports/001 R-13: sales report files queued for the background processing and their status. The admin
-/// endpoints are for the administrator only (R-9); the script's two sign in with the upload key (R-12).
+/// endpoints need the permission `reports.sales` (spec identity/003); the script's two sign in with the upload key (R-12).
 /// </summary>
 public static class SalesUploadsEndpoints
 {
@@ -17,7 +18,7 @@ public static class SalesUploadsEndpoints
     {
         var group = endpoints.MapGroup("api/admin/reports/sales")
             .WithTags("AdminReports")
-            .RequireAuthorization(PolicyNames.RequireAdminRole);
+            .RequirePermission(PermissionCodes.Sections.ReportsSales);
         UploadAdminSalesFileEndpoint.Map(group);
         GetAdminSalesUploadsEndpoint.Map(group);
         GetAdminSalesUploadEndpoint.Map(group);

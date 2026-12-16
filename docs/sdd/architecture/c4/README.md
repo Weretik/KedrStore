@@ -94,7 +94,7 @@ flowchart LR
     subgraph modules["Business modules (each: Api, Application, Contracts, Domain, Infrastructure; optional Mcp)"]
         catalog["<b>Catalog</b><br/>products, categories, prices,<br/>attributes, 1C import"]
         sales["<b>Sales</b><br/>customers, orders, quick order,<br/>manager catalog"]
-        identity["<b>Identity</b><br/>accounts, roles, policies,<br/>session and tokens"]
+        identity["<b>Identity</b><br/>accounts, roles and permissions,<br/>session and tokens"]
         content["<b>Content</b><br/>articles, pages, SEO,<br/>gallery, site refresh"]
         media["<b>Media</b><br/>picture library on the CDN"]
         work["<b>Work</b><br/>staff tasks and change log"]
@@ -113,14 +113,14 @@ flowchart LR
     sales -->|"Identity.Contracts"| identity
     catalog -->|"Media.Contracts"| media
     content -->|"Media.Contracts"| media
-    catalog -.->|"Identity.Contracts (policies)"| identity
-    content -.->|"Identity.Contracts (policies)"| identity
-    media -.->|"Identity.Contracts (policies)"| identity
-    work -.->|"Identity.Contracts (policies)"| identity
-    scheduling -.->|"Identity.Contracts (policies)"| identity
+    catalog -.->|"Identity.Contracts (permission codes)"| identity
+    content -.->|"Identity.Contracts (permission codes)"| identity
+    media -.->|"Identity.Contracts (permission codes)"| identity
+    work -.->|"Identity.Contracts (permission codes)"| identity
+    scheduling -.->|"Identity.Contracts (permission codes)"| identity
     reports -->|"Catalog.Contracts (product names)"| catalog
     reports -->|"Sales.Contracts (client names)"| sales
-    reports -.->|"Identity.Contracts (policies)"| identity
+    reports -.->|"Identity.Contracts (permission codes)"| identity
     reports ==>|"Outbox: Scheduling.Contracts (run request)"| scheduling
     compose -->|"Scheduling.Contracts (run journal)"| scheduling
     media -.->|"Media.Contracts listener: file changes"| catalog

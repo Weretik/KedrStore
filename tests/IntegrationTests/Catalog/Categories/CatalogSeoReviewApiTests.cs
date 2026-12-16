@@ -24,10 +24,11 @@ public sealed class CatalogSeoReviewApiTests
     private const string Review = "/api/admin/catalog/seo-review";
 
     [Theory]
-    [InlineData("Manager", HttpStatusCode.Forbidden)]
+    [InlineData("User", HttpStatusCode.Forbidden)]
+    [InlineData("Manager", HttpStatusCode.OK)]
     [InlineData("Seo", HttpStatusCode.OK)]
     [InlineData("Admin", HttpStatusCode.OK)]
-    public async Task Review_IsForTheSiteCatalogEditors(string role, HttpStatusCode expected)
+    public async Task Review_NeedsTheSeoReviewPermission(string role, HttpStatusCode expected)
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);

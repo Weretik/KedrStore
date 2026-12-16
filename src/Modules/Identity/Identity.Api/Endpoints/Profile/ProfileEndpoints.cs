@@ -22,7 +22,7 @@ public static class ProfileEndpoints
     {
         var profile = endpoints.MapGroup("api/profile")
             .WithTags("Profile")
-            .RequireAuthorization(PolicyNames.RequireManagerRole);
+            .RequireAuthorization(PolicyNames.Staff);
         GetMyProfileEndpoint.Map(profile);
         ChangeMyNameEndpoint.Map(profile);
         UploadMyAvatarEndpoint.Map(profile);

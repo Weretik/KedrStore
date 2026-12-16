@@ -1,3 +1,4 @@
+using Identity.Domain.Roles;
 using Identity.Infrastructure.Persistence.Roles;
 using Identity.Infrastructure.Persistence.Sessions;
 using Identity.Infrastructure.Persistence.Users;
@@ -13,6 +14,7 @@ public class AppIdentityDbContext(DbContextOptions<AppIdentityDbContext> options
     public const string Schema = "identity";
 
     public DbSet<AppRefreshSession> RefreshSessions => Set<AppRefreshSession>();
+    public DbSet<StaffRole> StaffRoles => Set<StaffRole>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)

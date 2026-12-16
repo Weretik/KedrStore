@@ -14,7 +14,7 @@ The site shows the retail type through `Catalog:Pricing:RetailPriceTypeId` = 11 
 
 ```text
 src/Modules/Catalog/
-├── Catalog.Api/Endpoints/RetailPrices/  # GET status, POST import (multipart), POST unlock; CanManageProducts
+├── Catalog.Api/Endpoints/RetailPrices/  # GET status, POST import (multipart), POST unlock; catalog.products, import and unlock also extra.retail-prices
 ├── Catalog.Application/
 │   ├── Abstractions/Files/  # IRetailPriceSheetReader and its rows
 │   └── Features/RetailPrices/

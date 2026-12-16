@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using System.Security.Claims;
 using Catalog.Application.Features.Slugs.Commands.ChangeSlug;
 using Catalog.Contracts.Slugs;
@@ -13,7 +14,7 @@ internal static class ChangeAdminCategorySlugEndpoint
             .WithName("changeAdminCategorySlug")
             .WithSummary("Set or regenerate a category slug")
             .WithDescription("The previous slug moves to history and keeps resolving to this category. A slug used now or before by another category is rejected. Repeating the same request is safe.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<ChangeSlugResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

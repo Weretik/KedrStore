@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -25,10 +26,15 @@ public static class UsersEndpoints
 {
     public static IEndpointRouteBuilder MapUsersEndpoints(this IEndpointRouteBuilder endpoints)
     {
+        // «Звіт роботи» lists the staff and gives them tasks, so it reads the list too (spec identity/003, R-5).
+        var list = endpoints.MapGroup("api/admin/users")
+            .WithTags("AdminUsers")
+            .RequirePermission(PermissionCodes.Sections.SystemUsers, PermissionCodes.Sections.SystemWorkReport);
+        GetStaffAccountsEndpoint.Map(list);
+
         var admin = endpoints.MapGroup("api/admin/users")
             .WithTags("AdminUsers")
-            .RequireAuthorization(PolicyNames.CanManageUsers);
-        GetStaffAccountsEndpoint.Map(admin);
+            .RequirePermission(PermissionCodes.Sections.SystemUsers);
         CreateStaffAccountEndpoint.Map(admin);
         SearchStaffCandidatesEndpoint.Map(admin);
         GrantStaffAccessEndpoint.Map(admin);

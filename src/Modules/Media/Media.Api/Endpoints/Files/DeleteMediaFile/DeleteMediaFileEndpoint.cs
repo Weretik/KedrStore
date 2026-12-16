@@ -1,4 +1,3 @@
-using Identity.Contracts.Authorization;
 using Media.Application.Features.Files.Commands.DeleteMediaFile;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -10,8 +9,7 @@ internal static class DeleteMediaFileEndpoint
         group.MapDelete("{id:long}", Handle)
             .WithName("deleteAdminMediaFile")
             .WithSummary("Delete a file from the CDN and the library")
-            .WithDescription("Admin only.")
-            .RequireAuthorization(PolicyNames.RequireAdminRole)
+            .WithDescription("Needs the media library delete permission (spec identity/003).")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status503ServiceUnavailable);

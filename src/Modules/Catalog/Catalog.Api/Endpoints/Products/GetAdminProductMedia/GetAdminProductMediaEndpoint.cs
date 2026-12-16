@@ -1,6 +1,5 @@
 using Catalog.Application.Features.ProductMedia.Queries.GetProductMedia;
 using Catalog.Contracts.Products.Media;
-using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 namespace Catalog.Api.Endpoints.Products.GetAdminProductMedia;
@@ -11,8 +10,7 @@ internal static class GetAdminProductMediaEndpoint
         group.MapGet("{id:int}/media", Handle)
             .WithName("getAdminProductMedia")
             .WithSummary("Get the photos and the scheme linked to a product")
-            .WithDescription("Policies CanManageProducts and CanManageMedia (Manager, Seo, and Admin). Photos come in gallery order; file names are read from the media library.")
-            .RequireAuthorization(PolicyNames.CanManageMedia)
+            .WithDescription("Photos come in gallery order; file names are read from the media library.")
             .Produces<ProductMediaDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

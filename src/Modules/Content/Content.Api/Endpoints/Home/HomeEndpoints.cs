@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -27,7 +28,7 @@ public static class HomeEndpoints
     {
         var adminHomeBlocks = endpoints.MapGroup("api/admin/content/home")
             .WithTags("AdminHomeBlocks")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteHome);
         GetAdminHomeBlocksEndpoint.Map(adminHomeBlocks);
         CreateAdminHomeFaqItemEndpoint.Map(adminHomeBlocks);
         UpdateAdminHomeFaqItemEndpoint.Map(adminHomeBlocks);

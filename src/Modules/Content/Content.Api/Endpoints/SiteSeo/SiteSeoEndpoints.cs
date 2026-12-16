@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -20,7 +21,7 @@ public static class SiteSeoEndpoints
     {
         var adminPageSeo = endpoints.MapGroup("api/admin/content/page-seo")
             .WithTags("AdminPageSeo")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SitePageSeo);
         ListAdminPageSeoEndpoint.Map(adminPageSeo);
         UpdateAdminPageSeoEndpoint.Map(adminPageSeo);
 

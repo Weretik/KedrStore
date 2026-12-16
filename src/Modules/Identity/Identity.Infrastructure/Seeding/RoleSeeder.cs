@@ -1,4 +1,6 @@
 using Identity.Contracts.Authorization;
+using Identity.Domain.Roles;
+using Identity.Infrastructure.Persistence;
 using Identity.Infrastructure.Seeding;
 using Identity.Infrastructure.Persistence.Roles;
 using Identity.Infrastructure.Persistence.Sessions;
@@ -6,7 +8,14 @@ using Identity.Infrastructure.Persistence.Users;
 
 namespace Identity.Infrastructure.Seeding;
 
-public class RoleSeeder(RoleManager<AppRole> roleManager, ILogger<RoleSeeder> logger) : IIdentitySeeder
+/// <summary>
+/// Creates the sign-in roles and, once, the staff roles Admin, Seo and Manager with the access they had before
+/// roles became editable (spec identity/003 R-8). A staff role that exists is never changed here.
+/// </summary>
+public class RoleSeeder(
+    RoleManager<AppRole> roleManager,
+    AppIdentityDbContext db,
+    ILogger<RoleSeeder> logger) : IIdentitySeeder
 {
     public async Task SeedAsync(IServiceProvider _, CancellationToken cancellationToken = default)
     {
@@ -39,5 +48,30 @@ public class RoleSeeder(RoleManager<AppRole> roleManager, ILogger<RoleSeeder> lo
                 logger.LogInformation("Роль {Role} успішно створена", role.Name);
             }
         }
+
+        await SeedStaffRolesAsync(cancellationToken);
+    }
+
+    private async Task SeedStaffRolesAsync(CancellationToken cancellationToken)
+    {
+        var existing = await db.StaffRoles.AsNoTracking().Select(role => role.Key).ToListAsync(cancellationToken);
+        var now = TimeProvider.System.GetUtcNow();
+        foreach (var (key, title, description, codes) in StaffRoleDefaults.All)
+        {
+            if (existing.Contains(key))
+                continue;
+            var signInRole = await roleManager.FindByNameAsync(key)
+                             ?? throw new InvalidOperationException($"The sign-in role {key} was not created.");
+            var id = StaffRoleId.FromStorage(signInRole.Id);
+            var roleTitle = RoleTitle.Create(title).Value;
+            var role = codes is null
+                ? StaffRole.CreateLocked(id, key, roleTitle, description, now)
+                : StaffRole.Create(id, key, roleTitle, description, codes.Select(Permission.FromStorage), now).Value;
+            db.StaffRoles.Add(role);
+            db.Entry(role).Property(StaffRoleColumns.TitleKey).CurrentValue = roleTitle.Key;
+            logger.LogInformation("Staff role {Role} created with {Count} permissions", key, role.EffectiveCodes.Count);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 }

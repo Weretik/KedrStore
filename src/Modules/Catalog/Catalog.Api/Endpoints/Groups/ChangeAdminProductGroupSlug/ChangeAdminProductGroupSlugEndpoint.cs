@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Slugs.Commands.ChangeSlug;
 using Catalog.Contracts.Slugs;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class ChangeAdminProductGroupSlugEndpoint
             .WithName("changeAdminProductGroupSlug")
             .WithSummary("Change a group slug")
             .WithDescription("Admin or Seo only. The old slug goes to the slug history and is never given to another group.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<ChangeSlugResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

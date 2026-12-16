@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -20,7 +21,7 @@ public static class SeoSettingsEndpoints
     {
         var adminSiteSeoSettings = endpoints.MapGroup("api/admin/content/seo-settings")
             .WithTags("AdminSiteSeoSettings")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteSeoSettings);
         GetAdminSiteSeoSettingsEndpoint.Map(adminSiteSeoSettings);
         UpdateAdminSiteSeoSettingsEndpoint.Map(adminSiteSeoSettings);
 

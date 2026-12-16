@@ -10,7 +10,7 @@ One Cloud Scheduler entry calls the tick every five minutes; the tick sends the 
 
 `Host.Jobs --job=tasks` runs [ScheduledTasksJobRunner](../../../../src/Bootstrapper/Host.Jobs/Tasks/ScheduledTasksJobRunner.cs): for each claimed task it marks the run started through [IScheduledTaskRunJournal](../../../../src/Modules/Scheduling/Scheduling.Contracts/Runs/IScheduledTaskRunJournal.cs), runs the [runner](../../../../src/Bootstrapper/Host.Jobs/Tasks/ScheduledTaskRunners.cs) of its key (the existing Catalog, Sales and Media jobs) and records the summary or the reason.
 
-The admin endpoints `/api/admin/scheduling/tasks` (tag `AdminScheduledTasks`, `RequireAdminRole`) list tasks, read the last 50 runs, change a schedule ([UpdateScheduledTaskScheduleHandler](../../../../src/Modules/Scheduling/Scheduling.Application/Features/Tasks/Commands/UpdateScheduledTaskSchedule/UpdateScheduledTaskScheduleHandler.cs)) and request a run now. Schedules follow Kyiv wall-clock time ([TaskSchedule](../../../../src/Modules/Scheduling/Scheduling.Domain/Schedules/TaskSchedule.cs)).
+The admin endpoints `/api/admin/scheduling/tasks` (tag `AdminScheduledTasks`, permission `system.background-tasks`) list tasks, read the last 50 runs, change a schedule ([UpdateScheduledTaskScheduleHandler](../../../../src/Modules/Scheduling/Scheduling.Application/Features/Tasks/Commands/UpdateScheduledTaskSchedule/UpdateScheduledTaskScheduleHandler.cs)) and request a run now. Schedules follow Kyiv wall-clock time ([TaskSchedule](../../../../src/Modules/Scheduling/Scheduling.Domain/Schedules/TaskSchedule.cs)).
 
 ## Code structure
 

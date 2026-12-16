@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -12,7 +13,7 @@ public static class MobileSyncEndpoints
     {
         var mobileSyncCatalog = endpoints.MapGroup("api/mobile/sync/catalog")
             .WithTags("MobileSyncCatalog")
-            .RequireAuthorization(PolicyNames.CanManageOrders);
+            .RequireAnyPermission(PermissionCodes.Specials.MobileApp);
         GetMobileCatalogSnapshotEndpoint.Map(mobileSyncCatalog);
 
         return endpoints;

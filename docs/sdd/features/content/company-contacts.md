@@ -12,7 +12,7 @@ The row also holds the shop customers visit ([Content 012](../../specs/content/0
 
 A save stores `UpdatedBy`, the editor's email ([ContentEditor](../../../../src/Modules/Content/Content.Application/Shared/ContentEditor.cs)); only the admin responses (`AdminCompanyContacts`) return it.
 
-Access: `GET /api/content/contacts` is anonymous; `/api/admin/content/contacts` needs `CanManageContent` (Manager, Seo, or Admin).
+Access: `GET /api/content/contacts` is anonymous; `/api/admin/content/contacts` needs permission `site.contacts`.
 
 ## Code structure
 

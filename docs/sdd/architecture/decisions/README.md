@@ -29,6 +29,7 @@ For a new ADR, create a separate file with a unique number and short name. Inclu
 | [0017](0017-shared-kernel-ids-across-modules.md) | Ids that other modules store live in the shared kernel (`BuildingBlocks.Domain/Identifiers/`) | accepted |
 | [0018](0018-price-type-owns-its-currency.md) | The price type owns its currency (staff set it, 1C does not); money is kept per currency, never converted; a checkout makes one order per currency | accepted |
 | [0019](0019-ai-adapters-mcp-project-and-model-clients.md) | AI adapters have fixed places: MCP tools in an optional `<Module>.Mcp` project, model clients in Infrastructure behind a port; remote MCP clients sign in through OAuth 2.1 over ordinary sessions | accepted |
+| [0020](0020-permissions-per-section-from-the-database.md) | Access is a permission per admin section (view, edit, delete, special actions) stored with the role in the database and edited in «Ролі та доступ»; the HTTP method gives the action | accepted |
 
 Frontend decisions live in kedr-web: [workspace ADRs](https://github.com/Weretik/kedr-web/blob/main/docs/architecture/adr/README.md), [Next.js public site](https://github.com/Weretik/kedr-web/blob/main/docs/architecture/site/adr/0001-nextjs-public-site.md) and [offline-first mobile app](https://github.com/Weretik/kedr-web/blob/main/docs/architecture/mobile/adr/0005-offline-first-local-database.md). The whole system is drawn in the [C4 diagrams](../c4/README.md).
 
@@ -42,7 +43,7 @@ Every backend keeps an accepted ADR for each area below. A full architecture aud
 | Communication between modules | 0004, 0017 |
 | Use-case shape (CQRS, mediator, endpoints) | 0005, 0015 (read table for product lists) |
 | Errors and validation | 0006 |
-| Authentication and authorization | 0007 |
+| Authentication and authorization | 0007, 0020 |
 | Side effects and integration messages | 0008 |
 | Background work and scheduling | 0002, 0009 |
 | Database migrations and their order in a release | 0002 |

@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Application.Features.Users.Commands.RemoveStaffAvatar;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -7,6 +8,7 @@ internal static class RemoveStaffAvatarEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapDelete("{userId:guid}/avatar", Handle)
+            .WithPermissionAction(PermissionActionMetadata.Edit) // undoes an edit, spec identity/003 R-5
             .WithName("removeStaffAvatar")
             .WithSummary("Remove a manager's avatar")
             .Produces(StatusCodes.Status204NoContent)

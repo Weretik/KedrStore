@@ -29,7 +29,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 
 - [Site articles](content/articles.md) — public article reads with cached covers, and Manager/Admin article management.
 - [Company contacts](content/company-contacts.md) — the sales phone, email, messengers, map, and city every site page shows; Manager/Admin edit.
-- [Company requisites](content/company-requisites.md) — ФОП, code, IBAN and bank for the requisites page; Admin only, every change logged.
+- [Company requisites](content/company-requisites.md) — ФОП, code, IBAN and bank for the requisites page; permission «Реквізити», every change logged.
 - [Site documents](content/legal-documents.md) — offer, privacy, returns and delivery texts with numbered editions and «Редакція від».
 - [Site gallery](content/gallery.md) — media-library photos and YouTube videos by link, ordered, with optional uk/ru titles and captions.
 - [Home page FAQ and brands](content/home-blocks.md) — home FAQ in uk/ru and brands with media-library logos, ordered.
@@ -58,7 +58,8 @@ See the feature card's “Code structure” section for actual file paths and ro
 ## Identity
 
 - [User session](identity/session.md) — browser cookie login, mobile token login and refresh, logout, and me.
-- [Staff accounts](identity/staff-accounts.md) — administrators create, block, and re-role administrators and managers.
+- [Staff accounts](identity/staff-accounts.md) — administrators create, block, and give any staff role to staff accounts.
+- [Staff roles and permissions](identity/staff-roles.md) — «Ролі та доступ»: roles with view, edit and delete per admin section and special actions, checked on every staff endpoint.
 - [Staff profile and avatars](identity/staff-profile.md) — own profile (name, avatar; admins also email and password), avatars on the CDN, manager edits on the Users page.
 
 ## Platform

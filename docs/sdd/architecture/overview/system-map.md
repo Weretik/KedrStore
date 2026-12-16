@@ -16,7 +16,7 @@ The first page to open for "where does this live". It lists every host and every
 - Work owns the staff members' own tasks and the automatic log of their admin changes.
 - Reports owns the owner's reports from uploaded 1C reports: the queue of uploaded files that the background task processes, sales by month, sagging and over-the-norm products, and report names linked with Admin products and clients.
 - Scheduling owns the background task schedules, the scheduler tick, the outbox run, and the run journal.
-- Identity owns ASP.NET Identity, roles, authorization policies, session/current-user integration, and seeders.
+- Identity owns ASP.NET Identity, staff roles and their per-section permissions (checked on every staff endpoint), session/current-user integration, and seeders.
 - BuildingBlocks contains shared abstractions and cross-cutting implementations; do not add business rules there.
 
 ## Context map

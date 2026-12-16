@@ -75,7 +75,7 @@ Search logs by `OrderNumber` and the outbox message id (`OneCMessageId`). The ou
 4. Ask the 1C operator whether a document already exists for this `OrderNumber`.
 5. After the cause is fixed, press «Повторити» on the order.
 
-«Повторити» is `POST /api/admin/orders/{orderId}/sync/retry` with a non-empty JSON `reason`; it accepts only `BusinessError` and `DeadLetter`. A `202` means the same outbox row was put back in the queue (attempts from zero, the 1C refusal cleared) and the request was written to `OrderSyncRetryAudits`; the next tick sends it with the same `OrderNumber`. `409` means the current state cannot be retried; `404` means the order was not found. Do not reset outbox rows through SQL. The endpoint requires `PolicyNames.CanManageOrders`.
+«Повторити» is `POST /api/admin/orders/{orderId}/sync/retry` with a non-empty JSON `reason`; it accepts only `BusinessError` and `DeadLetter`. A `202` means the same outbox row was put back in the queue (attempts from zero, the 1C refusal cleared) and the request was written to `OrderSyncRetryAudits`; the next tick sends it with the same `OrderNumber`. `409` means the current state cannot be retried; `404` means the order was not found. Do not reset outbox rows through SQL. The endpoint requires the permission `sales.history:edit`.
 
 ## Related instructions
 

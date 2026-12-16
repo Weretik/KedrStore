@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Attributes.Commands.CreateCatalogAttribute;
 using Catalog.Contracts.Attributes;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class CreateAdminCatalogAttributeEndpoint
             .WithName("createAdminCatalogAttribute")
             .WithSummary("Add an attribute («Нова ознака», Admin)")
             .WithDescription("The attribute is manual from the start, so the dictionary import leaves it. Code and slug come from the request or from the name (a slug made from the name gets a number when taken); a taken code or explicit slug is rejected.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<AdminCatalogAttributeDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden);

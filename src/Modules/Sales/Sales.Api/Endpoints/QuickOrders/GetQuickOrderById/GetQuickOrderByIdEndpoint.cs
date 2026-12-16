@@ -9,7 +9,7 @@ internal static class GetQuickOrderByIdEndpoint
         group.MapGet("{orderId:guid}", Handle)
             .WithName("getAdminQuickOrderById")
             .WithSummary("Get one order sent from the site")
-            .WithDescription("The buyer, the cart lines and how the delivery to Telegram went. Policy CanManageOrders.")
+            .WithDescription("The buyer, the cart lines and how the delivery to Telegram went. ")
             .Produces<GetAdminQuickOrderDetailResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);

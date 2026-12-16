@@ -12,7 +12,7 @@ internal static class GetAdminGalleryEndpoint
         group.MapGet("", Handle)
             .WithName("getAdminGallery")
             .WithSummary("List the gallery cards with previews")
-            .WithDescription("Requires `CanManageContent` (Manager, Seo, or Admin).")
+            .WithDescription("Access by the section permission (spec identity/003).")
             .Produces<IReadOnlyList<AdminGalleryItemResponse>>();
 
     private static async Task<IResult> Handle(ISender sender, HttpContext http, CancellationToken cancellationToken)

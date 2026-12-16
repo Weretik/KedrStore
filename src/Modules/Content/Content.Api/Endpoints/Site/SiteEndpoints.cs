@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -12,7 +13,16 @@ public static class SiteEndpoints
     {
         var adminSiteRefresh = endpoints.MapGroup("api/admin/content/site-refresh")
             .WithTags("AdminSiteRefresh")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequireAnyPermission(
+                PermissionCodes.Sections.SiteHome + ":edit",
+                PermissionCodes.Sections.SiteWholesale + ":edit",
+                PermissionCodes.Sections.SiteArticles + ":edit",
+                PermissionCodes.Sections.SiteContacts + ":edit",
+                PermissionCodes.Sections.SiteDocuments + ":edit",
+                PermissionCodes.Sections.SiteGallery + ":edit",
+                PermissionCodes.Sections.SitePageSeo + ":edit",
+                PermissionCodes.Sections.SiteSeoSettings + ":edit",
+                PermissionCodes.Sections.SiteRedirects + ":edit");
         RefreshSiteEndpoint.Map(adminSiteRefresh);
 
         return endpoints;

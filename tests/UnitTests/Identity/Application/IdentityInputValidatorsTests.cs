@@ -2,7 +2,7 @@ using BuildingBlocks.Application.Validation;
 using Identity.Application.Features.Auth.Commands.CookieLogin;
 using Identity.Application.Features.Avatars;
 using Identity.Application.Features.Users.Commands.UploadStaffAvatar;
-namespace UnitTests.Identity;
+namespace UnitTests.Identity.Application;
 
 /// <summary>Sign-in and avatar input is checked on the server; a wrong password still answers 401 in the handler.</summary>
 public sealed class IdentityInputValidatorsTests

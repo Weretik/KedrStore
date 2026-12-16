@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using System.Security.Claims;
 using Catalog.Application.Features.Categories.Commands.SaveCategoryContent;
 using Catalog.Contracts.Category;
@@ -13,7 +14,7 @@ internal static class SaveAdminCategoryContentEndpoint
             .WithName("saveAdminCategoryContent")
             .WithSummary("Replace the SEO text and FAQ of a category in one language")
             .WithDescription("Full replacement: empty fields clear them and the FAQ list replaces the stored one. `bodyHtml` is sanitized to p, br, strong, em, ul, ol, li, h2, h3, and a[href] (http, https, or a path starting with `/`); everything else is removed. Repeating the same request is safe.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<AdminCategoryContentItem>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

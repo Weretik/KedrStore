@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -38,7 +39,7 @@ public static class SiteModelsEndpoints
     {
         var adminSiteModels = endpoints.MapGroup("api/admin/site-models")
             .WithTags("AdminSiteModels")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogShowcase, PermissionCodes.Sections.CatalogProducts, PermissionCodes.Sections.CatalogCategories);
         GetAdminSiteModelsEndpoint.Map(adminSiteModels);
         GetAdminSiteModelHealthEndpoint.Map(adminSiteModels);
         GetAdminSiteShowcaseEndpoint.Map(adminSiteModels);

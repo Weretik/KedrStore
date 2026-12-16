@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -21,7 +22,7 @@ public static class GroupsEndpoints
     {
         var adminProductGroups = endpoints.MapGroup("api/admin/product-groups")
             .WithTags("AdminProductGroups")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogProducts, PermissionCodes.Sections.CatalogShowcase);
         GetAdminProductGroupsEndpoint.Map(adminProductGroups);
         GetAdminProductGroupEndpoint.Map(adminProductGroups);
         CreateAdminProductGroupEndpoint.Map(adminProductGroups);

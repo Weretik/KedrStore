@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -19,7 +20,7 @@ public static class ContactsEndpoints
     {
         var adminCompanyContacts = endpoints.MapGroup("api/admin/content/contacts")
             .WithTags("AdminCompanyContacts")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteContacts);
         GetAdminCompanyContactsEndpoint.Map(adminCompanyContacts);
         UpdateAdminCompanyContactsEndpoint.Map(adminCompanyContacts);
 

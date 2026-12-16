@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -21,7 +22,7 @@ public static class ProductAttributesEndpoints
     {
         var adminProductAttributes = endpoints.MapGroup("api/admin/products/{productId:int}")
             .WithTags("AdminProductAttributes")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogShowcase, PermissionCodes.Sections.CatalogProducts);
         GetAdminProductAttributesEndpoint.Map(adminProductAttributes);
         SetAdminProductAttributeEndpoint.Map(adminProductAttributes);
         RestoreAdminProductAttributeEndpoint.Map(adminProductAttributes);
