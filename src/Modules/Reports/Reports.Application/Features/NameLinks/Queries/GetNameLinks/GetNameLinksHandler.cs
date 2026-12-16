@@ -32,12 +32,13 @@ public sealed class GetNameLinksHandler(IReadReportsDbContext db)
         var keys = page.Select(row => row.Key).ToArray();
         var links = await db.NameLinks.AsNoTracking()
             .Where(link => link.Kind == kind && keys.Contains(link.NameKey))
-            .Select(link => new { link.NameKey, link.TargetCode, link.TargetName, link.IsManual })
+            .Select(link => new { link.NameKey, link.TargetCode, link.TargetName, link.IsManual, link.NotInAdmin })
             .ToDictionaryAsync(link => link.NameKey, cancellationToken);
 
         var items = page.Select(row => links.TryGetValue(row.Key, out var link)
-                ? new NameLinkRowDto(row.Key, row.Name, row.Lines, link.TargetCode, link.TargetName, link.IsManual)
-                : new NameLinkRowDto(row.Key, row.Name, row.Lines, null, null, false))
+                ? new NameLinkRowDto(row.Key, row.Name, row.Lines, link.TargetCode, link.TargetName, link.IsManual,
+                    link.NotInAdmin)
+                : new NameLinkRowDto(row.Key, row.Name, row.Lines, null, null, false, false))
             .ToList();
         return Result.Success(new NameLinksPageDto(items, query.Page, query.PageSize, total));
     }

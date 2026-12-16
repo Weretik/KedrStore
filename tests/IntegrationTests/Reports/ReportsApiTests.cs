@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using IntegrationTests.TestSupport.Api;
+using Reports.Application.Abstractions.Directory;
 
 namespace IntegrationTests.Reports;
 
@@ -33,13 +34,14 @@ public sealed class ReportsApiTests
 
         var first = await Upload(admin, "За период с 01.11.26 по 30.11.26",
             ("ОРІОН ТОВ", [(Lock, "3.000    .", "6.99 USD    ."), (Cylinder, "6.000    .", "19.46 USD    .")]));
-        Assert.False(first.GetProperty("replaced").GetBoolean());
-        Assert.Equal(2, first.GetProperty("lines").GetInt32());
-        Assert.Equal("2026-11-01", first.GetProperty("month").GetString());
+        var firstMonth = Assert.Single(first.GetProperty("months").EnumerateArray());
+        Assert.False(firstMonth.GetProperty("replaced").GetBoolean());
+        Assert.Equal(2, firstMonth.GetProperty("lines").GetInt32());
+        Assert.Equal("2026-11-01", firstMonth.GetProperty("month").GetString());
 
         var again = await Upload(admin, "За период с 01.11.26 по 30.11.26",
             ("ОРІОН ТОВ", [(Lock, "5.000    .", "1'453.50 USD    .")]));
-        Assert.True(again.GetProperty("replaced").GetBoolean());
+        Assert.True(again.GetProperty("months")[0].GetProperty("replaced").GetBoolean());
         Assert.Equal(1, again.GetProperty("lines").GetInt32());
 
         var months = Json(await admin.GetStringAsync($"{Base}/months"));
@@ -53,6 +55,34 @@ public sealed class ReportsApiTests
             ReportsTestHost.Report("Без періоду", ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD")])));
         Assert.Equal(HttpStatusCode.BadRequest, noPeriod.StatusCode);
         Assert.Contains("періоду", await noPeriod.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Upload_ReadsEveryTabAsItsOwnMonth_AndRefusesOneMonthOnTwoTabs()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+
+        using var response = await admin.PostAsync($"{Base}/months", ReportsTestHost.Workbook(
+            ("За период с 01.12.26 по 16.12.26", [("ОРІОН ТОВ", [(Lock, "1.000 .", "2 USD .")])]),
+            ("", []),
+            ("За период с 01.11.26 по 30.11.26", [("Невідомий покупець", [(Lock, "2.000 .", "4 USD ."), (Rare, "1.000 .", "1 USD .")])])));
+        var body = Json(await response.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(["2026-11-01", "2026-12-01"],
+            body.GetProperty("months").EnumerateArray().Select(month => month.GetProperty("month").GetString()));
+        Assert.Equal(3, body.GetProperty("lines").GetInt32());
+        Assert.Equal(2, body.GetProperty("products").GetInt32());
+        Assert.Equal(1, body.GetProperty("unlinkedProducts").GetInt32());
+        Assert.Equal(1, body.GetProperty("unlinkedBuyers").GetInt32());
+        Assert.Equal(2, Json(await admin.GetStringAsync($"{Base}/months")).GetArrayLength());
+
+        using var twice = await admin.PostAsync($"{Base}/months", ReportsTestHost.Workbook(
+            ("За период с 01.10.26 по 31.10.26", [("ОРІОН ТОВ", [(Lock, "1.000 .", "2 USD .")])]),
+            ("За период с 01.10.26 по 15.10.26", [("ОРІОН ТОВ", [(Lock, "1.000 .", "2 USD .")])])));
+        Assert.Equal(HttpStatusCode.BadRequest, twice.StatusCode);
+        Assert.Contains("двох вкладках", await twice.Content.ReadAsStringAsync());
+        Assert.Equal(2, Json(await admin.GetStringAsync($"{Base}/months")).GetArrayLength());
     }
 
     [Fact]
@@ -150,6 +180,40 @@ public sealed class ReportsApiTests
             new { kind = "buyer", name = "Немає у звітах", targetCode = "000002" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Base}/name-links",
             new { kind = "shop", name = Rare, targetCode = "103" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task BuyerMissingFromAdmin_IsMarked_AndLinksItselfWhenTheClientAppears()
+    {
+        var clients = ReportsTestHost.Clients.ToList();
+        using var factory = ReportsTestHost.Create(clients);
+        using var admin = factory.CreateClientWithRole("Admin");
+        const string Missing = "ЧП Сидоренко";
+        await Upload(admin, "За период с 01.10.26 по 31.10.26", (Missing, [(Lock, "1.000 .", "1 USD .")]));
+
+        using var marked = await admin.PutAsJsonAsync($"{Base}/name-links/not-in-admin", new { name = Missing });
+        Assert.Equal(HttpStatusCode.OK, marked.StatusCode);
+        using var again = await admin.PutAsJsonAsync($"{Base}/name-links/not-in-admin", new { name = Missing });
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        Assert.Equal(0, Json(await admin.GetStringAsync($"{Base}/name-links?kind=buyer")).GetProperty("total").GetInt32());
+        var row = Json(await admin.GetStringAsync($"{Base}/name-links?kind=buyer&onlyUnlinked=false"))
+            .GetProperty("items")[0];
+        Assert.True(row.GetProperty("notInAdmin").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, row.GetProperty("targetCode").ValueKind);
+
+        // 1C starts sending the client; the next upload, of any month, links the marked buyer.
+        clients.Add(new DirectoryEntry("000900", "ЧП СИДОРЕНКО"));
+        var upload = await Upload(admin, "За период с 01.11.26 по 30.11.26", ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD .")]));
+        Assert.Equal(0, upload.GetProperty("unlinkedBuyers").GetInt32());
+        var buyers = Json(await admin.GetStringAsync($"{Base}/name-links?kind=buyer&onlyUnlinked=false&search=сидоренко"));
+        var linked = Assert.Single(buyers.GetProperty("items").EnumerateArray());
+        Assert.False(linked.GetProperty("notInAdmin").GetBoolean());
+        Assert.Equal("000900", linked.GetProperty("targetCode").GetString());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PutAsJsonAsync($"{Base}/name-links/not-in-admin",
+            new { name = "Немає у звітах" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Base}/name-links/not-in-admin",
+            new { name = "" })).StatusCode);
     }
 
     private static async Task<JsonElement> Upload(HttpClient client, string period,

@@ -18,7 +18,7 @@ namespace Reports.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("reports")
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -54,13 +54,16 @@ namespace Reports.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<bool>("NotInAdmin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("TargetCode")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
                     b.Property<string>("TargetName")
-                        .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
@@ -72,7 +75,10 @@ namespace Reports.Infrastructure.Migrations
                     b.HasIndex("Kind", "NameKey")
                         .IsUnique();
 
-                    b.ToTable("NameLinks", "reports");
+                    b.ToTable("NameLinks", "reports", t =>
+                        {
+                            t.HasCheckConstraint("CK_NameLinks_TargetOrMark", "\"NotInAdmin\" OR (\"TargetCode\" IS NOT NULL AND \"TargetName\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Reports.Domain.SalesMonths.Lines.SalesLine", b =>

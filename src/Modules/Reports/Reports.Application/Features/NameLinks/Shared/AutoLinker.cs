@@ -1,8 +1,12 @@
+using Reports.Application.Abstractions.Directory;
+
 namespace Reports.Application.Features.NameLinks.Shared;
 
 /// <summary>
-/// R-7: links each name that has no link yet with the only Admin record whose name has the same key. Adds the links
-/// without saving; the caller saves them with its own changes. Returns how many names are still unlinked.
+/// R-7: links each name that has no link yet with the only Admin record whose name has the same key. R-10: for buyers
+/// it also looks up again every buyer marked «not in the Admin» and links the one whose client has appeared. Adds or
+/// changes the links without saving; the caller saves them with its own changes. Returns how many names of
+/// <paramref name="names"/> are still unlinked (a marked buyer counts as decided).
 /// </summary>
 public sealed class AutoLinker(
     IReadReportsDbContext db,
@@ -19,11 +23,20 @@ public sealed class AutoLinker(
             .ToListAsync(cancellationToken);
         var linkedKeys = linked.ToHashSet(StringComparer.Ordinal);
         var missing = names.Where(name => !linkedKeys.Contains(name.Key)).DistinctBy(name => name.Key).ToList();
-        if (missing.Count == 0)
+        var marked = kind == NameLinkKind.Buyer
+            ? await links.ListAsync(new NotInAdminLinksSpec(), cancellationToken)
+            : [];
+        if (missing.Count == 0 && marked.Count == 0)
             return 0;
 
-        var entries = await directories.For(kind).ListAllAsync(cancellationToken);
-        var created = Match(kind, missing, entries, now);
+        var matcher = new Matcher(await directories.For(kind).ListAllAsync(cancellationToken));
+        foreach (var link in marked)
+        {
+            if (matcher.Find(link.NameKey) is { } target)
+                link.LinkFoundClient(target, now);
+        }
+
+        var created = Match(kind, missing, matcher, now);
         await links.AddRangeAsync(created, cancellationToken);
         return missing.Count - created.Count;
     }
@@ -33,22 +46,17 @@ public sealed class AutoLinker(
     /// a key shared by two records links nothing.
     /// </summary>
     public static IReadOnlyList<NameLink> Match(NameLinkKind kind, IEnumerable<ReportName> names,
-        IEnumerable<Abstractions.Directory.DirectoryEntry> entries, DateTimeOffset now)
-    {
-        var list = entries.ToList();
-        var byKey = UniqueBy(list, entry => ReportName.KeyOf(entry.Name));
-        var byKeyWithoutUnit = UniqueBy(list, entry => ReportName.WithoutUnit(ReportName.KeyOf(entry.Name)));
+        IEnumerable<DirectoryEntry> entries, DateTimeOffset now) => Match(kind, names, new Matcher(entries), now);
 
+    private static List<NameLink> Match(NameLinkKind kind, IEnumerable<ReportName> names, Matcher matcher,
+        DateTimeOffset now)
+    {
         var created = new List<NameLink>();
         foreach (var name in names)
         {
-            if (!byKey.TryGetValue(name.Key, out var entry)
-                && !byKeyWithoutUnit.TryGetValue(ReportName.WithoutUnit(name.Key), out entry))
+            if (matcher.Find(name.Key) is not { } target)
                 continue;
-            var target = LinkTarget.Create(entry.Code, entry.Name);
-            if (target.IsFailure)
-                continue;
-            var link = NameLink.CreateAutomatic(kind, name, target.Value, now);
+            var link = NameLink.CreateAutomatic(kind, name, target, now);
             if (link.IsSuccess)
                 created.Add(link.Value);
         }
@@ -56,10 +64,28 @@ public sealed class AutoLinker(
         return created;
     }
 
-    private static Dictionary<string, Abstractions.Directory.DirectoryEntry> UniqueBy(
-        IEnumerable<Abstractions.Directory.DirectoryEntry> entries,
-        Func<Abstractions.Directory.DirectoryEntry, string> key) =>
-        entries.GroupBy(key)
-            .Where(group => group.Key.Length > 0 && group.Count() == 1)
-            .ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
+    /// <summary>The only Admin record for a name key: the exact key, then both keys without their unit.</summary>
+    private sealed class Matcher(IEnumerable<DirectoryEntry> entries)
+    {
+        private readonly List<DirectoryEntry> _entries = entries.ToList();
+        private Dictionary<string, DirectoryEntry>? _byKey;
+        private Dictionary<string, DirectoryEntry>? _byKeyWithoutUnit;
+
+        public LinkTarget? Find(string key)
+        {
+            _byKey ??= UniqueBy(_entries, entry => ReportName.KeyOf(entry.Name));
+            _byKeyWithoutUnit ??= UniqueBy(_entries, entry => ReportName.WithoutUnit(ReportName.KeyOf(entry.Name)));
+            if (!_byKey.TryGetValue(key, out var entry)
+                && !_byKeyWithoutUnit.TryGetValue(ReportName.WithoutUnit(key), out entry))
+                return null;
+            var target = LinkTarget.Create(entry.Code, entry.Name);
+            return target.IsSuccess ? target.Value : null;
+        }
+
+        private static Dictionary<string, DirectoryEntry> UniqueBy(IEnumerable<DirectoryEntry> entries,
+            Func<DirectoryEntry, string> key) =>
+            entries.GroupBy(key)
+                .Where(group => group.Key.Length > 0 && group.Count() == 1)
+                .ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
+    }
 }

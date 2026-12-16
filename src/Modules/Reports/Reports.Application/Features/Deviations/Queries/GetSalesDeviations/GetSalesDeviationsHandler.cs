@@ -54,7 +54,7 @@ public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
             .ToList();
         var keys = series.Select(group => group.Key.ProductKey).Distinct().ToArray();
         var codes = await db.NameLinks.AsNoTracking()
-            .Where(link => link.Kind == NameLinkKind.Product && keys.Contains(link.NameKey))
+            .Where(link => link.Kind == NameLinkKind.Product && keys.Contains(link.NameKey) && link.TargetCode != null)
             .ToDictionaryAsync(link => link.NameKey, link => link.TargetCode, cancellationToken);
 
         var share = DeviationRules.Share(period);

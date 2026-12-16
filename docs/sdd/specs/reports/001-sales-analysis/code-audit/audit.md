@@ -28,7 +28,12 @@
 | --- | --- | --- | --- |
 | AF-001 | Medium | `AutoLinker.Match` compared the full key only, while the 1C report adds a unit «(шт.)» to product names; most products would stay unlinked. | Fixed and verified: `ReportName.WithoutUnit` and a second pass in `AutoLinker` (`AutoLinkerTests`, 3 new cases). |
 | AF-002 | Low | Two uploads of one month, or a link racing an automatic link, ended in an unhandled save error (500) instead of the idempotency rules' caught violation. | Fixed and verified: both handlers answer 409 with a Ukrainian message; endpoints declare 409; idempotency table row added. |
-| AF-003 | Low | Buyers link only to clients the admin has; the 1C client sync skips clients without an e-mail, so many buyers will stay unlinked. | Accepted: shown as «Не зв'язано»; the link list counts them after the first loads; fixing the sync is a separate decision. |
+| AF-003 | Low | Buyers link only to clients the admin has; the 1C client sync skips clients without an e-mail, so many buyers will stay unlinked. | Addressed 2026-12-16 by R-10: such a buyer can be marked «Немає на сайті — 1С не передає» and links itself when the client appears (`NameLinkTests`, `ReportsApiTests.BuyerMissingFromAdmin_…`); fixing the sync stays a separate decision. |
 | AF-004 | Info | P95 of the two heavy reads is not measured yet. | Open, non-blocking: measure after loading six months (see Step 0). |
+
+| AF-005 | Medium | Change 2026-12-16 (all tabs in one file): the ClosedXML workbook held the whole year in memory (peak about 435 MB of process memory for 125 000 rows), close to a 512 MiB Cloud Run instance. | Fixed and verified: streaming `OpenXmlSalesReportReader`; the full 12-tab upload passes with the .NET heap capped at 256 MB (SDD «Size and memory»). |
+| AF-006 | Low | Change 2026-12-16: a nullable target on `NameLinks` could leave a row with neither a target nor the mark. | Fixed and verified: check constraint `CK_NameLinks_TargetOrMark`; the domain sets the target and the mark only together; reads of product codes skip rows without a target. |
+
+Re-audit 2026-12-16 of the change (upload of all tabs, R-10 mark): the new command has one use case folder (command, handler, validator), the rule lives in `NameLink` (`CreateNotInAdmin`, `MarkNotInAdmin`, `LinkFoundClient`), one `SaveChanges` per command, a repeat is a no-op, the endpoint is a cheap signed-in write under the global limit, the migration only widens columns and adds a defaulted column and a check (the previous release keeps working until a mark is made), the folder axiom test passes.
 
 No open finding blocks delivery.

@@ -9,8 +9,8 @@ internal static class UploadAdminSalesMonthEndpoint
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapPost("months", Handle)
             .WithName("uploadAdminSalesMonth").RequireRateLimiting("Upload")
-            .WithSummary("Store one month of the 1C sales report «Покупатель - Товар»")
-            .WithDescription("Multipart `file` (.xlsx up to 10 MB): the 1C report or a tab of the «Sale Kedr» spreadsheet downloaded as .xlsx. The period in the first rows gives the month; a month already stored is replaced. New product and buyer names are linked with the Admin products and clients whose name matches.")
+            .WithSummary("Store the months of the 1C sales report «Покупатель - Товар»")
+            .WithDescription("Multipart `file` (.xlsx up to 20 MB): the 1C report or the whole «Sale Kedr» spreadsheet downloaded as .xlsx. Every non-empty tab is one month, given by the period in its first rows; a month already stored is replaced, and one month on two tabs is refused. New product and buyer names are linked with the Admin products and clients whose name matches.")
             .WithMetadata(
                 new RequestSizeLimitAttribute(RequestLimit),
                 new RequestFormLimitsAttribute { MultipartBodyLengthLimit = RequestLimit })

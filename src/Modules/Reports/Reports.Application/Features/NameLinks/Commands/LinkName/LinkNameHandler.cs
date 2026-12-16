@@ -59,6 +59,6 @@ public sealed class LinkNameHandler(
         }
 
         return Result.Success(new LinkNameResponse(link.Kind == NameLinkKind.Product ? "product" : "buyer",
-            link.NameKey, link.TargetCode, link.TargetName));
+            link.NameKey, link.TargetCode!, link.TargetName!));
     }
 }

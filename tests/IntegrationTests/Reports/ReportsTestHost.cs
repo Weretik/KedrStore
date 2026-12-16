@@ -27,7 +27,8 @@ internal static class ReportsTestHost
 
     public static readonly DirectoryEntry[] Clients = [new("000001", "ОРІОН ТОВ"), new("000002", "Клієнт Два")];
 
-    public static WebApplicationFactory<Program> Create()
+    /// <param name="clients">The Admin clients; a test adds to the list to show a client 1C sent later.</param>
+    public static WebApplicationFactory<Program> Create(List<DirectoryEntry>? clients = null)
     {
         var reports = new ReportsDbContext(new DbContextOptionsBuilder<ReportsDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -49,16 +50,36 @@ internal static class ReportsTestHost
                 services.AddSingleton<IReadWorkDbContext>(work);
                 services.RemoveAll<INameDirectory>();
                 services.AddSingleton<INameDirectory>(new FakeDirectory(NameLinkKind.Product, Products));
-                services.AddSingleton<INameDirectory>(new FakeDirectory(NameLinkKind.Buyer, Clients));
+                services.AddSingleton<INameDirectory>(new FakeDirectory(NameLinkKind.Buyer, clients ?? [.. Clients]));
             });
         });
     }
 
     /// <summary>A report file shaped like the 1C export: period, description, header, buyer and product rows, total.</summary>
-    public static MultipartFormDataContent Report(string period, params (string Buyer, (string Name, string Quantity, string Turnover)[] Products)[] buyers)
+    public static MultipartFormDataContent Report(string period, params (string Buyer, (string Name, string Quantity, string Turnover)[] Products)[] buyers) =>
+        Workbook((period, buyers));
+
+    /// <summary>One file with a tab per month, as Google Sheets downloads the whole table; an empty tab is allowed.</summary>
+    public static MultipartFormDataContent Workbook(
+        params (string Period, (string Buyer, (string Name, string Quantity, string Turnover)[] Products)[] Buyers)[] tabs)
     {
         using var workbook = new XLWorkbook();
-        var sheet = workbook.AddWorksheet("Звіт");
+        foreach (var (period, buyers) in tabs)
+        {
+            var sheet = workbook.AddWorksheet(period.Length == 0 ? "Порожня" : period[..Math.Min(period.Length, 31)]);
+            if (period.Length == 0)
+                continue;
+            Fill(sheet, period, buyers);
+        }
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return File(stream.ToArray(), "report.xlsx");
+    }
+
+    private static void Fill(IXLWorksheet sheet, string period,
+        (string Buyer, (string Name, string Quantity, string Turnover)[] Products)[] buyers)
+    {
         sheet.Cell(1, 1).Value = period;
         sheet.Cell(2, 1).Value = "По управленческому учету. По товарам из группы \"KEDR\".";
         string[] header = ["Покупатель\\Товар", "Колич.", "Оборот", "Доход с НДС", "Доход %", "Оплачено"];
@@ -82,9 +103,6 @@ internal static class ReportsTestHost
         }
 
         sheet.Cell(row, 1).Value = "Итого:";
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
-        return File(stream.ToArray(), "report.xlsx");
     }
 
     public static MultipartFormDataContent File(byte[] bytes, string name)
