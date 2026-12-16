@@ -17,7 +17,11 @@ internal static class RolesApiClient
         return client;
     }
 
-    public static string UniqueTitle(string prefix) => $"{prefix} {Guid.NewGuid():N}"[..40];
+    public static string UniqueTitle(string prefix)
+    {
+        var title = $"{prefix} {Guid.NewGuid():N}";
+        return title[..Math.Min(title.Length, 40)];
+    }
 
     public static async Task<JsonElement> CreateAsync(HttpClient admin, string title, Guid? copyFrom = null)
     {

@@ -1,3 +1,4 @@
+using BuildingBlocks.Infrastructure.Caching;
 using Identity.Application.Abstractions.Roles;
 using Identity.Infrastructure.Persistence.Roles;
 using Identity.Infrastructure.Roles;
@@ -43,6 +44,7 @@ public static class IdentityInfrastructure
     /// <summary>Spec identity/003: stored staff roles and the permission reader every request's check uses.</summary>
     private static void AddRoleServices(this IServiceCollection services)
     {
+        services.AddReadCache();
         services.AddScoped<StaffRoleDirectory>();
         services.AddScoped<IStaffRoleRepository, StaffRoleRepository>();
         services.AddScoped<IStaffRoleQueries, StaffRoleQueries>();
