@@ -28,7 +28,7 @@ A permission is `<section>:<action>` or a special action `extra.<name>`. The act
 | Own tasks | `/api/work` | `work.tasks` |
 | Reports | `/api/admin/reports/**` | `reports.sales` |
 | Requisites | `/api/admin/content/requisites` | `system.requisites` |
-| Staff accounts | `/api/admin/users` | `system.users` |
+| Staff accounts | `/api/admin/users` | `system.users`; the list `GET` also `system.work-report` |
 | Roles and permissions | `/api/admin/roles` | `system.roles` (reader «Користувачі», which offers the roles) |
 | Work report and tasks for others | `/api/admin/work` | `system.work-report` |
 | Background tasks | `/api/admin/scheduling/tasks` | `system.background-tasks` |

@@ -1,6 +1,7 @@
 using Identity.Application.Abstractions.Roles;
 using Identity.Application.Features.Auth.Shared;
 using Identity.Infrastructure.Avatars;
+using Identity.Infrastructure.Roles;
 using Identity.Application.Features.Auth.Commands.SessionLogin;
 using Identity.Application.Features.Auth.Queries.SessionMe;
 using Identity.Application.Features.Auth.Commands.SessionRefresh;
@@ -23,6 +24,7 @@ public sealed class IdentitySessionService(
     IdentityBearerTokenIssuer bearerTokenIssuer,
     AvatarUrlBuilder avatarUrlBuilder,
     IRolePermissionsReader rolePermissions,
+    StaffRoleDirectory staffRoles,
     IHttpContextAccessor httpContextAccessor,
     ILogger<IdentitySessionService> logger,
     IOptions<IdentitySessionPerformanceOptions> performanceOptions,
@@ -177,6 +179,7 @@ public sealed class IdentitySessionService(
 
         var roles = await userManager.GetRolesAsync(user);
         var access = await rolePermissions.GetAsync(roles, cancellationToken);
+        var staffRole = (await staffRoles.OfAsync(roles, cancellationToken)).FirstOrDefault();
 
         return new SessionMeResult(
             UserId: user.Id.ToString(),
@@ -184,7 +187,8 @@ public sealed class IdentitySessionService(
             FullName: user.FullName,
             Roles: roles.ToArray(),
             Permissions: access.Codes.Order(StringComparer.Ordinal).ToArray(),
-            AvatarUrl: avatarUrlBuilder.Build(user.AvatarPath));
+            AvatarUrl: avatarUrlBuilder.Build(user.AvatarPath),
+            RoleTitle: staffRole?.Title);
     }
 
     public async Task<bool> LogoutAsync(string? refreshToken, CancellationToken cancellationToken = default)

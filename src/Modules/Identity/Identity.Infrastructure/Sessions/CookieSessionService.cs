@@ -1,6 +1,7 @@
 using Identity.Application.Abstractions.Roles;
 using Identity.Application.Features.Auth.Shared;
 using Identity.Infrastructure.Avatars;
+using Identity.Infrastructure.Roles;
 using Identity.Application.Features.Auth.Queries.SessionMe;
 using Identity.Application.Abstractions.Accounts;
 using Identity.Application.Abstractions.Sessions;
@@ -15,6 +16,7 @@ public sealed class CookieSessionService(
     SignInManager<AppUser> signInManager,
     AvatarUrlBuilder avatarUrlBuilder,
     IRolePermissionsReader rolePermissions,
+    StaffRoleDirectory staffRoles,
     ILogger<CookieSessionService> logger) : ICookieSessionService
 {
     public async Task<SessionMeResult?> SignInAsync(string email, string password, CancellationToken cancellationToken = default)
@@ -44,8 +46,10 @@ public sealed class CookieSessionService(
         var roles = await userManager.GetRolesAsync(user);
         logger.LogInformation("AUDIT: Cookie login success for userId {UserId}", user.Id);
         var access = await rolePermissions.GetAsync(roles, cancellationToken);
+        var staffRole = (await staffRoles.OfAsync(roles, cancellationToken)).FirstOrDefault();
         return new SessionMeResult(user.Id.ToString(), user.Email ?? string.Empty, user.FullName, roles.ToArray(),
-            access.Codes.Order(StringComparer.Ordinal).ToArray(), avatarUrlBuilder.Build(user.AvatarPath));
+            access.Codes.Order(StringComparer.Ordinal).ToArray(), avatarUrlBuilder.Build(user.AvatarPath),
+            staffRole?.Title);
     }
 
     public async Task SignOutAsync(CancellationToken cancellationToken = default)
