@@ -1,15 +1,13 @@
 namespace Reports.Application.Features.SalesUploads.Shared;
 
 /// <summary>
-/// R-13: one sales upload as the admin page and the script see it. <see cref="Result"/> is set when it is «готово»,
-/// <see cref="Error"/> when it is «помилка». <see cref="Status"/> is queued, processing, done or failed;
-/// <see cref="Source"/> is admin or key.
+/// R-13: one sales upload as the admin page sees it. <see cref="Result"/> is set when it is «готово»,
+/// <see cref="Error"/> when it is «помилка». <see cref="Status"/> is queued, processing, done or failed.
 /// </summary>
 public sealed record SalesUploadDto(
     Guid Id,
     string FileName,
     long Size,
-    string Source,
     string Status,
     int Attempts,
     DateTimeOffset ReceivedAt,

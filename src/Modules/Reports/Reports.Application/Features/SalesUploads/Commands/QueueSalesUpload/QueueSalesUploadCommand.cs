@@ -9,5 +9,5 @@ public sealed record SalesReportUpload(string FileName, long Length, Func<Stream
 /// R-13: keeps the 1C sales report file «в черзі» and asks for the background processing; the months are stored by
 /// the task «Обробка завантажень продажів», not in this request.
 /// </summary>
-public sealed record QueueSalesUploadCommand(SalesReportUpload File, SalesUploadSource Source)
+public sealed record QueueSalesUploadCommand(SalesReportUpload File)
     : ICommand<Result<SalesUploadDto>>;

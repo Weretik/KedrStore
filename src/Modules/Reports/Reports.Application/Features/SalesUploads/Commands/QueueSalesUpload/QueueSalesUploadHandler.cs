@@ -31,7 +31,7 @@ public sealed class QueueSalesUploadHandler(
             return Result<SalesUploadDto>.Invalid(new ValidationError(SalesMonthErrors.FileField, NotExcelMessage, null,
                 ValidationSeverity.Error));
 
-        var created = SalesUpload.Create(command.File.FileName, content, command.Source, clock.GetUtcNow());
+        var created = SalesUpload.Create(command.File.FileName, content, clock.GetUtcNow());
         if (created.IsFailure)
             return created.Error!.ToResult<SalesUploadDto>();
 

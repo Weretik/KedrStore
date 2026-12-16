@@ -15,7 +15,6 @@ public static class SalesUploadRows
                 upload.Id,
                 upload.FileName,
                 upload.Size,
-                upload.Source,
                 upload.Status,
                 upload.Attempts,
                 upload.CreatedAt,
@@ -25,16 +24,16 @@ public static class SalesUploadRows
                 upload.Result,
             })
             .ToListAsync(cancellationToken);
-        return rows.Select(row => new SalesUploadDto(row.Id.Value, row.FileName, row.Size, Name(row.Source), Name(row.Status),
+        return rows.Select(row => new SalesUploadDto(row.Id.Value, row.FileName, row.Size, Name(row.Status),
                 row.Attempts, row.CreatedAt, row.StartedAt, row.FinishedAt, row.Error, ToDto(row.Result)))
             .ToList();
     }
 
     public static SalesUploadDto ToDto(SalesUpload upload) =>
-        new(upload.Id.Value, upload.FileName, upload.Size, Name(upload.Source), Name(upload.Status), upload.Attempts,
+        new(upload.Id.Value, upload.FileName, upload.Size, Name(upload.Status), upload.Attempts,
             upload.CreatedAt, upload.StartedAt, upload.FinishedAt, upload.Error, ToDto(upload.Result));
 
-    /// <summary>The JSON name of a status or source: «Queued» is «queued».</summary>
+    /// <summary>The JSON name of a status: «Queued» is «queued».</summary>
     public static string Name<TEnum>(TEnum value) where TEnum : struct, Enum =>
         JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
 

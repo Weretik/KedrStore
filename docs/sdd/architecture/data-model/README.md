@@ -89,11 +89,10 @@ KedrStore PostgreSQL
         ├── WorkActivities                # automatic log of admin changes, repeats merged
         └── __EFMigrationsHistory         # Work migration history
 └── schema reports
-    └── Reports / ReportsDbContext — 6 tables
+    └── Reports / ReportsDbContext — 5 tables
         ├── SalesMonths                   # one uploaded month of the 1C sales report: period, file name
         ├── SalesLines                    # one product of one buyer in a month: quantity, turnover, currency
         ├── NameLinks                     # report name → Admin product or client 1C code, automatic or manual
-        ├── UploadKeys                    # the script's upload key: hash and prefix only
         ├── SalesUploads                  # a report file in the background queue: status, result or reason
         ├── OutboxMessages                # Reports outbox: «upload queued» → run the processing task
         └── __EFMigrationsHistory         # Reports migration history
