@@ -25,6 +25,7 @@ A new module `Reports` (Domain, Application, Infrastructure, Api, Contracts), sc
 - R-7: after each upload, every product and buyer name of the module without a link is matched by key with the Admin products (by name) and clients (by name); a name that matches exactly one is linked automatically, others stay unlinked. When no key matches exactly, both names are compared once more without a short unit in brackets at the end (such as «(шт.)», «(пара)», up to 8 characters), because the 1C report adds the unit to product names.
 - R-8: the link list shows product or buyer names with their number of lines and their link; by default only unlinked names. A person links a name to a product or client chosen from a search over the Admin products or clients; the link is kept for all months and wins over the automatic one; the same call changes a link.
 - R-9: every endpoint is for the administrator only (`RequireAdminRole`).
+- R-11 (owner, 2026-12-16, charts): «Продажі по місяцях» also returns `monthTotals`: every product the filters keep (not only the page), summed by month, quantity and turnover per currency, for the admin chart.
 - R-10 (owner, 2026-12-16): a buyer that is not in the Admin because 1C does not send it over SOAP (no email, for example) can be marked «Немає на сайті — 1С не передає» from the link list. The mark is kept inside Reports only (no client is created anywhere), the buyer no longer counts as unlinked, and marking drops an earlier link. On every later upload the automatic matching (R-7) looks up all marked buyers again; when 1C has sent a client with the same name, the same link row gets that client, so no duplicate appears. A hand link replaces the mark; a product cannot be marked.
 
 ## Design
@@ -46,6 +47,6 @@ Repeats: an upload sets the month from the file (a second upload of the same fil
 ## Tests
 
 - Unit: `SalesReportParserTests` (R-1…R-3 on real rows, numbers of R-2), `SalesMonthTests` (R-3, R-4), `ReportNameTests` (R-3), `NameLinkTests` (R-8, R-10), `DeviationRulesTests` (R-6), `AutoLinkerTests` (R-7), validators.
-- Integration: `ReportsApiTests` (R-4, R-5, R-6, R-8, R-9, R-10) on the in-memory API host.
+- Integration: `ReportsApiTests` (R-4, R-5, R-6, R-8, R-9, R-10, R-11) on the in-memory API host.
 
 Final audit: [code-audit/audit.md](code-audit/audit.md).

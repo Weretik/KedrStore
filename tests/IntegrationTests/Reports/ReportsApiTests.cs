@@ -104,6 +104,11 @@ public sealed class ReportsApiTests
         Assert.Equal(6m, lockRow.GetProperty("totalQuantity").GetDecimal());
         Assert.Equal(4m, lockRow.GetProperty("months")[1].GetProperty("quantity").GetDecimal());
         Assert.Equal("USD", lockRow.GetProperty("totalTurnover")[0].GetProperty("currency").GetString());
+        // R-11: the chart totals sum every product of the month, not only the page.
+        var november = all.GetProperty("monthTotals")[1];
+        Assert.Equal("2026-11-01", november.GetProperty("month").GetString());
+        Assert.Equal(5m, november.GetProperty("quantity").GetDecimal());
+        Assert.Equal(12.56m, november.GetProperty("turnover")[0].GetProperty("amount").GetDecimal());
 
         var buyers = Json(await admin.GetStringAsync($"{Base}/buyers"));
         Assert.Equal(2, buyers.GetArrayLength());
@@ -116,6 +121,8 @@ public sealed class ReportsApiTests
         var search = Json(await admin.GetStringAsync($"{Base}/by-month?product={Uri.EscapeDataString("ЦИЛІНДР zink")}"));
         Assert.Equal(Cylinder, Assert.Single(search.GetProperty("products").EnumerateArray())
             .GetProperty("productName").GetString());
+        Assert.Equal(1m, Assert.Single(search.GetProperty("monthTotals").EnumerateArray())
+            .GetProperty("quantity").GetDecimal());
     }
 
     [Fact]

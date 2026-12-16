@@ -19534,7 +19534,8 @@
           "products",
           "page",
           "pageSize",
-          "totalProducts"
+          "totalProducts",
+          "monthTotals"
         ],
         "type": "object",
         "properties": {
@@ -19562,6 +19563,12 @@
           "totalProducts": {
             "type": "integer",
             "format": "int32"
+          },
+          "monthTotals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthSalesDto"
+            }
           }
         }
       },

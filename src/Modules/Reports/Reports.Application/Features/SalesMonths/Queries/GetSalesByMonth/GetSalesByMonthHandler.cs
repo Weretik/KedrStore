@@ -47,6 +47,17 @@ public sealed class GetSalesByMonthHandler(IReadReportsDbContext db)
                 Turnover = group.Sum(line => line.Turnover),
             })
             .ToListAsync(cancellationToken);
+        // R-11: the chart sums every product the filters keep, one row per month and currency, in SQL.
+        var totals = await lines
+            .GroupBy(line => new { line.Month, line.Currency })
+            .Select(group => new
+            {
+                group.Key.Month,
+                group.Key.Currency,
+                Quantity = group.Sum(line => line.Quantity),
+                Turnover = group.Sum(line => line.Turnover),
+            })
+            .ToListAsync(cancellationToken);
         var codes = await db.NameLinks.AsNoTracking()
             .Where(link => link.Kind == NameLinkKind.Product && keys.Contains(link.NameKey) && link.TargetCode != null)
             .ToDictionaryAsync(link => link.NameKey, link => link.TargetCode, cancellationToken);
@@ -55,18 +66,23 @@ public sealed class GetSalesByMonthHandler(IReadReportsDbContext db)
             cells.Where(cell => cell.ProductKey == row.Key)
                 .Select(cell => new SalesCell(cell.Month, cell.Currency.Value, cell.Quantity, cell.Turnover))
                 .ToList())).ToList();
-        return Result.Success(new SalesByMonthDto(months, rows, query.Page, query.PageSize, total));
+        var monthTotals = ByMonth(totals
+            .Select(cell => new SalesCell(cell.Month, cell.Currency.Value, cell.Quantity, cell.Turnover)).ToList());
+        return Result.Success(new SalesByMonthDto(months, rows, query.Page, query.PageSize, total, monthTotals));
     }
 
     private static ProductSalesRowDto Row(string key, string name, string? code, IReadOnlyList<SalesCell> cells) => new(
         key,
         name,
         code,
-        cells.GroupBy(cell => cell.Month).OrderBy(group => group.Key)
-            .Select(group => new MonthSalesDto(group.Key, group.Sum(cell => cell.Quantity), Amounts(group)))
-            .ToList(),
+        ByMonth(cells),
         cells.Sum(cell => cell.Quantity),
         Amounts(cells));
+
+    private static IReadOnlyList<MonthSalesDto> ByMonth(IEnumerable<SalesCell> cells) => cells
+        .GroupBy(cell => cell.Month).OrderBy(group => group.Key)
+        .Select(group => new MonthSalesDto(group.Key, group.Sum(cell => cell.Quantity), Amounts(group)))
+        .ToList();
 
     private static IReadOnlyList<CurrencyAmountDto> Amounts(IEnumerable<SalesCell> cells) => cells
         .GroupBy(cell => cell.Currency)
