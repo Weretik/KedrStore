@@ -160,6 +160,12 @@ public sealed class ReportsApiTests
         Assert.Equal(0, loose.GetProperty("sagging").GetArrayLength());
         Assert.Equal("USD", loose.GetProperty("overNorm")[0].GetProperty("currency").GetString());
 
+        // Owner 2026-12-16: the first stored month is compared with the months after it.
+        var first = Json(await admin.GetStringAsync($"{Base}/deviations?month=2026-08-01"));
+        Assert.Equal(["2026-09-01", "2026-10-01", "2026-11-01"],
+            first.GetProperty("comparedMonths").EnumerateArray().Select(month => month.GetString()));
+        Assert.Empty(first.GetProperty("rare").EnumerateArray());
+
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Base}/deviations?month=2025-01-01")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await admin.GetAsync($"{Base}/deviations?month=2026-11-01&threshold=1")).StatusCode);

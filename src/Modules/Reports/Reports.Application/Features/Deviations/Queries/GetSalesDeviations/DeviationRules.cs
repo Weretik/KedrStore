@@ -8,18 +8,18 @@ public enum TrendKind
     Rare,
 }
 
-/// <param name="Usual">The average of the earlier months, scaled to this month's period.</param>
+/// <param name="Usual">The average of the compared months, scaled to this month's period.</param>
 /// <param name="DifferencePercent">Null when the usual value is zero.</param>
 public sealed record Trend(TrendKind Kind, decimal Usual, decimal Current, decimal Difference,
     decimal? DifferencePercent, int MonthsSold);
 
-/// <summary>R-6: how one product of one month compares with its earlier months.</summary>
+/// <summary>R-6: how one product of one month compares with the other stored months.</summary>
 public static class DeviationRules
 {
-    /// <summary>At most this many stored months before the chosen one make «зазвичай».</summary>
+    /// <summary>At most this many other stored months, the nearest to the chosen one, make «зазвичай».</summary>
     public const int ComparedMonths = 12;
 
-    /// <param name="previous">One value per earlier stored month, zero when nothing sold, each scaled to a whole month.</param>
+    /// <param name="previous">One value per compared stored month, zero when nothing sold, each scaled to a whole month.</param>
     /// <param name="current">This month's value as the report has it.</param>
     /// <param name="share">This month's period as a part of the month: 16 of 31 days is 16/31.</param>
     public static Trend Evaluate(IReadOnlyList<decimal> previous, decimal current, decimal share, int thresholdPercent)
@@ -41,7 +41,7 @@ public static class DeviationRules
         return new Trend(kind, usual, current, difference, percent, sold);
     }
 
-    /// <summary>Sold in at least half of the earlier months, and in at least two of them.</summary>
+    /// <summary>Sold in at least half of the compared months, and in at least two of them.</summary>
     public static bool IsRegular(int months, int monthsSold) => monthsSold >= 2 && monthsSold * 2 >= months;
 
     /// <summary>A month's value as if its period were the whole month.</summary>
