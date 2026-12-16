@@ -148,13 +148,13 @@ public sealed class ReportsApiTests
         var report = Json(await admin.GetStringAsync($"{Base}/deviations?month=2026-11-15"));
         Assert.Equal(3, report.GetProperty("comparedMonths").GetArrayLength());
         var sagging = Assert.Single(report.GetProperty("sagging").EnumerateArray());
-        Assert.Equal(Lock, sagging.GetProperty("productName").GetString());
+        Assert.Equal(Lock, sagging.GetProperty("name").GetString());
         Assert.Equal(10m, sagging.GetProperty("usual").GetDecimal());
         Assert.Equal(-5m, sagging.GetProperty("difference").GetDecimal());
         Assert.Equal(Cylinder, Assert.Single(report.GetProperty("overNorm").EnumerateArray())
-            .GetProperty("productName").GetString());
+            .GetProperty("name").GetString());
         Assert.Equal(Rare, Assert.Single(report.GetProperty("rare").EnumerateArray())
-            .GetProperty("productName").GetString());
+            .GetProperty("name").GetString());
 
         var loose = Json(await admin.GetStringAsync($"{Base}/deviations?month=2026-11-01&threshold=60&measure=turnover"));
         Assert.Equal(0, loose.GetProperty("sagging").GetArrayLength());
@@ -166,9 +166,72 @@ public sealed class ReportsApiTests
             first.GetProperty("comparedMonths").EnumerateArray().Select(month => month.GetString()));
         Assert.Empty(first.GetProperty("rare").EnumerateArray());
 
+        // R-16: one product by month and the buyers that made the difference.
+        var key = sagging.GetProperty("key").GetString();
+        var item = Json(await admin.GetStringAsync($"{Base}/deviations/item?month=2026-11-01&key={Uri.EscapeDataString(key!)}"));
+        Assert.Equal(Lock, item.GetProperty("name").GetString());
+        Assert.Equal(-5m, item.GetProperty("difference").GetDecimal());
+        Assert.Equal(10m, item.GetProperty("usualWholeMonth").GetDecimal());
+        Assert.Equal(4, item.GetProperty("months").GetArrayLength());
+        var part = Assert.Single(item.GetProperty("parts").EnumerateArray());
+        Assert.Equal("ОРІОН ТОВ", part.GetProperty("name").GetString());
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await admin.GetAsync($"{Base}/deviations/item?month=2026-11-01&key=nothing")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync($"{Base}/deviations/item?month=2026-11-01")).StatusCode);
+
+        // R-15: buyers instead of products; the same month last year is not stored.
+        var buyers = Json(await admin.GetStringAsync($"{Base}/deviations?month=2026-11-01&subject=buyers&measure=turnover"));
+        Assert.Equal("buyers", buyers.GetProperty("subject").GetString());
+        Assert.Empty(buyers.GetProperty("sagging").EnumerateArray());
+        Assert.Equal("ОРІОН ТОВ", Assert.Single(buyers.GetProperty("overNorm").EnumerateArray())
+            .GetProperty("name").GetString());
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await admin.GetAsync($"{Base}/deviations?month=2026-11-01&base=lastYear")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await admin.GetAsync($"{Base}/deviations?month=2026-11-01&subject=shops")).StatusCode);
+
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Base}/deviations?month=2025-01-01")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await admin.GetAsync($"{Base}/deviations?month=2026-11-01&threshold=1")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Overview_SumsDollars_ComparesWithLastYear_AndFindsLostAndNewBuyers()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+        await Upload(factory, admin, "За период с 01.11.25 по 30.11.25",
+            ("ОРІОН ТОВ", [(Lock, "1.000 .", "50 USD .")]));
+        foreach (var period in new[] { "01.08.26 по 31.08.26", "01.09.26 по 30.09.26", "01.10.26 по 31.10.26" })
+            await Upload(factory, admin, $"За период с {period}",
+                ("ОРІОН ТОВ", [(Lock, "10.000 .", "100 USD .")]),
+                ("Арка Дім", [(Cylinder, "1.000 .", "40 USD .")]));
+        await Upload(factory, admin, "За период с 01.11.26 по 30.11.26",
+            ("ОРІОН ТОВ", [(Lock, "10.000 .", "150 USD ."), (Cylinder, "1.000 .", "500 грн .")]),
+            ("Нова Брама", [(Cylinder, "2.000 .", "30 USD .")]));
+
+        var overview = Json(await admin.GetStringAsync($"{Base}/overview?month=2026-11-20"));
+        Assert.Equal(180m, overview.GetProperty("turnover").GetProperty("current").GetDecimal());
+        // «Зазвичай» is the four other stored months: (3 × 140 + 50) / 4.
+        Assert.Equal(117.5m, overview.GetProperty("turnover").GetProperty("usual").GetDecimal());
+        Assert.Equal(50m, overview.GetProperty("turnover").GetProperty("lastYear").GetDecimal());
+        Assert.Equal("2025-11-01", overview.GetProperty("lastYearMonth").GetString());
+        Assert.Equal(5, overview.GetProperty("months").GetArrayLength());
+        Assert.Equal("Арка Дім", Assert.Single(overview.GetProperty("lostBuyers").EnumerateArray())
+            .GetProperty("name").GetString());
+        Assert.Equal("Нова Брама", Assert.Single(overview.GetProperty("newBuyers").EnumerateArray())
+            .GetProperty("name").GetString());
+        Assert.Equal(Lock, overview.GetProperty("productDrivers").GetProperty("growth")[0]
+            .GetProperty("name").GetString());
+
+        var yoy = Json(await admin.GetStringAsync($"{Base}/overview?month=2026-11-01&base=lastYear"));
+        Assert.Equal("lastYear", yoy.GetProperty("base").GetString());
+        Assert.Equal(100m, yoy.GetProperty("productDrivers").GetProperty("growth")[0].GetProperty("difference").GetDecimal());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Base}/overview?month=2026-01-01")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync($"{Base}/overview")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await factory.CreateClientWithRole("Manager").GetAsync($"{Base}/overview?month=2026-11-01")).StatusCode);
     }
 
     [Fact]

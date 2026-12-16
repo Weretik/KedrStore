@@ -12629,8 +12629,8 @@
         "tags": [
           "AdminReports"
         ],
-        "summary": "Products that sag or sell over the norm in a month",
-        "description": "`month`: any day of a stored month. `threshold`: percent, 5–300 (default 30). `measure`: `quantity` (default) or `turnover`. «Usual» is the average of up to 12 stored months before it, scaled to the month's period; new and rare products are listed apart.",
+        "summary": "Products or buyers that sag or sell over the norm in a month",
+        "description": "`month`: any day of a stored month. `threshold`: percent, 5–300 (default 30). `measure`: `quantity` (default) or `turnover` (dollars only). `subject`: `products` (default) or `buyers`. `base`: `usual` (default: the average of up to 12 other stored months, the nearest first) or `lastYear` (the same month a year earlier; 404 when it is not stored). «Usual» is scaled to the month's period; new and rare ones are listed apart.",
         "operationId": "getAdminSalesDeviations",
         "parameters": [
           {
@@ -12655,6 +12655,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "base",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -12664,6 +12678,145 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SalesDeviationsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/deviations/item": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "One product or buyer of the deviation report by month",
+        "description": "`key`: the name key of a row of `getAdminSalesDeviations`; `month`, `subject`, `measure` and `base` as there. Its amount in every stored month, «зазвичай» for a whole month, and the buyers of a product (or the products of a buyer) that made the difference this month, the biggest first.",
+        "operationId": "getAdminSalesDeviationItem",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "measure",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "base",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesDeviationItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/overview": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "The month at a glance in dollars",
+        "description": "`month`: any day of a stored month. `base`: `usual` (default) or `lastYear`: what the growth and decline are measured against. Turnover, buyers, products and the average check against «зазвичай» and the same month last year; the dollar turnover of every stored month; the products and buyers that gave the most growth and decline; regular buyers who bought nothing this month; new buyers.",
+        "operationId": "getAdminSalesOverview",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "base",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesOverviewDto"
                 }
               }
             }
@@ -16776,9 +16929,9 @@
       },
       "DeviationRowDto": {
         "required": [
-          "productKey",
-          "productName",
-          "productCode",
+          "key",
+          "name",
+          "code",
           "currency",
           "usual",
           "current",
@@ -16788,13 +16941,13 @@
         ],
         "type": "object",
         "properties": {
-          "productKey": {
+          "key": {
             "type": "string"
           },
-          "productName": {
+          "name": {
             "type": "string"
           },
-          "productCode": {
+          "code": {
             "type": [
               "null",
               "string"
@@ -16828,6 +16981,43 @@
           "monthsSold": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "DriverDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "base",
+          "current",
+          "difference"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "base": {
+            "type": "number",
+            "format": "double"
+          },
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -17532,6 +17722,62 @@
         "type": "string",
         "format": "binary"
       },
+      "ItemMonthDto": {
+        "required": [
+          "month",
+          "amount",
+          "wholeMonthAmount",
+          "isWholeMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "wholeMonthAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "isWholeMonth": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ItemPartDto": {
+        "required": [
+          "key",
+          "name",
+          "usual",
+          "current",
+          "difference"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "usual": {
+            "type": "number",
+            "format": "double"
+          },
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "LegacyArticleCoversMovedResponse": {
         "required": [
           "moved"
@@ -17782,6 +18028,41 @@
           },
           "targetName": {
             "type": "string"
+          }
+        }
+      },
+      "LostBuyerDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "usual",
+          "monthsBought"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usual": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthsBought": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
           }
         }
       },
@@ -18146,6 +18427,115 @@
           "total": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "NewBuyerDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "turnover"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "OverviewDriversDto": {
+        "required": [
+          "base",
+          "current",
+          "growth",
+          "decline"
+        ],
+        "type": "object",
+        "properties": {
+          "base": {
+            "type": "number",
+            "format": "double"
+          },
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "growth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DriverDto"
+            }
+          },
+          "decline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DriverDto"
+            }
+          }
+        }
+      },
+      "OverviewFigureDto": {
+        "required": [
+          "current",
+          "usual",
+          "lastYear"
+        ],
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "usual": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastYear": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "OverviewMonthDto": {
+        "required": [
+          "month",
+          "turnover",
+          "wholeMonthTurnover",
+          "isWholeMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "wholeMonthTurnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "isWholeMonth": {
+            "type": "boolean"
           }
         }
       },
@@ -20094,6 +20484,101 @@
           }
         }
       },
+      "SalesDeviationItemDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "subject",
+          "measure",
+          "base",
+          "month",
+          "isWholeMonth",
+          "usual",
+          "current",
+          "difference",
+          "differencePercent",
+          "usualWholeMonth",
+          "months",
+          "parts",
+          "othersCount",
+          "othersDifference"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "measure": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "isWholeMonth": {
+            "type": "boolean"
+          },
+          "usual": {
+            "type": "number",
+            "format": "double"
+          },
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double"
+          },
+          "differencePercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "usualWholeMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemMonthDto"
+            }
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemPartDto"
+            }
+          },
+          "othersCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "othersDifference": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "SalesDeviationsDto": {
         "required": [
           "month",
@@ -20103,6 +20588,8 @@
           "comparedMonths",
           "threshold",
           "measure",
+          "subject",
+          "base",
           "sagging",
           "overNorm",
           "rare",
@@ -20137,6 +20624,12 @@
             "format": "int32"
           },
           "measure": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "base": {
             "type": "string"
           },
           "sagging": {
@@ -20198,6 +20691,112 @@
             "format": "date-time"
           },
           "lines": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SalesOverviewDto": {
+        "required": [
+          "month",
+          "periodFrom",
+          "periodTo",
+          "isWholeMonth",
+          "comparedMonths",
+          "lastYearMonth",
+          "base",
+          "turnover",
+          "buyers",
+          "products",
+          "averageCheck",
+          "usualMonthTurnover",
+          "months",
+          "productDrivers",
+          "buyerDrivers",
+          "lostBuyers",
+          "lostBuyersTotal",
+          "newBuyers",
+          "newBuyersTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "isWholeMonth": {
+            "type": "boolean"
+          },
+          "comparedMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "lastYearMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "base": {
+            "type": "string"
+          },
+          "turnover": {
+            "$ref": "#/components/schemas/OverviewFigureDto"
+          },
+          "buyers": {
+            "$ref": "#/components/schemas/OverviewFigureDto"
+          },
+          "products": {
+            "$ref": "#/components/schemas/OverviewFigureDto"
+          },
+          "averageCheck": {
+            "$ref": "#/components/schemas/OverviewFigureDto"
+          },
+          "usualMonthTurnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverviewMonthDto"
+            }
+          },
+          "productDrivers": {
+            "$ref": "#/components/schemas/OverviewDriversDto"
+          },
+          "buyerDrivers": {
+            "$ref": "#/components/schemas/OverviewDriversDto"
+          },
+          "lostBuyers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LostBuyerDto"
+            }
+          },
+          "lostBuyersTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newBuyers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewBuyerDto"
+            }
+          },
+          "newBuyersTotal": {
             "type": "integer",
             "format": "int32"
           }

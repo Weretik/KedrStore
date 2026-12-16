@@ -1,4 +1,4 @@
-using Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
+using Reports.Application.Features.Comparison;
 using Reports.Domain.SalesMonths;
 
 namespace UnitTests.Reports.Application;
@@ -48,5 +48,16 @@ public sealed class DeviationRulesTests
 
         Assert.Equal(62m, DeviationRules.ToWholeMonth(32m, part));
         Assert.Equal(16m / 31m, DeviationRules.Share(part));
+    }
+
+    [Fact]
+    public void LastYear_IsTheBase_ScaledToThePeriod_AndNothingThenIsNew()
+    {
+        Assert.Equal(TrendKind.Sagging, DeviationRules.EvaluateAgainstLastYear(100, 70, 1m, 30).Kind);
+        Assert.Equal(TrendKind.OverNorm, DeviationRules.EvaluateAgainstLastYear(100, 130, 1m, 30).Kind);
+        var half = DeviationRules.EvaluateAgainstLastYear(100, 50, 0.5m, 30);
+        Assert.Equal(TrendKind.Normal, half.Kind);
+        Assert.Equal(50m, half.Usual);
+        Assert.Equal(TrendKind.Rare, DeviationRules.EvaluateAgainstLastYear(0, 5, 1m, 30).Kind);
     }
 }
