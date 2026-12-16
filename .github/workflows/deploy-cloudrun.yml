@@ -97,6 +97,8 @@ jobs:
         if: steps.affected.outputs.scope != 'none'
         env:
           TEST_FILTER: ${{ steps.affected.outputs.integration_filter }}
+          # The runner is thrown away after the job, so the reaper container (a Docker Hub image) is not needed.
+          TESTCONTAINERS_RYUK_DISABLED: 'true'
         run: dotnet test tests/IntegrationTests/IntegrationTests.csproj --no-build --configuration Release ${TEST_FILTER:+--filter "$TEST_FILTER"} --collect:"XPlat Code Coverage" --results-directory artifacts/test-results/integration
 
       - name: Upload coverage
