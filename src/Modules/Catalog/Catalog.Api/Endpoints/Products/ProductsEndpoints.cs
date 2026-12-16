@@ -12,12 +12,13 @@ using Catalog.Api.Endpoints.Products.GetAdminProductGroupOfProduct;
 using Catalog.Api.Endpoints.Products.ChangeAdminProductSlug;
 using Catalog.Api.Endpoints.Products.SetAdminProductGroupOfProduct;
 using Catalog.Api.Endpoints.Products.SetAdminProductMedia;
+using Catalog.Api.Endpoints.Products.SetAdminProductSiteVisibility;
 using Catalog.Api.Endpoints.Products.GetAllAdminProducts;
 using Catalog.Api.Endpoints.Products.GetAdminProductMedia;
 
 namespace Catalog.Api.Endpoints.Products;
 
-/// <summary>Products: the admin list, slug, media and group, and the public list and product page by slug.</summary>
+/// <summary>Products: the admin list, slug, media, «show on site» and group, and the public list and product page by slug.</summary>
 public static class ProductsEndpoints
 {
     public static IEndpointRouteBuilder MapProductsEndpoints(this IEndpointRouteBuilder endpoints)
@@ -31,6 +32,7 @@ public static class ProductsEndpoints
         ChangeAdminProductSlugEndpoint.Map(adminProducts);
         GetAdminProductMediaEndpoint.Map(adminProducts);
         SetAdminProductMediaEndpoint.Map(adminProducts);
+        SetAdminProductSiteVisibilityEndpoint.Map(adminProducts);
         GetAdminProductGroupOfProductEndpoint.Map(adminProducts);
         SetAdminProductGroupOfProductEndpoint.Map(adminProducts);
 

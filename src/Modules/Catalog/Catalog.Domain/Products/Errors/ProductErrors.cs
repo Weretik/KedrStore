@@ -27,4 +27,7 @@ public static class ProductErrors
     public static DomainError QuantityInPackNegative() =>
         new("Catalog.Product.QuantityInPack.Negative", "Кількість в упаковці не може бути від'ємною.",
             Field: "QuantityInPack");
+
+    public static DomainError SiteVisibilityUnknown() =>
+        new("Catalog.Product.SiteVisibility.Unknown", "Оберіть: як в 1С, так або ні.", Field: "SiteVisibility");
 }

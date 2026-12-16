@@ -2,7 +2,7 @@
 
 **Static code check:** 2026-11-04. **Module:** Catalog.
 
-Paged and full product lists, Admin product details by slug, deleted products, and slug edit. Photos and schemes are a separate card: [product photos and schemes](product-media.md).
+Paged and full product lists, Admin product details by slug, deleted products, slug edit, and «Показувати на сайті». Photos and schemes are a separate card: [product photos and schemes](product-media.md).
 
 ## Structure and relationships
 
@@ -11,6 +11,8 @@ Paged and full product lists, Admin product details by slug, deleted products, a
 Both paged Admin lists return `categoryName` from the category's Ukrainian short name, accept `categoryId` including all descendants, and sort `CategoryAsc/CategoryDesc` before paging. The [tree traversal helper](../../../../src/Modules/Catalog/Catalog.Application/Features/Categories/Shared/Tree/CategoryTreeIds.cs) stops cycles with a visited-ID set. `GET /api/categories` provides the complete ordered lookup for the Admin selector. Changes are specified in the [category SDD](../../specs/catalog/admin-product-list/category-table-2026-10-19.md).
 
 Soft-deleted products leave the projection, so ordinary lists never show them. With `deleted=true` (Admin or Seo role only; Manager gets `403`) the list reads [deleted products](../../../../src/Modules/Catalog/Catalog.Application/Features/Products/Queries/GetAdminProductList/DeletedAdminProducts.cs) directly, newest deletion first. `PUT /api/admin/products/{id}/slug` (`CanManageSiteCatalog`: Admin or Seo) sets or regenerates the slug through the [slug command](../../../../src/Modules/Catalog/Catalog.Application/Features/Slugs/Commands/ChangeSlug/ChangeSlugHandler.cs); the old slug goes to history and the projection row follows.
+
+«Показувати на сайті» ([spec 014](../../specs/catalog/014-manual-site-visibility/README.md)): `Product.ExportToSiteOneC` keeps what 1C sends, `Product.SiteVisibility` the admin's choice (`AsOneC`, `Shown`, `Hidden`), and `Product.ExportToSite` is the result that every reader (public catalogue, models, sitemap, Merchant feed, admin counts and filters) uses; only the root computes it ([Product.SiteVisibility.cs](../../../../src/Modules/Catalog/Catalog.Domain/Products/Product.SiteVisibility.cs)). The 1C sync writes only the 1C value. `PUT /api/admin/products/{id}/site-visibility` (`CanManageSiteCatalog`) goes through the [command handler](../../../../src/Modules/Catalog/Catalog.Application/Features/Products/Commands/SetProductSiteVisibility/SetProductSiteVisibilityHandler.cs), which rebuilds the list projection and the site models when the result changes. Details return `exportToSiteOneC` and `siteVisibility`; site model product rows return `siteVisibility`.
 
 ## Code structure
 
@@ -25,8 +27,9 @@ src/
     │   │   ├── DeletedAdminProducts.cs  # Admin and Seo deleted list
     │   │   ├── GetAdminProductListHandler.cs  # use-case handler
     │   │   └── GetAllAdminProductsHandler.cs  # use-case handler
-    │   └── GetAdminDetail/GetAdminProductBySlugHandler.cs  # details by slug
-    └── Catalog.Domain/Entities/Product.cs  # domain model
+    │   ├── GetAdminDetail/GetAdminProductBySlugHandler.cs  # details by slug
+    │   └── Commands/SetProductSiteVisibility/  # «Показувати на сайті» (spec 014)
+    └── Catalog.Domain/Products/Product.cs, Product.SiteVisibility.cs  # domain model, 1C flag and manual choice
 ```
 
 ## Structure diagram
@@ -44,10 +47,10 @@ flowchart LR
 
 ## Tests
 
-[ApiContractTests.cs](../../../../tests/IntegrationTests/Platform/Api/ApiContractTests.cs) · [ProductMediaApiTests.cs](../../../../tests/IntegrationTests/Catalog/ProductMedia/ProductMediaApiTests.cs) (`withoutPhoto`, `hasStock`) · [CatalogStableUrlsApiTests.cs](../../../../tests/IntegrationTests/Catalog/Api/CatalogStableUrlsApiTests.cs)
+[ApiContractTests.cs](../../../../tests/IntegrationTests/Platform/Api/ApiContractTests.cs) · [ProductSiteVisibilityApiTests.cs](../../../../tests/IntegrationTests/Catalog/SiteModels/ProductSiteVisibilityApiTests.cs) · [ProductSiteVisibilityTests.cs](../../../../tests/UnitTests/Catalog/Products/ProductSiteVisibilityTests.cs) · [ProductMediaApiTests.cs](../../../../tests/IntegrationTests/Catalog/ProductMedia/ProductMediaApiTests.cs) (`withoutPhoto`, `hasStock`) · [CatalogStableUrlsApiTests.cs](../../../../tests/IntegrationTests/Catalog/Api/CatalogStableUrlsApiTests.cs)
 
 Focused run: `dotnet test tests/IntegrationTests/IntegrationTests.csproj --filter "FullyQualifiedName~CatalogStableUrlsApiTests|FullyQualifiedName~ProductMediaApiTests"`.
 
 ## Related sources
 
-[Contract](../../contracts/openapi.json) · [Product list SDD](../../specs/catalog/admin-product-list/README.md) · [Photo SDD (history, replaced by Media 001 stage 3)](../../specs/catalog/003-missing-product-photos/README.md) · [Product details SDD](../../specs/catalog/004-admin-product-detail/README.md) · [Stable URLs SDD](../../specs/catalog/005-stable-urls-and-category-content/README.md).
+[Contract](../../contracts/openapi.json) · [Product list SDD](../../specs/catalog/admin-product-list/README.md) · [Photo SDD (history, replaced by Media 001 stage 3)](../../specs/catalog/003-missing-product-photos/README.md) · [Product details SDD](../../specs/catalog/004-admin-product-detail/README.md) · [Stable URLs SDD](../../specs/catalog/005-stable-urls-and-category-content/README.md) · [Show on site by hand SDD](../../specs/catalog/014-manual-site-visibility/README.md).

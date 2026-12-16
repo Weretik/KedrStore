@@ -3171,6 +3171,80 @@
         }
       }
     },
+    "/api/admin/products/{id}/site-visibility": {
+      "put": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Choose whether a product is shown on the site",
+        "description": "asOneC follows the 1C flag; shown and hidden win over it, and the 1C sync keeps them. Repeating the same request changes nothing.",
+        "operationId": "setAdminProductSiteVisibility",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProductSiteVisibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductSiteVisibilityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/products/{id}/group": {
       "get": {
         "tags": [
@@ -13839,6 +13913,8 @@
           "isSale",
           "isNew",
           "exportToSite",
+          "exportToSiteOneC",
+          "siteVisibility",
           "price",
           "stock",
           "quantityInPack"
@@ -13882,6 +13958,12 @@
           },
           "exportToSite": {
             "type": "boolean"
+          },
+          "exportToSiteOneC": {
+            "type": "boolean"
+          },
+          "siteVisibility": {
+            "type": "string"
           },
           "price": {
             "type": [
@@ -18216,6 +18298,30 @@
           }
         }
       },
+      "ProductSiteVisibilityDto": {
+        "required": [
+          "productId",
+          "exportToSite",
+          "exportToSiteOneC",
+          "siteVisibility"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exportToSite": {
+            "type": "boolean"
+          },
+          "exportToSiteOneC": {
+            "type": "boolean"
+          },
+          "siteVisibility": {
+            "type": "string"
+          }
+        }
+      },
       "ProductSort": {
         "enum": [
           "IdAsc",
@@ -20316,6 +20422,17 @@
           }
         }
       },
+      "SetProductSiteVisibilityRequest": {
+        "required": [
+          "siteVisibility"
+        ],
+        "type": "object",
+        "properties": {
+          "siteVisibility": {
+            "type": "string"
+          }
+        }
+      },
       "SetSiteModelAxesRequest": {
         "type": "object",
         "properties": {
@@ -20761,6 +20878,7 @@
           "retailPrice",
           "inStock",
           "exportToSite",
+          "siteVisibility",
           "isMain",
           "values",
           "problems"
@@ -20792,6 +20910,9 @@
           },
           "exportToSite": {
             "type": "boolean"
+          },
+          "siteVisibility": {
+            "type": "string"
           },
           "isMain": {
             "type": "boolean"

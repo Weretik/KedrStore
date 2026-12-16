@@ -37,6 +37,7 @@ public sealed record SiteModelProductDto(
     decimal? RetailPrice,
     bool InStock,
     bool ExportToSite,
+    string SiteVisibility,
     bool IsMain,
     IReadOnlyList<SiteModelProductValueDto> Values,
     IReadOnlyList<string> Problems);
