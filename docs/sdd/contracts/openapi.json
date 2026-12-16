@@ -21522,17 +21522,13 @@
           }
         }
       },
-      "UploadSalesMonthResponse": {
+      "UploadedSalesMonth": {
         "required": [
           "month",
           "periodFrom",
           "periodTo",
           "replaced",
-          "lines",
-          "buyers",
-          "products",
-          "unlinkedProducts",
-          "unlinkedBuyers"
+          "lines"
         ],
         "type": "object",
         "properties": {
@@ -21550,6 +21546,29 @@
           },
           "replaced": {
             "type": "boolean"
+          },
+          "lines": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UploadSalesMonthResponse": {
+        "required": [
+          "months",
+          "lines",
+          "buyers",
+          "products",
+          "unlinkedProducts",
+          "unlinkedBuyers"
+        ],
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedSalesMonth"
+            }
           },
           "lines": {
             "type": "integer",
