@@ -7,6 +7,7 @@ namespace Reports.Domain.Names;
 public readonly record struct ReportName
 {
     public const int MaxLength = 300;
+    private const int MaxUnitLength = 8;
 
     private ReportName(string text, string key)
     {
@@ -34,6 +35,20 @@ public readonly record struct ReportName
             return string.Empty;
         var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return string.Join(' ', words).ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// The key without a unit in brackets at the end, such as «(шт.)» or «(пара)», that the 1C report adds to product
+    /// names and Admin names may not have; a longer bracket is part of the name and stays.
+    /// </summary>
+    public static string WithoutUnit(string key)
+    {
+        if (!key.EndsWith(')'))
+            return key;
+        var open = key.LastIndexOf('(');
+        if (open <= 0 || key.Length - open - 2 > MaxUnitLength)
+            return key;
+        return key[..open].TrimEnd();
     }
 
     public static ReportName FromStorage(string text, string key) => new(text, key);

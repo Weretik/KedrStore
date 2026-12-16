@@ -28,19 +28,22 @@ public sealed class AutoLinker(
         return missing.Count - created.Count;
     }
 
-    /// <summary>The automatic links for <paramref name="names"/>: a key shared by two records links nothing.</summary>
+    /// <summary>
+    /// The automatic links for <paramref name="names"/>: the exact key first, then both names without their unit;
+    /// a key shared by two records links nothing.
+    /// </summary>
     public static IReadOnlyList<NameLink> Match(NameLinkKind kind, IEnumerable<ReportName> names,
         IEnumerable<Abstractions.Directory.DirectoryEntry> entries, DateTimeOffset now)
     {
-        var byKey = entries
-            .GroupBy(entry => ReportName.KeyOf(entry.Name))
-            .Where(group => group.Key.Length > 0 && group.Count() == 1)
-            .ToDictionary(group => group.Key, group => group.Single());
+        var list = entries.ToList();
+        var byKey = UniqueBy(list, entry => ReportName.KeyOf(entry.Name));
+        var byKeyWithoutUnit = UniqueBy(list, entry => ReportName.WithoutUnit(ReportName.KeyOf(entry.Name)));
 
         var created = new List<NameLink>();
         foreach (var name in names)
         {
-            if (!byKey.TryGetValue(name.Key, out var entry))
+            if (!byKey.TryGetValue(name.Key, out var entry)
+                && !byKeyWithoutUnit.TryGetValue(ReportName.WithoutUnit(name.Key), out entry))
                 continue;
             var target = LinkTarget.Create(entry.Code, entry.Name);
             if (target.IsFailure)
@@ -52,4 +55,11 @@ public sealed class AutoLinker(
 
         return created;
     }
+
+    private static Dictionary<string, Abstractions.Directory.DirectoryEntry> UniqueBy(
+        IEnumerable<Abstractions.Directory.DirectoryEntry> entries,
+        Func<Abstractions.Directory.DirectoryEntry, string> key) =>
+        entries.GroupBy(key)
+            .Where(group => group.Key.Length > 0 && group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
 }

@@ -12,7 +12,8 @@ internal static class LinkAdminNameEndpoint
             .WithDescription("Kept for every month and wins over the automatic link; the same call changes a link. 404 when the name is not in the reports or no record has the code.")
             .Produces<LinkNameResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static async Task<IResult> Handle([FromBody] LinkAdminNameRequest request, ISender sender,
         HttpContext http, CancellationToken cancellationToken)

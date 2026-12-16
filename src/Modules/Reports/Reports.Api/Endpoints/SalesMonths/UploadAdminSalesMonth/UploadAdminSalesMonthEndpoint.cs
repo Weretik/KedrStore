@@ -19,6 +19,7 @@ internal static class UploadAdminSalesMonthEndpoint
             .Produces<UploadSalesMonthResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status413PayloadTooLarge);
 
     /// <summary>A missing file becomes null, which the validator answers with 400.</summary>

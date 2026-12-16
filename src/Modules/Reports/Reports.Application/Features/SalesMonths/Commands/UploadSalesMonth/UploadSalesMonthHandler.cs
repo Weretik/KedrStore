@@ -14,6 +14,8 @@ public sealed class UploadSalesMonthHandler(
     TimeProvider clock)
     : ICommandHandler<UploadSalesMonthCommand, Result<UploadSalesMonthResponse>>
 {
+    public const string BusyMessage = "Цей місяць саме завантажується. Спробуйте ще раз за хвилину.";
+
     public async ValueTask<Result<UploadSalesMonthResponse>> Handle(UploadSalesMonthCommand command,
         CancellationToken cancellationToken)
     {
@@ -56,7 +58,15 @@ public sealed class UploadSalesMonthHandler(
         var unlinkedProducts = await linker.LinkAsync(NameLinkKind.Product, products, now, cancellationToken);
         var unlinkedBuyers = await linker.LinkAsync(NameLinkKind.Buyer, buyers, now, cancellationToken);
 
-        await months.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await months.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Two uploads of one month at once: the unique month or link index, or the replaced lines, stop the second.
+            return Result<UploadSalesMonthResponse>.Conflict(BusyMessage);
+        }
 
         return Result.Success(new UploadSalesMonthResponse(
             month.Month, month.PeriodFrom, month.PeriodTo, existing is not null, month.Lines.Count,

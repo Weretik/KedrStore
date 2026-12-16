@@ -48,7 +48,17 @@ public sealed class LinkNameHandler(
             link.LinkByHand(target.Value, now);
         }
 
-        await links.SaveChangesAsync(cancellationToken);
-        return Result.Success(new LinkNameResponse(link.Kind == NameLinkKind.Product ? "product" : "buyer", link.NameKey, link.TargetCode, link.TargetName));
+        try
+        {
+            await links.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // An upload linked the same name at the same moment (unique kind and name key).
+            return Result<LinkNameResponse>.Conflict("Цю назву щойно зв'язано. Оновіть сторінку.");
+        }
+
+        return Result.Success(new LinkNameResponse(link.Kind == NameLinkKind.Product ? "product" : "buyer",
+            link.NameKey, link.TargetCode, link.TargetName));
     }
 }
