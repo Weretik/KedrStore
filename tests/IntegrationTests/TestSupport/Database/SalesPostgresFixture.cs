@@ -1,6 +1,7 @@
 using DotNet.Testcontainers.Builders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Reports.Infrastructure.Persistence;
 using Sales.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 
@@ -29,8 +30,7 @@ public sealed class SalesPostgresFixture : IAsyncLifetime
         _externalConnectionString = Environment.GetEnvironmentVariable(ExternalConnectionStringEnvironmentVariable);
         if (!string.IsNullOrWhiteSpace(_externalConnectionString))
         {
-            await using var externalDb = CreateContext();
-            await externalDb.Database.MigrateAsync();
+            await MigrateAsync();
             return;
         }
 
@@ -43,8 +43,7 @@ public sealed class SalesPostgresFixture : IAsyncLifetime
                 .Build();
 
             await _container.StartAsync();
-            await using var db = CreateContext();
-            await db.Database.MigrateAsync();
+            await MigrateAsync();
         }
         catch (DockerUnavailableException exception)
         {
@@ -58,6 +57,18 @@ public sealed class SalesPostgresFixture : IAsyncLifetime
                 _container = null;
             }
         }
+    }
+
+    // The whole host runs on this database, and its outbox dispatcher reads every module's outbox table: Sales and Reports.
+    private async Task MigrateAsync()
+    {
+        await using (var sales = CreateContext())
+            await sales.Database.MigrateAsync();
+
+        var reportsOptions = new DbContextOptionsBuilder<ReportsDbContext>();
+        ReportsDbContext.Configure(reportsOptions, ConnectionString);
+        await using var reports = new ReportsDbContext(reportsOptions.Options);
+        await reports.Database.MigrateAsync();
     }
 
     public SalesDbContext CreateContext(params IInterceptor[] interceptors)
