@@ -47,6 +47,10 @@ See the feature card's “Code structure” section for actual file paths and ro
 
 - [Staff tasks and the activity log](work/staff-work.md) — own board «Мої задачі», a task from the administrator, the automatic change log, and the work report.
 
+## Reports
+
+- [Sales analysis](reports/sales-analysis.md) — upload of the 1C sales report by month, «Продажі по місяцях», «Провисання та понаднормові продажі», and linking report names with Admin products and clients.
+
 ## Scheduling
 
 - [Background tasks «Фонові задачі»](platform/background-tasks.md) — one scheduler tick, schedules in the database, last results and «Запустити зараз» for Admin.

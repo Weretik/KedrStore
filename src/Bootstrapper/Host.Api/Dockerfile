@@ -68,6 +68,12 @@ COPY ["src/Modules/Scheduling/Scheduling.Application/Scheduling.Application.cspr
 COPY ["src/Modules/Scheduling/Scheduling.Contracts/Scheduling.Contracts.csproj", "src/Modules/Scheduling/Scheduling.Contracts/"]
 COPY ["src/Modules/Scheduling/Scheduling.Domain/Scheduling.Domain.csproj", "src/Modules/Scheduling/Scheduling.Domain/"]
 COPY ["src/Modules/Scheduling/Scheduling.Infrastructure/Scheduling.Infrastructure.csproj", "src/Modules/Scheduling/Scheduling.Infrastructure/"]
+COPY ["src/Modules/Reports/Reports.Api/Reports.Api.csproj", "src/Modules/Reports/Reports.Api/"]
+COPY ["src/Modules/Reports/Reports.Application/Reports.Application.csproj", "src/Modules/Reports/Reports.Application/"]
+COPY ["src/Modules/Reports/Reports.Contracts/Reports.Contracts.csproj", "src/Modules/Reports/Reports.Contracts/"]
+COPY ["src/Modules/Reports/Reports.Domain/Reports.Domain.csproj", "src/Modules/Reports/Reports.Domain/"]
+COPY ["src/Modules/Reports/Reports.Infrastructure/Reports.Infrastructure.csproj", "src/Modules/Reports/Reports.Infrastructure/"]
+COPY ["src/Modules/Sales/Sales.Contracts/Sales.Contracts.csproj", "src/Modules/Sales/Sales.Contracts/"]
 
 RUN dotnet restore "src/Bootstrapper/Host.Api/Host.Api.csproj"
 

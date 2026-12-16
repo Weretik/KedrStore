@@ -12,7 +12,7 @@ namespace ArchitectureTests.Layers;
 public sealed class AggregateRootTests
 {
     private static readonly string[] BusinessDomains =
-        ["Catalog.Domain", "Content.Domain", "Media.Domain", "Sales.Domain", "Scheduling.Domain", "Work.Domain"];
+        ["Catalog.Domain", "Content.Domain", "Media.Domain", "Reports.Domain", "Sales.Domain", "Scheduling.Domain", "Work.Domain"];
 
     private static readonly Type[] Roots = BusinessDomains.Select(Assembly.Load)
         .SelectMany(assembly => assembly.GetTypes())

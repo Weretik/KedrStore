@@ -1,0 +1,52 @@
+namespace Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
+
+public enum TrendKind
+{
+    Normal,
+    Sagging,
+    OverNorm,
+    Rare,
+}
+
+/// <param name="Usual">The average of the earlier months, scaled to this month's period.</param>
+/// <param name="DifferencePercent">Null when the usual value is zero.</param>
+public sealed record Trend(TrendKind Kind, decimal Usual, decimal Current, decimal Difference,
+    decimal? DifferencePercent, int MonthsSold);
+
+/// <summary>R-6: how one product of one month compares with its earlier months.</summary>
+public static class DeviationRules
+{
+    /// <summary>At most this many stored months before the chosen one make «зазвичай».</summary>
+    public const int ComparedMonths = 12;
+
+    /// <param name="previous">One value per earlier stored month, zero when nothing sold, each scaled to a whole month.</param>
+    /// <param name="current">This month's value as the report has it.</param>
+    /// <param name="share">This month's period as a part of the month: 16 of 31 days is 16/31.</param>
+    public static Trend Evaluate(IReadOnlyList<decimal> previous, decimal current, decimal share, int thresholdPercent)
+    {
+        var sold = previous.Count(value => value != 0m);
+        var usual = previous.Count == 0 ? 0m : Math.Round(previous.Average() * share, 2);
+        var difference = current - usual;
+        decimal? percent = usual == 0m ? null : Math.Round(difference / usual * 100m, 1);
+
+        var kind = TrendKind.Rare;
+        if (IsRegular(previous.Count, sold) && usual > 0m)
+        {
+            var threshold = thresholdPercent / 100m;
+            kind = current <= usual * (1m - threshold) ? TrendKind.Sagging
+                : current >= usual * (1m + threshold) ? TrendKind.OverNorm
+                : TrendKind.Normal;
+        }
+
+        return new Trend(kind, usual, current, difference, percent, sold);
+    }
+
+    /// <summary>Sold in at least half of the earlier months, and in at least two of them.</summary>
+    public static bool IsRegular(int months, int monthsSold) => monthsSold >= 2 && monthsSold * 2 >= months;
+
+    /// <summary>A month's value as if its period were the whole month.</summary>
+    public static decimal ToWholeMonth(decimal value, ReportPeriod period) =>
+        period.IsWholeMonth ? value : value * period.DaysInMonth / period.Days;
+
+    public static decimal Share(ReportPeriod period) => (decimal)period.Days / period.DaysInMonth;
+}

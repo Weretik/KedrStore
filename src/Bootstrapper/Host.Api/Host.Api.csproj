@@ -39,6 +39,7 @@
       <ProjectReference Include="..\..\Modules\Work\Work.Api\Work.Api.csproj" />
       <ProjectReference Include="..\..\Modules\Scheduling\Scheduling.Api\Scheduling.Api.csproj" />
       <ProjectReference Include="..\..\BuildingBlocks\BuildingBlocks.Infrastructure\BuildingBlocks.Infrastructure.csproj" />
+      <ProjectReference Include="..\..\Modules\Reports\Reports.Api\Reports.Api.csproj" />
     </ItemGroup>
 
     <!-- The SDK regenerates the document only when Host.Api.dll changes, but endpoints live in the module assemblies. -->

@@ -1,0 +1,165 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using IntegrationTests.TestSupport.Api;
+
+namespace IntegrationTests.Reports;
+
+/// <summary>Spec reports/001 over HTTP on in-memory stores: upload, replace, by-month, deviations, name links.</summary>
+public sealed class ReportsApiTests
+{
+    private const string Base = "/api/admin/reports/sales";
+    private const string Lock = "CLASS Замок висячий KOS 50 (шт.)";
+    private const string Cylinder = "KEDR  циліндр ZINK M60 ZN (30*30) (шт.)";
+    private const string Rare = "Рідкісна ручка (шт.)";
+
+    [Theory]
+    [InlineData(null, HttpStatusCode.Unauthorized)]
+    [InlineData("Manager", HttpStatusCode.Forbidden)]
+    [InlineData("Admin", HttpStatusCode.OK)]
+    public async Task Reports_AreForTheAdministrator(string? role, HttpStatusCode expected)
+    {
+        using var factory = ReportsTestHost.Create();
+        using var client = role is null ? factory.CreateClient() : factory.CreateClientWithRole(role);
+
+        Assert.Equal(expected, (await client.GetAsync($"{Base}/months")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Upload_StoresMonth_ReplacesItAgain_AndRefusesBadFiles()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+
+        var first = await Upload(admin, "За период с 01.11.26 по 30.11.26",
+            ("ОРІОН ТОВ", [(Lock, "3.000    .", "6.99 USD    ."), (Cylinder, "6.000    .", "19.46 USD    .")]));
+        Assert.False(first.GetProperty("replaced").GetBoolean());
+        Assert.Equal(2, first.GetProperty("lines").GetInt32());
+        Assert.Equal("2026-11-01", first.GetProperty("month").GetString());
+
+        var again = await Upload(admin, "За период с 01.11.26 по 30.11.26",
+            ("ОРІОН ТОВ", [(Lock, "5.000    .", "1'453.50 USD    .")]));
+        Assert.True(again.GetProperty("replaced").GetBoolean());
+        Assert.Equal(1, again.GetProperty("lines").GetInt32());
+
+        var months = Json(await admin.GetStringAsync($"{Base}/months"));
+        Assert.Equal(1, months.GetArrayLength());
+        Assert.Equal(1, months[0].GetProperty("lines").GetInt32());
+
+        using var notExcel = await admin.PostAsync($"{Base}/months",
+            ReportsTestHost.File("не таблиця"u8.ToArray(), "x.xlsx"));
+        Assert.Equal(HttpStatusCode.BadRequest, notExcel.StatusCode);
+        using var noPeriod = await admin.PostAsync($"{Base}/months",
+            ReportsTestHost.Report("Без періоду", ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD")])));
+        Assert.Equal(HttpStatusCode.BadRequest, noPeriod.StatusCode);
+        Assert.Contains("періоду", await noPeriod.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task ByMonth_SumsProductsOverBuyers_AndFiltersByBuyer()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+        await Upload(admin, "За период с 01.10.26 по 31.10.26", ("ОРІОН ТОВ", [(Lock, "2.000 .", "4.66 USD .")]));
+        await Upload(admin, "За период с 01.11.26 по 30.11.26",
+            ("ОРІОН ТОВ", [(Lock, "3.000 .", "6.99 USD .")]),
+            ("Клієнт Два", [(Lock, "1.000 .", "2.33 USD ."), (Cylinder, "1.000 .", "3.24 USD .")]));
+
+        var all = Json(await admin.GetStringAsync($"{Base}/by-month"));
+        Assert.Equal(2, all.GetProperty("months").GetArrayLength());
+        Assert.Equal(2, all.GetProperty("totalProducts").GetInt32());
+        var lockRow = all.GetProperty("products")[0];
+        Assert.Equal(Lock, lockRow.GetProperty("productName").GetString());
+        Assert.Equal("101", lockRow.GetProperty("productCode").GetString());
+        Assert.Equal(6m, lockRow.GetProperty("totalQuantity").GetDecimal());
+        Assert.Equal(4m, lockRow.GetProperty("months")[1].GetProperty("quantity").GetDecimal());
+        Assert.Equal("USD", lockRow.GetProperty("totalTurnover")[0].GetProperty("currency").GetString());
+
+        var buyers = Json(await admin.GetStringAsync($"{Base}/buyers"));
+        Assert.Equal(2, buyers.GetArrayLength());
+        var key = buyers.EnumerateArray().Single(buyer => buyer.GetProperty("name").GetString() == "Клієнт Два")
+            .GetProperty("key").GetString();
+        var two = Json(await admin.GetStringAsync($"{Base}/by-month?buyer={Uri.EscapeDataString(key!)}"));
+        Assert.Equal(2, two.GetProperty("totalProducts").GetInt32());
+        Assert.Equal(1m, two.GetProperty("products")[0].GetProperty("totalQuantity").GetDecimal());
+
+        var search = Json(await admin.GetStringAsync($"{Base}/by-month?product={Uri.EscapeDataString("ЦИЛІНДР zink")}"));
+        Assert.Equal(Cylinder, Assert.Single(search.GetProperty("products").EnumerateArray())
+            .GetProperty("productName").GetString());
+    }
+
+    [Fact]
+    public async Task Deviations_CompareMonthWithUsual_AndListRareApart()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+        foreach (var period in new[] { "01.08.26 по 31.08.26", "01.09.26 по 30.09.26", "01.10.26 по 31.10.26" })
+            await Upload(admin, $"За период с {period}",
+                ("ОРІОН ТОВ", [(Lock, "10.000 .", "20 USD ."), (Cylinder, "10.000 .", "30 USD .")]));
+        await Upload(admin, "За период с 01.11.26 по 30.11.26",
+            ("ОРІОН ТОВ", [(Lock, "5.000 .", "10 USD ."), (Cylinder, "20.000 .", "60 USD ."), (Rare, "1.000 .", "9 USD .")]));
+
+        var report = Json(await admin.GetStringAsync($"{Base}/deviations?month=2026-11-15"));
+        Assert.Equal(3, report.GetProperty("comparedMonths").GetArrayLength());
+        var sagging = Assert.Single(report.GetProperty("sagging").EnumerateArray());
+        Assert.Equal(Lock, sagging.GetProperty("productName").GetString());
+        Assert.Equal(10m, sagging.GetProperty("usual").GetDecimal());
+        Assert.Equal(-5m, sagging.GetProperty("difference").GetDecimal());
+        Assert.Equal(Cylinder, Assert.Single(report.GetProperty("overNorm").EnumerateArray())
+            .GetProperty("productName").GetString());
+        Assert.Equal(Rare, Assert.Single(report.GetProperty("rare").EnumerateArray())
+            .GetProperty("productName").GetString());
+
+        var loose = Json(await admin.GetStringAsync($"{Base}/deviations?month=2026-11-01&threshold=60&measure=turnover"));
+        Assert.Equal(0, loose.GetProperty("sagging").GetArrayLength());
+        Assert.Equal("USD", loose.GetProperty("overNorm")[0].GetProperty("currency").GetString());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Base}/deviations?month=2025-01-01")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await admin.GetAsync($"{Base}/deviations?month=2026-11-01&threshold=1")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Names_LinkThemselvesByName_AndTheRestByHand()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+        var upload = await Upload(admin, "За период с 01.11.26 по 30.11.26",
+            ("орІон  тов", [(Lock, "1.000 .", "1 USD ."), (Rare, "1.000 .", "1 USD .")]),
+            ("Невідомий покупець", [(Cylinder, "1.000 .", "1 USD .")]));
+        Assert.Equal(1, upload.GetProperty("unlinkedProducts").GetInt32());
+        Assert.Equal(1, upload.GetProperty("unlinkedBuyers").GetInt32());
+
+        var unlinked = Json(await admin.GetStringAsync($"{Base}/name-links?kind=product"));
+        Assert.Equal(Rare, Assert.Single(unlinked.GetProperty("items").EnumerateArray()).GetProperty("name").GetString());
+        var buyers = Json(await admin.GetStringAsync($"{Base}/name-links?kind=buyer&onlyUnlinked=false"));
+        Assert.Equal(2, buyers.GetProperty("total").GetInt32());
+
+        var candidates = Json(await admin.GetStringAsync($"{Base}/name-links/candidates?kind=product&search=103"));
+        Assert.Equal("Інший товар (шт.)", candidates[0].GetProperty("name").GetString());
+
+        using var linked = await admin.PutAsJsonAsync($"{Base}/name-links",
+            new { kind = "product", name = Rare, targetCode = "103" });
+        Assert.Equal(HttpStatusCode.OK, linked.StatusCode);
+        Assert.Equal(0, Json(await admin.GetStringAsync($"{Base}/name-links?kind=product"))
+            .GetProperty("total").GetInt32());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PutAsJsonAsync($"{Base}/name-links",
+            new { kind = "buyer", name = "Невідомий покупець", targetCode = "999" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PutAsJsonAsync($"{Base}/name-links",
+            new { kind = "buyer", name = "Немає у звітах", targetCode = "000002" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Base}/name-links",
+            new { kind = "shop", name = Rare, targetCode = "103" })).StatusCode);
+    }
+
+    private static async Task<JsonElement> Upload(HttpClient client, string period,
+        params (string Buyer, (string Name, string Quantity, string Turnover)[] Products)[] buyers)
+    {
+        using var response = await client.PostAsync($"{Base}/months", ReportsTestHost.Report(period, buyers));
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK, body);
+        return Json(body);
+    }
+
+    private static JsonElement Json(string body) => JsonDocument.Parse(body).RootElement.Clone();
+}

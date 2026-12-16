@@ -1,0 +1,14 @@
+global using Ardalis.Result;
+global using Ardalis.Specification.EntityFrameworkCore;
+global using BuildingBlocks.Domain.Abstractions;
+global using BuildingBlocks.Domain.Monetary;
+global using BuildingBlocks.Infrastructure.Migrations;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Reports.Application.Abstractions.Persistence;
+global using Reports.Domain.NameLinks;
+global using Reports.Domain.SalesMonths;
+global using Reports.Domain.SalesMonths.Lines;
+global using Reports.Infrastructure.Persistence;

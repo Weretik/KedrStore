@@ -1,3 +1,4 @@
+using Sales.Contracts.Names;
 using BuildingBlocks.Application.Outbox;
 using Sales.Application.Abstractions.Customers;
 using Sales.Application.Abstractions.Orders;
@@ -69,6 +70,7 @@ public static class SalesInfrastructure
         services.AddScoped<IOrderNumberGenerator, OrderNumberGenerator>();
         services.AddScoped<IOrderReadService, OrderReadService>();
         services.AddScoped<ICustomerReadService, CustomerReadService>();
+        services.AddScoped<ICounterpartyNames, CounterpartyNames>();
         services.AddScoped<IOrderSyncStatusReader, OrderSyncStatusReader>();
         services.AddScoped<IOrderSyncRetryStore, OrderSyncRetryStore>();
         services.AddScoped<IOrderProductReader, OrderProductReader>();

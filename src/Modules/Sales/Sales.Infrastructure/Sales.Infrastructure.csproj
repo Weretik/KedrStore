@@ -7,6 +7,7 @@
       <ProjectReference Include="..\Sales.Application\Sales.Application.csproj" />
       <ProjectReference Include="..\Sales.Domain\Sales.Domain.csproj" />
       <ProjectReference Include="..\..\Identity\Identity.Contracts\Identity.Contracts.csproj" />
+      <ProjectReference Include="..\Sales.Contracts\Sales.Contracts.csproj" />
     </ItemGroup>
 
     <ItemGroup>

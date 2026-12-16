@@ -1,3 +1,5 @@
+using Catalog.Contracts.Names;
+using Catalog.Infrastructure.Contracts.Names;
 using Catalog.Contracts.Reference;
 using Catalog.Contracts.Sales;
 using Catalog.Infrastructure.Contracts.Sales;
@@ -52,6 +54,7 @@ public static class CatalogServicesExtension
     {
         services.AddScoped<ICatalogReferenceDataReader, CatalogReferenceDataReader>();
         services.AddScoped<ICatalogSalesReader, CatalogSalesReader>();
+        services.AddScoped<ICatalogProductNames, CatalogProductNames>();
 
         return services;
     }

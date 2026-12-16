@@ -99,6 +99,7 @@ flowchart LR
         media["<b>Media</b><br/>picture library on the CDN"]
         work["<b>Work</b><br/>staff tasks and change log"]
         scheduling["<b>Scheduling</b><br/>background tasks, tick"]
+        reports["<b>Reports</b><br/>sales analysis from 1C reports"]
     end
 
     bb["<b>BuildingBlocks</b><br/>Result mapping, Mediator behaviors,<br/>outbox, read cache (HybridCache, in memory),<br/>shared primitives"]
@@ -117,6 +118,9 @@ flowchart LR
     media -.->|"Identity.Contracts (policies)"| identity
     work -.->|"Identity.Contracts (policies)"| identity
     scheduling -.->|"Identity.Contracts (policies)"| identity
+    reports -->|"Catalog.Contracts (product names)"| catalog
+    reports -->|"Sales.Contracts (client names)"| sales
+    reports -.->|"Identity.Contracts (policies)"| identity
     compose -->|"Scheduling.Contracts (run journal)"| scheduling
     media -.->|"Media.Contracts listener: file changes"| catalog
     onec ==>|"ACL Integrations/OneC: products, prices, stock"| catalog

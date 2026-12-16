@@ -1,0 +1,13 @@
+global using Ardalis.Result;
+global using Ardalis.Specification;
+global using BuildingBlocks.Application.Results;
+global using BuildingBlocks.Domain.Monetary;
+global using BuildingBlocks.Domain.Results;
+global using FluentValidation;
+global using Mediator;
+global using Microsoft.EntityFrameworkCore;
+global using Reports.Application.Abstractions.Persistence;
+global using Reports.Domain.NameLinks;
+global using Reports.Domain.Names;
+global using Reports.Domain.SalesMonths;
+global using Reports.Domain.SalesMonths.Lines;

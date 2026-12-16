@@ -1,3 +1,4 @@
+using Reports.Application;
 using BuildingBlocks.Application;
 using BuildingBlocks.Application.Behaviors;
 using BuildingBlocks.Application.Validation;
@@ -29,6 +30,7 @@ public static class MediatorRegistrationExtensions
                 typeof(MediaApplicationAssemblyMarker).Assembly,
                 typeof(WorkApplicationAssemblyMarker).Assembly,
                 typeof(SchedulingApplicationAssemblyMarker).Assembly,
+                typeof(ReportsApplicationAssemblyMarker).Assembly,
                 typeof(ApplicationAssemblyMarker).Assembly
             ];
 

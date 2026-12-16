@@ -1,3 +1,4 @@
+using Reports.Infrastructure.Persistence;
 using Catalog.Infrastructure.Persistence;
 using Content.Infrastructure.Persistence;
 using Identity.Infrastructure.Persistence;
@@ -19,7 +20,7 @@ public sealed class ModuleDataIsolationTests
 {
     private static readonly string[] SharedNamespaces = ["BuildingBlocks", "Microsoft", "System"];
 
-    public static TheoryData<string> Contexts => new() { "Catalog", "Content", "Identity", "Media", "Sales", "Scheduling", "Work" };
+    public static TheoryData<string> Contexts => new() { "Catalog", "Content", "Identity", "Media", "Reports", "Sales", "Scheduling", "Work" };
 
     [Theory]
     [MemberData(nameof(Contexts))]
@@ -75,6 +76,7 @@ public sealed class ModuleDataIsolationTests
         "Media" => new MediaDbContext(Options<MediaDbContext>()),
         "Sales" => new SalesDbContext(Options<SalesDbContext>()),
         "Work" => new WorkDbContext(Options<WorkDbContext>()),
+        "Reports" => new ReportsDbContext(Options<ReportsDbContext>()),
         "Scheduling" => new SchedulingDbContext(Options<SchedulingDbContext>()),
         _ => throw new ArgumentOutOfRangeException(nameof(module), module, null),
     };
