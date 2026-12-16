@@ -12,7 +12,8 @@ public sealed class RepositorySaveTests
 {
     private static readonly string[] InfrastructureAssemblies =
         ["Catalog.Infrastructure", "Content.Infrastructure", "Identity.Infrastructure", "Media.Infrastructure",
-            "Sales.Infrastructure", "Work.Infrastructure", "Scheduling.Infrastructure"];
+            "Sales.Infrastructure", "Work.Infrastructure", "Scheduling.Infrastructure",
+            "Reports.Infrastructure"];
 
     [Fact]
     public void Every_repository_records_changes_without_saving()

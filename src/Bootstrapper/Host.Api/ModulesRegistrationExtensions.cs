@@ -8,6 +8,7 @@ using Media.Api.DependencyInjection;
 using Sales.Api.DependencyInjection;
 using Scheduling.Api.DependencyInjection;
 using Work.Api.DependencyInjection;
+using Reports.Api.DependencyInjection;
 namespace Host.Api;
 
 /// <summary>The list of modules. Each module registers its own layers in Add&lt;Module&gt;Module().</summary>
@@ -28,6 +29,7 @@ public static class ModuleRegistrationsExtensions
         services.AddMediaModule(configuration);
         services.AddWorkModule(configuration);
         services.AddSchedulingModule(configuration);
+        services.AddReportsModule(configuration);
 
         return services;
     }

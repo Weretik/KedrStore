@@ -35,6 +35,7 @@
       <ProjectReference Include="..\..\src\Modules\Content\Content.Infrastructure\Content.Infrastructure.csproj" />
       <ProjectReference Include="..\..\src\Modules\Media\Media.Infrastructure\Media.Infrastructure.csproj" />
       <ProjectReference Include="..\..\src\Modules\Work\Work.Infrastructure\Work.Infrastructure.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Reports\Reports.Infrastructure\Reports.Infrastructure.csproj" />
     </ItemGroup>
 
     <ItemGroup>

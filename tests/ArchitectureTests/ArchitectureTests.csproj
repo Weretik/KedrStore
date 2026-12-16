@@ -49,6 +49,10 @@
       <ProjectReference Include="..\..\src\Modules\Sales\Sales.Api\Sales.Api.csproj" />
       <ProjectReference Include="..\..\src\Modules\Work\Work.Api\Work.Api.csproj" />
       <ProjectReference Include="..\..\src\Modules\Scheduling\Scheduling.Api\Scheduling.Api.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Reports\Reports.Domain\Reports.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Reports\Reports.Application\Reports.Application.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Reports\Reports.Infrastructure\Reports.Infrastructure.csproj" />
+      <ProjectReference Include="..\..\src\Modules\Reports\Reports.Api\Reports.Api.csproj" />
     </ItemGroup>
 
     <ItemGroup>

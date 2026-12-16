@@ -5,7 +5,7 @@ namespace ArchitectureTests.Modules;
 public sealed class ProjectModuleIsolationTests
 {
     private static readonly RepositoryProjectGraph Graph = RepositoryProjectGraph.Load();
-    private static readonly string[] BusinessModules = ["Catalog", "Content", "Identity", "Media", "Sales", "Scheduling", "Work"];
+    private static readonly string[] BusinessModules = ["Catalog", "Content", "Identity", "Media", "Reports", "Sales", "Scheduling", "Work"];
 
     [Fact]
     public void DomainAndApplicationProjects_DoNotReferenceAnotherBusinessModule()

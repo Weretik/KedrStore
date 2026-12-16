@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Sales.Infrastructure.DependencyInjection;
 using Scheduling.Infrastructure.DependencyInjection;
 using Work.Infrastructure.DependencyInjection;
+using Reports.Infrastructure.DependencyInjection;
 
 namespace Host.Jobs;
 
@@ -30,6 +31,7 @@ public static class JobsHostServicesExtensions
         services.AddMediaInfrastructure(configuration);
         services.AddWorkInfrastructure(configuration);
         services.AddSchedulingInfrastructure(configuration);
+        services.AddReportsInfrastructure(configuration);
 
         services.AddOneCIntegrationServices();
         services.AddCatalogIntegrationOneCServices(configuration);

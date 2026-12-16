@@ -11937,6 +11937,457 @@
           }
         }
       }
+    },
+    "/api/admin/reports/sales/months": {
+      "post": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Store one month of the 1C sales report «Покупатель - Товар»",
+        "description": "Multipart `file` (.xlsx up to 10 MB): the 1C report or a tab of the «Sale Kedr» spreadsheet downloaded as .xlsx. The period in the first rows gives the month; a month already stored is replaced. New product and buyer names are linked with the Admin products and clients whose name matches.",
+        "operationId": "uploadAdminSalesMonth",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSalesMonthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Uploaded months of the sales report, newest first",
+        "operationId": "getAdminSalesMonths",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalesMonthDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/by-month": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Quantity and turnover of products by month",
+        "description": "`product`: words of the product name, all must match. `buyer`: a buyer key from `GET buyers`. Products by total turnover, `pageSize` up to 100 (default 50). Turnover is summed per currency.",
+        "operationId": "getAdminSalesByMonth",
+        "parameters": [
+          {
+            "name": "product",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "buyer",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesByMonthDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/buyers": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Buyers of the uploaded reports, for the buyer filter",
+        "operationId": "getAdminSalesBuyers",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalesBuyerDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/deviations": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Products that sag or sell over the norm in a month",
+        "description": "`month`: any day of a stored month. `threshold`: percent, 5–300 (default 30). `measure`: `quantity` (default) or `turnover`. «Usual» is the average of up to 12 stored months before it, scaled to the month's period; new and rare products are listed apart.",
+        "operationId": "getAdminSalesDeviations",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "threshold",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "measure",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesDeviationsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/name-links": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Product or buyer names of the reports with their links",
+        "description": "`kind`: `product` or `buyer`. `onlyUnlinked` (default true) lists names without a link. Names used in more lines first; `pageSize` up to 100.",
+        "operationId": "getAdminNameLinks",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "onlyUnlinked",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NameLinksPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Link a report name with an Admin product or client",
+        "description": "Kept for every month and wins over the automatic link; the same call changes a link. 404 when the name is not in the reports or no record has the code.",
+        "operationId": "linkAdminName",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkAdminNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkNameResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/name-links/candidates": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Admin products or clients a report name can be linked with",
+        "description": "`kind`: `product` or `buyer`; `search`: words of the name or the 1C code.",
+        "operationId": "getAdminLinkCandidates",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkCandidateDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -15510,6 +15961,22 @@
           }
         }
       },
+      "CurrencyAmountDto": {
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "CustomerSnapshotDto": {
         "required": [
           "counterpartyId",
@@ -15681,6 +16148,63 @@
             "$ref": "#/components/schemas/AdminUnresolvedCodeDto"
           },
           "valuesConfirmed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DeviationRowDto": {
+        "required": [
+          "productKey",
+          "productName",
+          "productCode",
+          "currency",
+          "usual",
+          "current",
+          "difference",
+          "differencePercent",
+          "monthsSold"
+        ],
+        "type": "object",
+        "properties": {
+          "productKey": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "productCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usual": {
+            "type": "number",
+            "format": "double"
+          },
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double"
+          },
+          "differencePercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "monthsSold": {
             "type": "integer",
             "format": "int32"
           }
@@ -16574,6 +17098,72 @@
           }
         }
       },
+      "LinkAdminNameRequest": {
+        "required": [
+          "kind",
+          "name",
+          "targetCode"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LinkCandidateDto": {
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "LinkNameResponse": {
+        "required": [
+          "kind",
+          "nameKey",
+          "targetCode",
+          "targetName"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "nameKey": {
+            "type": "string"
+          },
+          "targetCode": {
+            "type": "string"
+          },
+          "targetName": {
+            "type": "string"
+          }
+        }
+      },
       "MediaFileItem": {
         "required": [
           "id",
@@ -16768,6 +17358,30 @@
           }
         }
       },
+      "MonthSalesDto": {
+        "required": [
+          "month",
+          "quantity",
+          "turnover"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "turnover": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyAmountDto"
+            }
+          }
+        }
+      },
       "MoveCategoryRequest": {
         "required": [
           "parentId"
@@ -16813,6 +17427,73 @@
         "type": "object",
         "properties": {
           "moved": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "NameLinkRowDto": {
+        "required": [
+          "key",
+          "name",
+          "lines",
+          "targetCode",
+          "targetName",
+          "isManual"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "targetCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isManual": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NameLinksPageDto": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NameLinkRowDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
             "type": "integer",
             "format": "int32"
           }
@@ -17491,6 +18172,47 @@
           },
           "fileName": {
             "type": "string"
+          }
+        }
+      },
+      "ProductSalesRowDto": {
+        "required": [
+          "productKey",
+          "productName",
+          "productCode",
+          "months",
+          "totalQuantity",
+          "totalTurnover"
+        ],
+        "type": "object",
+        "properties": {
+          "productKey": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "productCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthSalesDto"
+            }
+          },
+          "totalQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalTurnover": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyAmountDto"
+            }
           }
         }
       },
@@ -18571,6 +19293,167 @@
           },
           "syncStatus": {
             "type": "string"
+          }
+        }
+      },
+      "SalesBuyerDto": {
+        "required": [
+          "key",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SalesByMonthDto": {
+        "required": [
+          "months",
+          "products",
+          "page",
+          "pageSize",
+          "totalProducts"
+        ],
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSalesRowDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalProducts": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SalesDeviationsDto": {
+        "required": [
+          "month",
+          "periodFrom",
+          "periodTo",
+          "isWholeMonth",
+          "comparedMonths",
+          "threshold",
+          "measure",
+          "sagging",
+          "overNorm",
+          "rare",
+          "rareTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "isWholeMonth": {
+            "type": "boolean"
+          },
+          "comparedMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "threshold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "measure": {
+            "type": "string"
+          },
+          "sagging": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviationRowDto"
+            }
+          },
+          "overNorm": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviationRowDto"
+            }
+          },
+          "rare": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviationRowDto"
+            }
+          },
+          "rareTotal": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SalesMonthDto": {
+        "required": [
+          "month",
+          "periodFrom",
+          "periodTo",
+          "isWholeMonth",
+          "sourceName",
+          "uploadedAt",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "isWholeMonth": {
+            "type": "boolean"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -20498,6 +21381,57 @@
           }
         }
       },
+      "UploadSalesMonthResponse": {
+        "required": [
+          "month",
+          "periodFrom",
+          "periodTo",
+          "replaced",
+          "lines",
+          "buyers",
+          "products",
+          "unlinkedProducts",
+          "unlinkedBuyers"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "replaced": {
+            "type": "boolean"
+          },
+          "lines": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "buyers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "products": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unlinkedProducts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unlinkedBuyers": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ValidationError": {
         "required": [
           "identifier",
@@ -22046,6 +22980,9 @@
     },
     {
       "name": "AdminScheduledTasks"
+    },
+    {
+      "name": "AdminReports"
     }
   ]
 }

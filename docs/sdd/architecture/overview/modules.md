@@ -8,7 +8,7 @@ Layers: Catalog.Api, Catalog.Application, Catalog.Contracts, Catalog.Domain, Cat
 
 Aggregates (root → children): `Product` → translations; `ProductCategory`; `ProductGroup` (site model) → axes; `CatalogAttribute` → values; `AttributeAlias` → category values and meanings; `PriceType`. Own records edited on their own: `ProductPrice`, `CategoryContent`, `ProductGroupText`, `ProductGroupMember`, `CategoryAttribute`, `ProductAttributeValue`, `ProductAttributeReview`; append-only log: `SlugHistoryEntry`.
 
-`Catalog.Contracts` offers `ICatalogProductListReader`, `ICatalogSalesReader`, `ICatalogReferenceDataReader`, pricing options, and API DTOs; Catalog.Infrastructure implements them (`AddCatalogContracts()`).
+`Catalog.Contracts` offers `ICatalogProductListReader`, `ICatalogSalesReader`, `ICatalogReferenceDataReader`, `ICatalogProductNames` (product codes and names for Reports), pricing options, and API DTOs; Catalog.Infrastructure implements them (`AddCatalogContracts()`).
 
 Owns catalog products, categories, price types, translations, the product-list projection, order-creation integration, 1C synchronization, and public/admin catalog reads.
 
@@ -18,7 +18,7 @@ Layers: Sales.Api, Sales.Application, Sales.Contracts, Sales.Domain, Sales.Infra
 
 Aggregates (root → children): `Order` → lines; `OrderDraft` → lines; `Counterparty`. Own records written by the 1C sync: `CounterpartyCategoryPriceType`.
 
-`Sales.Contracts` offers nothing yet; no other module uses Sales.
+`Sales.Contracts` offers `ICounterpartyNames` (client codes and names), which Reports uses; Sales.Infrastructure implements it.
 
 Owns sales customers and counterparties, pricing policy, manager and site orders, the order workspace, and sending orders to 1C (outbox lane `one-c-orders`) and Telegram. It consumes Catalog only through `Catalog.Contracts` (products, stock, category parents, and prices through `ICatalogSalesReader`; category and price type names through `ICatalogReferenceDataReader`) and Identity through `Identity.Contracts` (counterparty account provisioning).
 
@@ -49,6 +49,16 @@ Aggregates (root → children): `WorkTask` → steps. Append-only log: `WorkActi
 `Work.Contracts` offers nothing yet; no other module uses Work.
 
 Owns the staff members' own tasks and the automatic log of their admin changes (spec work/001). Its tables live in the PostgreSQL schema `work` with their own migration history; users are Identity user IDs as values. The log is written by `WorkActivityMiddleware` in Work.Api after every successful admin change, so other modules neither reference nor call Work.
+
+## Reports
+
+Layers: Reports.Api, Reports.Application, Reports.Contracts, Reports.Domain, Reports.Infrastructure.
+
+Aggregates (root → children): `SalesMonth` → lines; `NameLink`.
+
+`Reports.Contracts` offers nothing yet; no other module uses Reports.
+
+Owns the owner's reports built from uploaded 1C reports: the sales report «Покупатель - Товар» by month, sales by month, products that sag or sell over the norm, and links of report names to Admin products and clients (spec reports/001). Its tables live in the PostgreSQL schema `reports` with their own migration history. It reads product and client names only through `Catalog.Contracts` (`ICatalogProductNames`) and `Sales.Contracts` (`ICounterpartyNames`), behind its own `INameDirectory` port; links keep the 1C code as a value, with no foreign key.
 
 ## Scheduling
 

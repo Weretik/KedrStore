@@ -65,17 +65,19 @@ flowchart TB
     api --> tg["Telegram"]
 ```
 
-The backend is a **modular monolith**. Six business modules (Catalog, Sales, Identity, Content, Media, Work) each have four layers (Api, Application, Domain, Infrastructure), their own PostgreSQL schema and their own migration history. Modules talk only through small `*.Contracts` projects; architecture tests fail the build if a module reaches into another one.
+The backend is a **modular monolith**. Eight business modules (Catalog, Sales, Identity, Content, Media, Work, Scheduling, Reports) each have four layers (Api, Application, Domain, Infrastructure), their own PostgreSQL schema and their own migration history. Modules talk only through small `*.Contracts` projects; architecture tests fail the build if a module reaches into another one.
 
 ```mermaid
 flowchart LR
-    HA[Host.Api] --> CAT & SAL & IDN & CNT & MED & WRK
+    HA[Host.Api] --> CAT & SAL & IDN & CNT & MED & WRK & REP
     HJ[Host.Jobs] --> CAT & SAL & MED
     SAL["Sales"] -->|Catalog.Contracts| CAT["Catalog"]
     CAT -->|Media.Contracts| MED["Media"]
     CNT["Content"] -->|Media.Contracts| MED
     IDN["Identity"]
     WRK["Work"]
+    REP["Reports"] -->|Catalog.Contracts| CAT
+    REP -->|Sales.Contracts| SAL
 ```
 
 Key decisions:

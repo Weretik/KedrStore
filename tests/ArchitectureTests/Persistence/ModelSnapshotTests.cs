@@ -1,3 +1,4 @@
+using Reports.Infrastructure.Persistence;
 using Catalog.Infrastructure.Persistence;
 using Content.Infrastructure.Persistence;
 using Identity.Infrastructure.Persistence;
@@ -26,6 +27,7 @@ public sealed class ModelSnapshotTests
         nameof(SalesDbContext),
         nameof(WorkDbContext),
         nameof(SchedulingDbContext),
+        nameof(ReportsDbContext),
     };
 
     [Theory]
@@ -48,6 +50,7 @@ public sealed class ModelSnapshotTests
         nameof(MediaDbContext) => new MediaDbContext(Configured<MediaDbContext>(MediaDbContext.Configure)),
         nameof(WorkDbContext) => new WorkDbContext(Configured<WorkDbContext>(WorkDbContext.Configure)),
         nameof(SchedulingDbContext) => new SchedulingDbContext(Configured<SchedulingDbContext>(SchedulingDbContext.Configure)),
+        nameof(ReportsDbContext) => new ReportsDbContext(Configured<ReportsDbContext>(ReportsDbContext.Configure)),
         _ => throw new ArgumentOutOfRangeException(nameof(contextName), contextName, null),
     };
 

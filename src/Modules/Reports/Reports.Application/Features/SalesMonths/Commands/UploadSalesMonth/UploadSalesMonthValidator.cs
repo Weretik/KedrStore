@@ -1,0 +1,17 @@
+namespace Reports.Application.Features.SalesMonths.Commands.UploadSalesMonth;
+
+public sealed class UploadSalesMonthValidator : AbstractValidator<UploadSalesMonthCommand>
+{
+    /// <summary>A month of the report is about 12 000 rows, under 1 MB as .xlsx; 10 MB leaves room.</summary>
+    public const long MaxUploadBytes = 10 * 1024 * 1024;
+
+    public UploadSalesMonthValidator()
+    {
+        RuleFor(x => x.File).NotNull().WithMessage("Виберіть файл звіту.").OverridePropertyName("file");
+        RuleFor(x => x.File.Length)
+            .Must(length => length is > 0 and <= MaxUploadBytes)
+            .When(x => x.File is not null)
+            .WithMessage("Файл має бути Excel (.xlsx) розміром до 10 МБ.")
+            .OverridePropertyName("file");
+    }
+}
