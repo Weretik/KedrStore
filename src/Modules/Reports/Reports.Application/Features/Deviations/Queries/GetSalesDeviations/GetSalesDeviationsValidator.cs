@@ -1,3 +1,5 @@
+using Reports.Application.Features.Comparison;
+
 namespace Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
 
 public sealed class GetSalesDeviationsValidator : AbstractValidator<GetSalesDeviationsQuery>
@@ -12,5 +14,7 @@ public sealed class GetSalesDeviationsValidator : AbstractValidator<GetSalesDevi
         RuleFor(x => x.Threshold).InclusiveBetween(MinThreshold, MaxThreshold)
             .WithMessage($"Поріг — від {MinThreshold} до {MaxThreshold} %.");
         RuleFor(x => x.Measure).IsInEnum().WithMessage("Показник — кількість або оборот.");
+        RuleFor(x => x.Subject).IsInEnum().WithMessage("Показати товари або покупців.");
+        RuleFor(x => x.Base).IsInEnum().WithMessage("Порівняти із «зазвичай» або з минулим роком.");
     }
 }

@@ -1,3 +1,5 @@
+using Reports.Application.Features.Comparison;
+using Reports.Application.Features.Overview.Queries.GetSalesOverview;
 using Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
 using Reports.Application.Features.NameLinks.Commands.LinkName;
 using Reports.Application.Features.SalesUploads.Commands.QueueSalesUpload;
@@ -24,6 +26,16 @@ public sealed class ReportsValidatorTests
         var validator = new GetSalesDeviationsValidator();
         Assert.False(validator.Validate(new GetSalesDeviationsQuery(default)).IsValid);
         Assert.False(validator.Validate(new GetSalesDeviationsQuery(new DateOnly(2026, 11, 1), 30, 0)).IsValid);
+        Assert.False(validator.Validate(new GetSalesDeviationsQuery(new DateOnly(2026, 11, 1), 30,
+            DeviationMeasure.Turnover, 0)).IsValid);
+        Assert.False(validator.Validate(new GetSalesDeviationsQuery(new DateOnly(2026, 11, 1), 30,
+            DeviationMeasure.Turnover, DeviationSubject.Buyers, 0)).IsValid);
+        Assert.True(validator.Validate(new GetSalesDeviationsQuery(new DateOnly(2026, 11, 1), 30,
+            DeviationMeasure.Turnover, DeviationSubject.Buyers, ComparisonBase.LastYear)).IsValid);
+        var overview = new GetSalesOverviewValidator();
+        Assert.False(overview.Validate(new GetSalesOverviewQuery(default)).IsValid);
+        Assert.False(overview.Validate(new GetSalesOverviewQuery(new DateOnly(2026, 11, 1), 0)).IsValid);
+        Assert.True(overview.Validate(new GetSalesOverviewQuery(new DateOnly(2026, 11, 1))).IsValid);
     }
 
     [Fact]

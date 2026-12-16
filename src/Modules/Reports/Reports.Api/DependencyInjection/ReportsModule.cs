@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Reports.Api.Endpoints.Deviations;
 using Reports.Api.Endpoints.NameLinks;
+using Reports.Api.Endpoints.Overview;
 using Reports.Api.Endpoints.SalesMonths;
 using Reports.Api.Endpoints.SalesUploads;
 using Reports.Api.Endpoints.UploadKeys;
@@ -27,6 +28,7 @@ public static class ReportsModule
         endpoints.MapSalesMonthsEndpoints();
         endpoints.MapSalesUploadsEndpoints();
         endpoints.MapDeviationsEndpoints();
+        endpoints.MapOverviewEndpoints();
         endpoints.MapNameLinksEndpoints();
         endpoints.MapUploadKeysEndpoints();
         return endpoints;

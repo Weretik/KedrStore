@@ -1,9 +1,10 @@
 namespace Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
 
 /// <summary>
-/// R-6: the chosen month, the other months «зазвичай» is made of (the nearest, before or after it), and the products that sag, sell over the norm,
-/// or are new or rare (only those sold this month; at most <see cref="GetSalesDeviationsHandler.RareLimit"/>).
-/// <c>Measure</c> is «quantity» or «turnover».
+/// R-6, R-15: the chosen month, the months «зазвичай» is made of (the other stored months, the nearest first, or the
+/// same month last year), and the products or buyers that sag, sell over the norm, or are new or rare (only those
+/// sold this month; at most <see cref="GetSalesDeviationsHandler.RareLimit"/>). <c>Measure</c> is «quantity» or
+/// «turnover» (dollars only), <c>Subject</c> «products» or «buyers», <c>Base</c> «usual» or «lastYear».
 /// </summary>
 public sealed record SalesDeviationsDto(
     DateOnly Month,
@@ -13,18 +14,21 @@ public sealed record SalesDeviationsDto(
     IReadOnlyList<DateOnly> ComparedMonths,
     int Threshold,
     string Measure,
+    string Subject,
+    string Base,
     IReadOnlyList<DeviationRowDto> Sagging,
     IReadOnlyList<DeviationRowDto> OverNorm,
     IReadOnlyList<DeviationRowDto> Rare,
     int RareTotal);
 
-/// <param name="Currency">Only for turnover: the currency of the row; quantity rows have none.</param>
-/// <param name="ProductCode">The 1C code of the linked Admin product, or null.</param>
-/// <param name="MonthsSold">In how many of the compared months the product sold.</param>
+/// <param name="Key">The name key of the product or buyer (lower case, single spaces).</param>
+/// <param name="Code">The 1C code of the linked Admin product or client, or null.</param>
+/// <param name="Currency">Only for turnover: always «USD»; quantity rows have none.</param>
+/// <param name="MonthsSold">In how many of the compared months it sold.</param>
 public sealed record DeviationRowDto(
-    string ProductKey,
-    string ProductName,
-    string? ProductCode,
+    string Key,
+    string Name,
+    string? Code,
     string? Currency,
     decimal Usual,
     decimal Current,
