@@ -19074,6 +19074,7 @@
           "email",
           "fullName",
           "role",
+          "roleTitle",
           "avatarUrl"
         ],
         "type": "object",
@@ -19089,6 +19090,9 @@
             "type": "string"
           },
           "role": {
+            "type": "string"
+          },
+          "roleTitle": {
             "type": "string"
           },
           "avatarUrl": {
@@ -20965,7 +20969,8 @@
           "fullName",
           "roles",
           "permissions",
-          "avatarUrl"
+          "avatarUrl",
+          "roleTitle"
         ],
         "type": "object",
         "properties": {
@@ -20991,6 +20996,12 @@
             }
           },
           "avatarUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "roleTitle": {
             "type": [
               "null",
               "string"

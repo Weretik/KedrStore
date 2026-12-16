@@ -6,8 +6,9 @@ public sealed record ProfileResponse(
     string Email,
     string FullName,
     string Role,
+    string RoleTitle,
     string? AvatarUrl)
 {
     public static ProfileResponse From(ProfileDto dto) =>
-        new(dto.Id, dto.Email, dto.FullName, dto.Role, dto.AvatarUrl);
+        new(dto.Id, dto.Email, dto.FullName, dto.Role, dto.RoleTitle, dto.AvatarUrl);
 }

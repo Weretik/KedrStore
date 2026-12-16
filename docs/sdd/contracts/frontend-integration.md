@@ -47,7 +47,7 @@ The host has a fallback policy that requires authentication. Public endpoints ar
 | Quick order | `POST /api/orders` | Anonymous |
 | Session | cookie and mobile login, refresh, logout, current user | Login and refresh anonymous and rate-limited; see Identity contract |
 | Sales catalog | `POST /api/sales/{lang}/catalog/products` | Any signed-in user |
-| Staff roles and permissions | `GET /api/admin/roles`, `GET …/catalog`, `POST`, `PUT …/{roleId}`, `DELETE …/{roleId}?replacementRoleId=` | `system.roles`; `GET /api/auth/session/me` gives the caller's `permissions` |
+| Staff roles and permissions | `GET /api/admin/roles`, `GET …/catalog`, `POST`, `PUT …/{roleId}`, `DELETE …/{roleId}?replacementRoleId=` | `system.roles`; `GET /api/auth/session/me` gives the caller's `permissions` and `roleTitle`; `GET /api/profile` gives `roleTitle` |
 
 For catalog read APIs, `lang` accepts `uk` or `ru`. The category collection is a navigation tree with no paging: use the server-provided `id`, `slug`, `parentId`, `sortOrder`, `level`, and `children` fields; do not reconstruct order or hierarchy from names. Category names are already localized for `lang`; category details add the path from the root to the current node. Product page size is capped at 100. The server currently normalizes invalid lower page values at runtime, but clients must always send `page >= 1` and `pageSize` from 1 to 100.
 

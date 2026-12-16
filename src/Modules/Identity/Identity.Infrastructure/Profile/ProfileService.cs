@@ -41,8 +41,9 @@ public sealed class ProfileService(
         }
 
         var roles = await userManager.GetRolesAsync(user);
-        var role = (await staffRoles.OfAsync(roles, cancellationToken)).FirstOrDefault()?.Key ?? RoleNames.Manager;
-        return Result.Success(new ProfileDto(user.Id, user.Email ?? string.Empty, user.FullName, role, avatarUrlBuilder.Build(user.AvatarPath)));
+        var role = (await staffRoles.OfAsync(roles, cancellationToken)).FirstOrDefault();
+        return Result.Success(new ProfileDto(user.Id, user.Email ?? string.Empty, user.FullName,
+            role?.Key ?? RoleNames.Manager, role?.Title ?? string.Empty, avatarUrlBuilder.Build(user.AvatarPath)));
     }
 
     public async Task<Result> ChangeNameAsync(string fullName, CancellationToken cancellationToken = default)

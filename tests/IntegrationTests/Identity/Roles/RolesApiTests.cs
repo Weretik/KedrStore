@@ -49,6 +49,7 @@ public sealed class RolesApiTests(IdentityPostgresFixture fixture)
         await using var factory = new IdentityApiFactory(fixture);
         using var admin = await SignInAsync(factory, RoleNames.Admin);
         var role = await CreateAsync(admin, UniqueTitle("Перегляд людей"));
+        var title = role.GetProperty("title").GetString();
         using var change = await ChangeAsync(admin, role, "system.users:view");
         Assert.Equal(HttpStatusCode.OK, change.StatusCode);
         var key = role.GetProperty("key").GetString()!;
@@ -65,6 +66,27 @@ public sealed class RolesApiTests(IdentityPostgresFixture fixture)
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
         Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
+        Assert.Equal(title, me.RootElement.GetProperty("roleTitle").GetString());
+        using var profileBody = await profile.Content.ReadFromJsonAsync<JsonDocument>();
+        Assert.Equal(title, profileBody!.RootElement.GetProperty("roleTitle").GetString());
+    }
+
+    [SkippableFact]
+    public async Task TheWorkReport_ReadsTheStaffList_ButNotTheUsersPage()
+    {
+        fixture.SkipIfUnavailable();
+        await using var factory = new IdentityApiFactory(fixture);
+        using var admin = await SignInAsync(factory, RoleNames.Admin);
+        var role = await CreateAsync(admin, UniqueTitle("Звіт роботи"));
+        using var change = await ChangeAsync(admin, role, "system.work-report:view");
+        Assert.Equal(HttpStatusCode.OK, change.StatusCode);
+
+        using var reader = await SignInAsync(factory, role.GetProperty("key").GetString()!);
+        using var list = await reader.GetAsync("/api/admin/users");
+        using var candidates = await reader.GetAsync("/api/admin/users/candidates?search=ab");
+
+        Assert.Equal(HttpStatusCode.OK, list.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, candidates.StatusCode);
     }
 
     [SkippableFact]

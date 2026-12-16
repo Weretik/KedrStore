@@ -2,7 +2,7 @@
 
 **Static code check:** 2026-12-16. **Module:** Identity. **Consumer:** React Admin «Система → Ролі та доступ», the admin menu and every staff endpoint. **Spec:** [identity/003](../../specs/identity/003-role-permissions/README.md), [ADR-0020](../../architecture/decisions/0020-permissions-per-section-from-the-database.md).
 
-An administrator creates, renames and deletes staff roles and ticks for each admin section «Перегляд», «Редагування», «Видалення», plus special actions (the mobile app, the site structure, the retail price file). Edit brings view, delete brings edit and view. «Адміністратор» is locked with every permission. Deleting a role that people have moves them to a replacement role. Every staff endpoint checks the caller's permissions; `GET /api/auth/session/me` lists them so the admin hides what the user cannot open.
+An administrator creates, renames and deletes staff roles and ticks for each admin section «Перегляд», «Редагування», «Видалення», plus special actions (the mobile app, the site structure, the retail price file). Edit brings view, delete brings edit and view. «Адміністратор» is locked with every permission. Deleting a role that people have moves them to a replacement role. Every staff endpoint checks the caller's permissions; `GET /api/auth/session/me` lists them so the admin hides what the user cannot open, with the title of the user's role (`roleTitle`, also in `GET /api/profile`).
 
 ## Structure and relationships
 
