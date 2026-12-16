@@ -23,7 +23,7 @@ Not in scope: `migrate` (deploy), catalogue attribute imports, `one-c-smoke-writ
 - **R-05 Job start fails.** Every claimed task is failed with the reason and gets its next run.
 - **R-06 Run.** `Host.Jobs --job=tasks --tasks=key:runId,...` runs the tasks one after another, each in its own scope, through `IScheduledTaskRunJournal` (Scheduling.Contracts): start, run, success with a short summary or failure with the main reason (≤ 500 characters). A stale run is skipped; the exit code is 1 when any task failed.
 - **R-07 Next run** is the first schedule instant after the finish; empty for `Manual`.
-- **R-08 Run now** records who pressed it; the next tick starts it; 409 while running or already requested.
+- **R-08 Run now** records who pressed it; the next tick starts it; 409 while running or already requested. Another module asks for the same run through `Scheduling.Contracts` `IScheduledTaskRunRequests` (requested, already requested, running, unknown), from an outbox handler after its own data is committed (reports/001 R-13).
 - **R-09 What the admin sees:** name, description, schedule, next run, running since, last success and summary, last failure and reason, on/off; marks only for problems (last result failed, missed by more than 15 minutes); the last 50 runs.
 - **R-10 Protected tick.** Only a Google OIDC token with audience `Scheduler:Audience` from `Scheduler:SchedulerServiceAccount` passes (401 otherwise); without that configuration the tick answers 404.
 - **R-11 Access.** `/api/admin/scheduling/tasks` needs `RequireAdminRole`.
@@ -42,6 +42,7 @@ Not in scope: `migrate` (deploy), catalogue attribute imports, `one-c-smoke-writ
 | `media` | Фото з CDN | `SyncCdnMediaJob`, `LinkProductMediaJob`, `ArrangeProductMediaFoldersJob` | every day 05:00 |
 | `full-sync` | Повне оновлення з 1С | `SyncOneCFullJob` | manual |
 | `product-list` | Перебудувати список товарів | `IProductListProjectionRebuilder` | manual |
+| `reports-sales-uploads` | Обробка завантажень продажів | `ProcessSalesUploadsJob` (Reports, [reports/001](../../reports/001-sales-analysis/README.md) R-13); Reports asks for the run through `IScheduledTaskRunRequests` from its outbox handler | manual, started by each upload |
 
 The three roots are `OneC:DoorsRootCategoryId`, `OneC:HardwareRootCategoryId`, `OneC:CosmosRootCategoryId` of `Host.Jobs/appsettings.json`.
 

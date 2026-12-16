@@ -2,11 +2,15 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using IntegrationTests.TestSupport.Api;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Reports.Application.Abstractions.Directory;
 
 namespace IntegrationTests.Reports;
 
-/// <summary>Spec reports/001 over HTTP on in-memory stores: upload, replace, by-month, deviations, name links.</summary>
+/// <summary>
+/// Spec reports/001 over HTTP on in-memory stores: upload into the queue and the background processing (R-13), replace,
+/// by-month, deviations, name links.
+/// </summary>
 public sealed class ReportsApiTests
 {
     private const string Base = "/api/admin/reports/sales";
@@ -32,14 +36,14 @@ public sealed class ReportsApiTests
         using var factory = ReportsTestHost.Create();
         using var admin = factory.CreateClientWithRole("Admin");
 
-        var first = await Upload(admin, "За период с 01.11.26 по 30.11.26",
+        var first = await Upload(factory, admin, "За период с 01.11.26 по 30.11.26",
             ("ОРІОН ТОВ", [(Lock, "3.000    .", "6.99 USD    ."), (Cylinder, "6.000    .", "19.46 USD    .")]));
         var firstMonth = Assert.Single(first.GetProperty("months").EnumerateArray());
         Assert.False(firstMonth.GetProperty("replaced").GetBoolean());
         Assert.Equal(2, firstMonth.GetProperty("lines").GetInt32());
         Assert.Equal("2026-11-01", firstMonth.GetProperty("month").GetString());
 
-        var again = await Upload(admin, "За период с 01.11.26 по 30.11.26",
+        var again = await Upload(factory, admin, "За период с 01.11.26 по 30.11.26",
             ("ОРІОН ТОВ", [(Lock, "5.000    .", "1'453.50 USD    .")]));
         Assert.True(again.GetProperty("months")[0].GetProperty("replaced").GetBoolean());
         Assert.Equal(1, again.GetProperty("lines").GetInt32());
@@ -51,10 +55,15 @@ public sealed class ReportsApiTests
         using var notExcel = await admin.PostAsync($"{Base}/months",
             ReportsTestHost.File("не таблиця"u8.ToArray(), "x.xlsx"));
         Assert.Equal(HttpStatusCode.BadRequest, notExcel.StatusCode);
-        using var noPeriod = await admin.PostAsync($"{Base}/months",
-            ReportsTestHost.Report("Без періоду", ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD")])));
-        Assert.Equal(HttpStatusCode.BadRequest, noPeriod.StatusCode);
-        Assert.Contains("періоду", await noPeriod.Content.ReadAsStringAsync());
+        var noPeriod = await Process(factory, admin, await Queue(admin,
+            ReportsTestHost.Report("Без періоду", ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD")]))));
+        Assert.Equal("failed", noPeriod.GetProperty("status").GetString());
+        Assert.Contains("періоду", noPeriod.GetProperty("error").GetString());
+        Assert.Equal(JsonValueKind.Null, noPeriod.GetProperty("result").ValueKind);
+
+        var uploads = Json(await admin.GetStringAsync($"{Base}/uploads"));
+        Assert.Equal(["failed", "done", "done"],
+            uploads.EnumerateArray().Select(upload => upload.GetProperty("status").GetString()));
     }
 
     [Fact]
@@ -63,12 +72,12 @@ public sealed class ReportsApiTests
         using var factory = ReportsTestHost.Create();
         using var admin = factory.CreateClientWithRole("Admin");
 
-        using var response = await admin.PostAsync($"{Base}/months", ReportsTestHost.Workbook(
+        var upload = await Process(factory, admin, await Queue(admin, ReportsTestHost.Workbook(
             ("За период с 01.12.26 по 16.12.26", [("ОРІОН ТОВ", [(Lock, "1.000 .", "2 USD .")])]),
             ("", []),
-            ("За период с 01.11.26 по 30.11.26", [("Невідомий покупець", [(Lock, "2.000 .", "4 USD ."), (Rare, "1.000 .", "1 USD .")])])));
-        var body = Json(await response.Content.ReadAsStringAsync());
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            ("За период с 01.11.26 по 30.11.26", [("Невідомий покупець", [(Lock, "2.000 .", "4 USD ."), (Rare, "1.000 .", "1 USD .")])]))));
+        Assert.Equal("done", upload.GetProperty("status").GetString());
+        var body = upload.GetProperty("result");
         Assert.Equal(["2026-11-01", "2026-12-01"],
             body.GetProperty("months").EnumerateArray().Select(month => month.GetProperty("month").GetString()));
         Assert.Equal(3, body.GetProperty("lines").GetInt32());
@@ -77,11 +86,11 @@ public sealed class ReportsApiTests
         Assert.Equal(1, body.GetProperty("unlinkedBuyers").GetInt32());
         Assert.Equal(2, Json(await admin.GetStringAsync($"{Base}/months")).GetArrayLength());
 
-        using var twice = await admin.PostAsync($"{Base}/months", ReportsTestHost.Workbook(
+        var twice = await Process(factory, admin, await Queue(admin, ReportsTestHost.Workbook(
             ("За период с 01.10.26 по 31.10.26", [("ОРІОН ТОВ", [(Lock, "1.000 .", "2 USD .")])]),
-            ("За период с 01.10.26 по 15.10.26", [("ОРІОН ТОВ", [(Lock, "1.000 .", "2 USD .")])])));
-        Assert.Equal(HttpStatusCode.BadRequest, twice.StatusCode);
-        Assert.Contains("двох вкладках", await twice.Content.ReadAsStringAsync());
+            ("За период с 01.10.26 по 15.10.26", [("ОРІОН ТОВ", [(Lock, "1.000 .", "2 USD .")])]))));
+        Assert.Equal("failed", twice.GetProperty("status").GetString());
+        Assert.Contains("двох вкладках", twice.GetProperty("error").GetString());
         Assert.Equal(2, Json(await admin.GetStringAsync($"{Base}/months")).GetArrayLength());
     }
 
@@ -90,8 +99,8 @@ public sealed class ReportsApiTests
     {
         using var factory = ReportsTestHost.Create();
         using var admin = factory.CreateClientWithRole("Admin");
-        await Upload(admin, "За период с 01.10.26 по 31.10.26", ("ОРІОН ТОВ", [(Lock, "2.000 .", "4.66 USD .")]));
-        await Upload(admin, "За период с 01.11.26 по 30.11.26",
+        await Upload(factory, admin, "За период с 01.10.26 по 31.10.26", ("ОРІОН ТОВ", [(Lock, "2.000 .", "4.66 USD .")]));
+        await Upload(factory, admin, "За период с 01.11.26 по 30.11.26",
             ("ОРІОН ТОВ", [(Lock, "3.000 .", "6.99 USD .")]),
             ("Клієнт Два", [(Lock, "1.000 .", "2.33 USD ."), (Cylinder, "1.000 .", "3.24 USD .")]));
 
@@ -131,9 +140,9 @@ public sealed class ReportsApiTests
         using var factory = ReportsTestHost.Create();
         using var admin = factory.CreateClientWithRole("Admin");
         foreach (var period in new[] { "01.08.26 по 31.08.26", "01.09.26 по 30.09.26", "01.10.26 по 31.10.26" })
-            await Upload(admin, $"За период с {period}",
+            await Upload(factory, admin, $"За период с {period}",
                 ("ОРІОН ТОВ", [(Lock, "10.000 .", "20 USD ."), (Cylinder, "10.000 .", "30 USD .")]));
-        await Upload(admin, "За период с 01.11.26 по 30.11.26",
+        await Upload(factory, admin, "За период с 01.11.26 по 30.11.26",
             ("ОРІОН ТОВ", [(Lock, "5.000 .", "10 USD ."), (Cylinder, "20.000 .", "60 USD ."), (Rare, "1.000 .", "9 USD .")]));
 
         var report = Json(await admin.GetStringAsync($"{Base}/deviations?month=2026-11-15"));
@@ -161,7 +170,7 @@ public sealed class ReportsApiTests
     {
         using var factory = ReportsTestHost.Create();
         using var admin = factory.CreateClientWithRole("Admin");
-        var upload = await Upload(admin, "За период с 01.11.26 по 30.11.26",
+        var upload = await Upload(factory, admin, "За период с 01.11.26 по 30.11.26",
             ("орІон  тов", [(Lock, "1.000 .", "1 USD ."), (Rare, "1.000 .", "1 USD .")]),
             ("Невідомий покупець", [(Cylinder, "1.000 .", "1 USD .")]));
         Assert.Equal(1, upload.GetProperty("unlinkedProducts").GetInt32());
@@ -196,7 +205,7 @@ public sealed class ReportsApiTests
         using var factory = ReportsTestHost.Create(clients);
         using var admin = factory.CreateClientWithRole("Admin");
         const string Missing = "ЧП Сидоренко";
-        await Upload(admin, "За период с 01.10.26 по 31.10.26", (Missing, [(Lock, "1.000 .", "1 USD .")]));
+        await Upload(factory, admin, "За период с 01.10.26 по 31.10.26", (Missing, [(Lock, "1.000 .", "1 USD .")]));
 
         using var marked = await admin.PutAsJsonAsync($"{Base}/name-links/not-in-admin", new { name = Missing });
         Assert.Equal(HttpStatusCode.OK, marked.StatusCode);
@@ -210,7 +219,7 @@ public sealed class ReportsApiTests
 
         // 1C starts sending the client; the next upload, of any month, links the marked buyer.
         clients.Add(new DirectoryEntry("000900", "ЧП СИДОРЕНКО"));
-        var upload = await Upload(admin, "За период с 01.11.26 по 30.11.26", ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD .")]));
+        var upload = await Upload(factory, admin, "За период с 01.11.26 по 30.11.26", ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD .")]));
         Assert.Equal(0, upload.GetProperty("unlinkedBuyers").GetInt32());
         var buyers = Json(await admin.GetStringAsync($"{Base}/name-links?kind=buyer&onlyUnlinked=false&search=сидоренко"));
         var linked = Assert.Single(buyers.GetProperty("items").EnumerateArray());
@@ -244,11 +253,21 @@ public sealed class ReportsApiTests
 
         using var upload = new HttpRequestMessage(HttpMethod.Post, ByKey) { Content = report() };
         upload.Headers.Add("X-Reports-Key", key);
-        using var stored = await script.SendAsync(upload);
-        var body = await stored.Content.ReadAsStringAsync();
-        Assert.True(stored.StatusCode == HttpStatusCode.OK, body);
+        using var queued = await script.SendAsync(upload);
+        var body = await queued.Content.ReadAsStringAsync();
+        Assert.True(queued.StatusCode == HttpStatusCode.Accepted, body);
+        Assert.Equal("key", Json(body).GetProperty("source").GetString());
+        var id = Json(body).GetProperty("id").GetString();
+        await ReportsTestHost.ProcessUploadsAsync(factory);
+
+        using var status = new HttpRequestMessage(HttpMethod.Get, $"/api/reports/sales/uploads/{id}");
+        status.Headers.Add("X-Reports-Key", key);
+        using var done = await script.SendAsync(status);
+        var processed = Json(await done.Content.ReadAsStringAsync());
+        Assert.Equal("done", processed.GetProperty("status").GetString());
         // A product row 1C writes as «.» is no sale and does not stop the upload.
-        Assert.Equal(1, Json(body).GetProperty("lines").GetInt32());
+        Assert.Equal(1, processed.GetProperty("result").GetProperty("lines").GetInt32());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await script.GetAsync($"/api/reports/sales/uploads/{id}")).StatusCode);
         Assert.NotEqual(JsonValueKind.Null,
             Json(await admin.GetStringAsync("/api/admin/reports/upload-key")).GetProperty("lastUsedAt").ValueKind);
 
@@ -261,13 +280,32 @@ public sealed class ReportsApiTests
             (await factory.CreateClientWithRole("Manager").PostAsync("/api/admin/reports/upload-key", null)).StatusCode);
     }
 
-    private static async Task<JsonElement> Upload(HttpClient client, string period,
-        params (string Buyer, (string Name, string Quantity, string Turnover)[] Products)[] buyers)
+    /// <summary>Uploads one month, runs the background task and answers the result of the finished upload.</summary>
+    private static async Task<JsonElement> Upload(WebApplicationFactory<Program> factory, HttpClient client,
+        string period, params (string Buyer, (string Name, string Quantity, string Turnover)[] Products)[] buyers)
     {
-        using var response = await client.PostAsync($"{Base}/months", ReportsTestHost.Report(period, buyers));
+        var upload = await Process(factory, client, await Queue(client, ReportsTestHost.Report(period, buyers)));
+        Assert.True(upload.GetProperty("status").GetString() == "done", upload.ToString());
+        return upload.GetProperty("result");
+    }
+
+    /// <summary>R-13: the upload answers 202 «в черзі» at once; nothing is stored yet.</summary>
+    private static async Task<string> Queue(HttpClient client, HttpContent file)
+    {
+        using var response = await client.PostAsync($"{Base}/months", file);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.True(response.StatusCode == HttpStatusCode.OK, body);
-        return Json(body);
+        Assert.True(response.StatusCode == HttpStatusCode.Accepted, body);
+        var queued = Json(body);
+        Assert.Equal("queued", queued.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, queued.GetProperty("result").ValueKind);
+        return queued.GetProperty("id").GetString()!;
+    }
+
+    /// <summary>Runs the task «Обробка завантажень продажів» and answers the upload as the admin page sees it.</summary>
+    private static async Task<JsonElement> Process(WebApplicationFactory<Program> factory, HttpClient client, string id)
+    {
+        await ReportsTestHost.ProcessUploadsAsync(factory);
+        return Json(await client.GetStringAsync($"{Base}/uploads/{id}"));
     }
 
     private static JsonElement Json(string body) => JsonDocument.Parse(body).RootElement.Clone();

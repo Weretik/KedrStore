@@ -12017,9 +12017,9 @@
         "tags": [
           "Reports"
         ],
-        "summary": "Store the months of the 1C sales report with the upload key",
-        "description": "Header `X-Reports-Key` (made in the admin «Звіти → Завантаження продажів»), multipart `file` (.xlsx up to 20 MB). The same work and answer as `uploadAdminSalesMonth`. 401 for a missing, unknown or revoked key.",
-        "operationId": "uploadSalesMonthsByKey",
+        "summary": "Queue the 1C sales report with the upload key",
+        "description": "Header `X-Reports-Key` (made in the admin «Звіти → Завантаження продажів»), multipart `file` (.xlsx up to 20 MB). The same work and answer as `uploadAdminSalesFile`: 202 with the upload «в черзі»; follow it with `getSalesUploadByKey`. 401 for a missing, unknown or revoked key.",
+        "operationId": "uploadSalesFileByKey",
         "parameters": [
           {
             "name": "X-Reports-Key",
@@ -12045,12 +12045,12 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "202": {
+            "description": "Accepted",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UploadSalesMonthResponse"
+                  "$ref": "#/components/schemas/SalesUploadDto"
                 }
               }
             }
@@ -12075,16 +12075,6 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "413": {
             "description": "Payload Too Large",
             "content": {
@@ -12098,14 +12088,96 @@
         }
       }
     },
+    "/api/reports/sales/uploads/{id}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Status of a sales upload, with the upload key",
+        "description": "Header `X-Reports-Key`. The upload with its status (queued, processing, done, failed), its result when done and the reason when failed. 401 for a missing, unknown or revoked key; 404 for an unknown upload.",
+        "operationId": "getSalesUploadByKey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Reports-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesUploadDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/reports/sales/months": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Uploaded months of the sales report, newest first",
+        "operationId": "getAdminSalesMonths",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalesMonthDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "AdminReports"
         ],
-        "summary": "Store the months of the 1C sales report «Покупатель - Товар»",
-        "description": "Multipart `file` (.xlsx up to 20 MB): the 1C report or the whole «Sale Kedr» spreadsheet downloaded as .xlsx. Every non-empty tab is one month, given by the period in its first rows; a month already stored is replaced, and one month on two tabs is refused. New product and buyer names are linked with the Admin products and clients whose name matches.",
-        "operationId": "uploadAdminSalesMonth",
+        "summary": "Queue the 1C sales report «Покупатель - Товар» for processing",
+        "description": "Multipart `file` (.xlsx up to 20 MB): the 1C report or the whole «Sale Kedr» spreadsheet downloaded as .xlsx. Answers 202 at once with the upload «в черзі»; the background task «Обробка завантажень продажів» stores every non-empty tab as one month (a stored month is replaced) and links the names. Follow it with `getAdminSalesUpload`.",
+        "operationId": "uploadAdminSalesFile",
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -12122,12 +12194,12 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "202": {
+            "description": "Accepted",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UploadSalesMonthResponse"
+                  "$ref": "#/components/schemas/SalesUploadDto"
                 }
               }
             }
@@ -12152,44 +12224,12 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "413": {
             "description": "Payload Too Large",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "AdminReports"
-        ],
-        "summary": "Uploaded months of the sales report, newest first",
-        "operationId": "getAdminSalesMonths",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SalesMonthDto"
-                  }
                 }
               }
             }
@@ -12301,6 +12341,72 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/uploads": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "The last 20 sales uploads, newest first, with their status",
+        "operationId": "getAdminSalesUploads",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SalesUploadDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/uploads/{id}": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "One sales upload with its status, result or reason",
+        "operationId": "getAdminSalesUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesUploadDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -19840,6 +19946,130 @@
           }
         }
       },
+      "SalesUploadDto": {
+        "required": [
+          "id",
+          "fileName",
+          "size",
+          "source",
+          "status",
+          "attempts",
+          "receivedAt",
+          "startedAt",
+          "finishedAt",
+          "error",
+          "result"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SalesUploadResultDto"
+              }
+            ]
+          }
+        }
+      },
+      "SalesUploadResultDto": {
+        "required": [
+          "months",
+          "lines",
+          "buyers",
+          "products",
+          "unlinkedProducts",
+          "unlinkedBuyers",
+          "skippedRows",
+          "skippedExamples"
+        ],
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedSalesMonthDto"
+            }
+          },
+          "lines": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "buyers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "products": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unlinkedProducts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unlinkedBuyers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "SaveArticleRequest": {
         "required": [
           "slug",
@@ -21779,7 +22009,7 @@
           }
         }
       },
-      "UploadedSalesMonth": {
+      "UploadedSalesMonthDto": {
         "required": [
           "month",
           "periodFrom",
@@ -21841,57 +22071,6 @@
               "string"
             ],
             "format": "date-time"
-          }
-        }
-      },
-      "UploadSalesMonthResponse": {
-        "required": [
-          "months",
-          "lines",
-          "buyers",
-          "products",
-          "unlinkedProducts",
-          "unlinkedBuyers",
-          "skippedRows",
-          "skippedExamples"
-        ],
-        "type": "object",
-        "properties": {
-          "months": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UploadedSalesMonth"
-            }
-          },
-          "lines": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "buyers": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "products": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "unlinkedProducts": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "unlinkedBuyers": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "skippedRows": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "skippedExamples": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           }
         }
       },

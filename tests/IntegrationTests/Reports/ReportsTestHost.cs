@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Reports.Application.Abstractions.Directory;
 using Reports.Application.Abstractions.Persistence;
+using Reports.Application.Features.SalesUploads.Jobs.ProcessSalesUploads;
 using Reports.Domain.NameLinks;
 using Reports.Infrastructure.Persistence;
 using Work.Application.Abstractions.Persistence;
@@ -44,6 +45,8 @@ internal static class ReportsTestHost
                 services.RemoveAll<ReportsDbContext>();
                 services.AddSingleton(reports);
                 services.AddSingleton<IReadReportsDbContext>(reports);
+                services.RemoveAll<IReportsChangeTracker>();
+                services.AddSingleton<IReportsChangeTracker>(reports);
                 services.RemoveAll<IReadWorkDbContext>();
                 services.RemoveAll<WorkDbContext>();
                 services.AddSingleton(work);
@@ -53,6 +56,13 @@ internal static class ReportsTestHost
                 services.AddSingleton<INameDirectory>(new FakeDirectory(NameLinkKind.Buyer, clients ?? [.. Clients]));
             });
         });
+    }
+
+    /// <summary>Runs the background task «Обробка завантажень продажів» (R-13) as the tasks job does.</summary>
+    public static async Task<string> ProcessUploadsAsync(WebApplicationFactory<Program> factory)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<ProcessSalesUploadsJob>().RunAsync(CancellationToken.None);
     }
 
     /// <summary>A report file shaped like the 1C export: period, description, header, buyer and product rows, total.</summary>

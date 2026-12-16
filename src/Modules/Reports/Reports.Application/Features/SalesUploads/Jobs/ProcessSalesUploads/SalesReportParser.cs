@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Reports.Application.Abstractions.Files;
 
-namespace Reports.Application.Features.SalesMonths.Commands.UploadSalesMonth;
+namespace Reports.Application.Features.SalesUploads.Jobs.ProcessSalesUploads;
 
 /// <summary>What the report holds: its period and its product lines by buyer.</summary>
 /// <param name="Skipped">R-2: product rows whose numbers could not be read, «Рядок N: …»; the rest is stored.</param>

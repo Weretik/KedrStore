@@ -16,6 +16,7 @@ public static class ScheduledTaskRunners
         new MediaTaskRunner(),
         new FullSyncTaskRunner(),
         new ProductListTaskRunner(),
+        new SalesUploadsTaskRunner(),
     ];
 
     public static IScheduledTaskRunner? Find(string key) =>

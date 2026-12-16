@@ -2,6 +2,8 @@ using Scheduling.Domain.Runs;
 using Ardalis.Result;
 using Microsoft.EntityFrameworkCore;
 using Scheduling.Application.Features.Catalog;
+using Scheduling.Application.Features.Runs;
+using Scheduling.Contracts.Tasks;
 using Scheduling.Application.Features.Tasks.Commands.RunScheduledTaskNow;
 using Scheduling.Application.Features.Tasks.Commands.UpdateScheduledTaskSchedule;
 using Scheduling.Application.Features.Tasks.Queries.GetScheduledTaskRuns;
@@ -109,6 +111,29 @@ public sealed class ScheduledTaskAdminTests
         Assert.Equal(ResultStatus.NotFound, (await UpdateAsync(harness, "nope", new(true, TwiceADay))).Status);
         var runs = await new GetScheduledTaskRunsHandler(harness.Db).Handle(new GetScheduledTaskRunsQuery("nope"), CancellationToken.None);
         Assert.Equal(ResultStatus.NotFound, runs.Status);
+    }
+
+    [Fact]
+    public async Task Another_module_asks_for_a_run_and_hears_when_the_task_runs()
+    {
+        using var harness = new SchedulingTestHarness();
+        async Task<TaskRunRequestOutcome> RequestAsync(string key)
+        {
+            await using var db = harness.NewContext();
+            return await new ScheduledTaskRunRequests(db, harness.Time).RequestAsync(key, "Звіти", CancellationToken.None);
+        }
+
+        var requested = await RequestAsync(ScheduledTaskKeys.SalesUploads);
+        var again = await RequestAsync(ScheduledTaskKeys.SalesUploads);
+        var tick = await harness.TickAsync();
+        var whileRunning = await RequestAsync(ScheduledTaskKeys.SalesUploads);
+
+        Assert.Equal(TaskRunRequestOutcome.Requested, requested);
+        Assert.Equal(TaskRunRequestOutcome.AlreadyRequested, again);
+        Assert.Equal(new[] { ScheduledTaskKeys.SalesUploads }, tick.Started);
+        Assert.Equal(TaskRunRequestOutcome.Running, whileRunning);
+        Assert.Equal(TaskRunRequestOutcome.Unknown, await RequestAsync("nope"));
+        Assert.Equal(TaskRunRequestOutcome.Unknown, await RequestAsync(ScheduledTaskKeys.Outbox));
     }
 
     [Fact]
