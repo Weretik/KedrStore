@@ -1,7 +1,7 @@
 namespace Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
 
 /// <summary>
-/// R-6: sums every product over all buyers for the chosen month and up to 12 stored months before it in one query,
+/// R-6: sums every product over all buyers for the chosen month and up to 12 other stored months (the nearest, before or after it) in one query,
 /// then compares them in memory with <see cref="DeviationRules"/>.
 /// </summary>
 public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
@@ -21,13 +21,16 @@ public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
             return Result<SalesDeviationsDto>.NotFound("Цей місяць ще не завантажено.");
         var period = ReportPeriod.FromStorage(target.PeriodFrom, target.PeriodTo);
 
+        // Owner 2026-12-16: «зазвичай» is made of the other stored months, the nearest first, so the first month of
+        // the year is compared too. The list of stored months is short (one row a month).
         var earlier = (await db.SalesMonths.AsNoTracking()
-                .Where(month => month.Month < monthStart)
-                .OrderByDescending(month => month.Month)
-                .Take(DeviationRules.ComparedMonths)
+                .Where(month => month.Month != monthStart)
                 .Select(month => new { month.Month, month.PeriodFrom, month.PeriodTo })
                 .ToListAsync(cancellationToken))
             .Select(month => ReportPeriod.FromStorage(month.PeriodFrom, month.PeriodTo))
+            .OrderBy(month => Math.Abs(MonthNumber(month.Month) - MonthNumber(monthStart)))
+            .ThenBy(month => month.Month)
+            .Take(DeviationRules.ComparedMonths)
             .OrderBy(month => month.Month)
             .ToList();
 
@@ -85,6 +88,8 @@ public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
             rare.Take(RareLimit).ToList(),
             rare.Count));
     }
+
+    private static int MonthNumber(DateOnly month) => month.Year * 12 + month.Month;
 
     private static IEnumerable<DeviationRowDto> Pick(IEnumerable<(Trend Trend, DeviationRowDto Row)> rows,
         TrendKind kind) => rows.Where(row => row.Trend.Kind == kind).Select(row => row.Row);
