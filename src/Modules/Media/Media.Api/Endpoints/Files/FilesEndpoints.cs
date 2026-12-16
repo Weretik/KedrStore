@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -13,14 +14,14 @@ using Media.Api.Endpoints.Files.UpdateMediaFile;
 
 namespace Media.Api.Endpoints.Files;
 
-/// <summary>Pictures of the media library on the CDN. Delete is for Admins only.</summary>
+/// <summary>Pictures of the media library on the CDN. Delete needs its own permission.</summary>
 public static class FilesEndpoints
 {
     public static IEndpointRouteBuilder MapFilesEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var admin = endpoints.MapGroup("api/admin/media/files")
             .WithTags("AdminMediaFiles")
-            .RequireAuthorization(PolicyNames.CanManageMedia);
+            .RequirePermission(PermissionCodes.Sections.CatalogMedia, PermissionCodes.Sections.CatalogProducts, PermissionCodes.Sections.CatalogShowcase, PermissionCodes.Sections.CatalogCategories, PermissionCodes.Sections.SiteArticles, PermissionCodes.Sections.SiteGallery, PermissionCodes.Sections.SiteHome);
         GetMediaFilesEndpoint.Map(admin);
         GetMediaFileEndpoint.Map(admin);
         UploadMediaFileEndpoint.Map(admin);

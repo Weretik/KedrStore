@@ -8,90 +8,85 @@ Authentication answers **who is calling**; authorization answers **whether that 
 
 ## Endpoint access
 
-Checked 2026-10-28, after the [authentication rollout](../../../specs/identity/001-authentication-rollout/README.md); the Seo role added 2026-11-06.
+Checked 2026-12-16, after [role permissions](../../../specs/identity/003-role-permissions/README.md) ([ADR-0020](../../decisions/0020-permissions-per-section-from-the-database.md)). Every staff area is checked by a **permission** the administrator edits in the admin «Система → Ролі та доступ», never by a fixed role.
+
+A permission is `<section>:<action>` or a special action `extra.<name>`. The action comes from the HTTP method: `GET`/`HEAD` view, `DELETE` delete, every other method edit; a `DELETE` that only undoes an edit says so with `.WithPermissionAction("edit")`. A read also passes with the view of a **reader** section, a page that shows that data (for example «Моделі» reads products). A permission on a group and one on an endpoint must both pass.
 
 | Endpoints | Routes | Access |
 | --- | --- | --- |
-| Sales endpoints, tags `AdminOrderWorkspace`, `AdminOrders`, `AdminCustomers` | `/api/admin/order-workspace`, `/api/admin/orders`, `/api/admin/customers` | `CanManageOrders` on each group |
-| Catalog endpoints, tag `AdminProducts` | `/api/admin/products` | `CanManageProducts`; slug and `deleted=true` need `CanManageSiteCatalog` |
-| Catalog endpoints, tag `AdminCategories` | `/api/categories` | `CanManageProducts`; slug, content, «show on site», and `deleted=true` need `CanManageSiteCatalog` |
-| Catalog endpoints, tag `AdminCatalogAttributes` | `/api/admin/catalog-attributes` | `CanManageProducts`; every change needs `CanManageSiteCatalog` |
-| Catalog endpoints, tag `AdminPriceTypes` | `/api/admin/price-types` | `CanManageProducts` (list and currency change, spec sales/010) |
-| Catalog endpoints, tag `AdminProductGroups` | `/api/admin/product-groups` | `CanManageProducts`; group slug needs `CanManageSiteCatalog` |
-| Content endpoints, tag `AdminArticles` | `/api/admin/articles` | `CanManageContent` |
-| Content endpoints, tag `CompanyContacts` | `/api/content/contacts` | public (site contacts) |
-| Content endpoints, tag `AdminCompanyContacts` | `/api/admin/content/contacts` | `CanManageContent` |
-| Content endpoints, tag `CompanyRequisites` | `/api/content/requisites` | public (requisites page) |
-| Content endpoints, tag `AdminCompanyRequisites` | `/api/admin/content/requisites` | `RequireAdminRole` |
-| Content endpoints, tag `LegalDocuments` | `/api/content/{lang}/documents/{kind}` | public (offer, privacy, returns, delivery pages) |
-| Content endpoints, tag `AdminLegalDocuments` | `/api/admin/content/documents` | `CanManageContent` |
-| Media endpoints, tags `AdminMediaFolders`, `AdminMediaFiles` | `/api/admin/media/folders`, `/api/admin/media/files` | `CanManageMedia`; delete needs `RequireAdminRole` |
-| Identity endpoints, tag `AdminUsers` | `/api/admin/users` | `CanManageUsers`; name, email, password and avatar edits only for Manager and Seo targets (403 for Admin) |
-| Work endpoints, tag `WorkTasks` | `/api/work` | `RequireManagerRole` on the group; only the caller's own tasks and report |
-| Work endpoints, tag `AdminWork` | `/api/admin/work` | `RequireAdminRole` on the group |
-| Scheduling endpoints, tag `AdminScheduledTasks` | `/api/admin/scheduling/tasks` | `RequireAdminRole` on the group |
+| Overview («Огляд») | `/api/admin/catalog/overview`, `/api/admin/content/overview`, `GET /api/admin/order-workspace/overview` | `overview` |
+| Sales: order workspace, history, site orders, customers | `/api/admin/order-workspace`, `/api/admin/orders`, `/api/admin/quick-orders`, `/api/admin/customers` | `sales.orders`, `sales.history`, `sales.site-orders`, `sales.customers` |
+| Catalog: products and groups | `/api/admin/products`, `/api/admin/product-groups` | `catalog.products` (readers «Моделі», «Категорії»); slugs, «show on site», and `deleted=true` also need `extra.site-structure` |
+| Catalog: site models, attributes, product attributes | `/api/admin/site-models`, `/api/admin/catalog-attributes`, product attribute routes | `catalog.showcase`; attribute and filter changes also need `extra.site-structure` |
+| Catalog: categories | `/api/categories` | `catalog.categories` (readers «Товари», «Моделі»); slug, content, site names, search settings, visibility, placement and `deleted=true` need `extra.site-structure` |
+| Catalog: price types | `/api/admin/price-types` | `catalog.price-types` |
+| Catalog: retail price file | `/api/admin/retail-prices` | `catalog.products`; import and unlock also `extra.retail-prices` |
+| Media library | `/api/admin/media/folders`, `/api/admin/media/files` | `catalog.media` (readers: the pages that pick pictures) |
+| Site content | `/api/admin/content/home`, `…/wholesale`, `/api/admin/articles`, `…/contacts`, `…/documents`, `…/gallery`, `…/page-seo`, `…/seo-settings`, `…/redirects` | `site.home`, `site.wholesale`, `site.articles`, `site.contacts`, `site.documents`, `site.gallery`, `site.page-seo`, `site.seo-settings`, `site.redirects` |
+| SEO review | `/api/admin/catalog/seo-review`, `/api/admin/content/seo-review` | `site.seo-review` |
+| Site refresh | `POST /api/admin/content/site-refresh` | the edit of any site section |
+| Own tasks | `/api/work` | `work.tasks` |
+| Reports | `/api/admin/reports/**` | `reports.sales` |
+| Requisites | `/api/admin/content/requisites` | `system.requisites` |
+| Staff accounts | `/api/admin/users` | `system.users` |
+| Roles and permissions | `/api/admin/roles` | `system.roles` |
+| Work report and tasks for others | `/api/admin/work` | `system.work-report` |
+| Background tasks | `/api/admin/scheduling/tasks` | `system.background-tasks` |
+| Mobile manager app sync | `/api/mobile/sync/**` | `extra.mobile-app` |
+| Own profile | `/api/profile` | policy `Staff` (any staff role); `email` and `password` need `RequireAdminRole` |
 | Scheduler tick | `POST /internal/scheduler/tick` | anonymous for the auth middleware; only Cloud Scheduler's Google OIDC token (`Scheduler:Audience`, `Scheduler:SchedulerServiceAccount`) passes, otherwise `401`; `404` until configured |
 | Sales report upload by key | `POST /api/reports/sales/months` | anonymous for the auth middleware; only the active upload key in `X-Reports-Key` passes (SHA-256 hash lookup, made and revoked by an administrator in Reports, spec reports/001 R-12), otherwise `401`; rate limit `Upload` |
-| Identity endpoints, tag `Profile` | `/api/profile` | `RequireManagerRole`; `email` and `password` need `RequireAdminRole` |
 | Sales endpoints, tag `Catalog` | `/api/sales/{lang}/catalog` | any signed-in user |
-| Catalog endpoints, tags `Categories`, `Products` | `/api/catalog/{lang}` | public |
-| Content endpoints, tag `Articles` | `/api/content/{lang}/articles`, `/api/content/articles/{id}/cover` | public (site articles) |
-| Sales endpoints, tag `Order` | `POST /api/orders` (quick order) | public, rate-limited |
-| Identity endpoints, tags `CookieAuth`, `MobileAuth`, `AuthSession` | login, refresh | public, rate-limited; logout and `me` need a session |
+| Public catalog, articles, contacts, requisites, documents, gallery, home | `/api/catalog/{lang}`, `/api/content/**` | public |
+| Quick order | `POST /api/orders` | public, rate-limited |
+| Identity endpoints, tags `CookieAuth`, `MobileAuth`, `AuthSession` | login, refresh | public, rate-limited; logout and `me` need a session; `me` lists the caller's `permissions` |
 
-A new endpoint in an admin controller or endpoint group inherits its policy (`RequireAuthorization` on the `MapGroup`). A public endpoint needs `[AllowAnonymous]` (`.AllowAnonymous()` on an endpoint) and a reason in its contract.
+`PermissionCoverageTests` (architecture tests) fails when a group under `api/admin`, `api/work` or `api/mobile` names no permission, or when a module checks the Seo or Manager role by name. A public endpoint needs `.AllowAnonymous()` and a reason in its contract.
 
 ## Roles
 
-Role constants are defined in `Identity.Contracts/Authorization/RoleNames.cs` (other modules reference only `Identity.Contracts`).
+Staff roles are rows of `identity."StaffRoles"` (title, description, permission codes), each paired by id with an ASP.NET Identity role whose name is the role's key. The administrator creates, edits and deletes them; deleting a role with users moves them to a replacement role. Role constants for the built-in roles stay in `Identity.Contracts/Authorization/RoleNames.cs`.
 
-| Role | Current meaning | Created by `Host.Jobs --job=migrate` |
-| --- | --- | --- |
-| `Admin` | System administration | yes |
-| `Seo` | SEO specialist: the whole admin except «Система» (users, requisites); also edits site catalog structure | yes |
-| `Manager` | Content management | yes |
-| `User` | Regular authenticated user | yes |
-| `Guest` | Declared role constant | no |
+| Role | Key | Rights | Created by `Host.Jobs --job=migrate` |
+| --- | --- | --- | --- |
+| «Адміністратор» | `Admin` | every permission; locked: never edited or deleted | yes |
+| «SEO-спеціаліст» | `Seo` | the manager's rights and `extra.site-structure` (seeded once, editable) | yes |
+| «Менеджер» | `Manager` | every section outside «Звіти» and «Система» without media delete, `extra.mobile-app`, `extra.retail-prices` (seeded once, editable) | yes |
+| new roles | `role-<guid>` | what the administrator ticks | no |
+| `User` | `User` | site customer, not staff | yes |
 
-`RoleSeeder`, run by the separate migration job, creates only Admin, Seo, Manager, and User. Do not assign `Guest` until its provisioning and business meaning are defined.
+`RoleSeeder` creates missing rows only, so an edited role keeps its rights. The permission catalog (sections, groups, actions) is code: `Identity.Domain/Roles/Catalog/PermissionCatalog.cs`, with the codes other modules use in `Identity.Contracts/Authorization/PermissionCodes.cs`.
 
-## Access policies
+## How the check works
 
-Policy names are defined in `Identity.Contracts/Authorization/PolicyNames.cs`; role requirements are configured by `Host.Api` in `AuthorizationPoliciesRegistrationExtensions`.
+`RequirePermission(section, readers…)`, `RequireAnyPermission(codes…)` and `WithPermissionAction(action)` live in `BuildingBlocks.Api/Authorization`. The Identity module's `PermissionAuthorizationHandler` reads the user's role claims, asks `IRolePermissionsReader` for their codes (one query for every role, kept 60 seconds per instance in the read cache, dropped on a role save in that instance) and applies `PermissionCheck`. A handler that needs a permission for part of a request calls `http.HasAnyPermissionAsync(code)`.
 
-| Policy | Allowed roles |
+Policies in `Identity.Contracts/Authorization/PolicyNames.cs`, registered by `Host.Api` in `AuthorizationPoliciesRegistrationExtensions`:
+
+| Policy | Meaning |
 | --- | --- |
-| `RequireAdminRole` / `CanManageUsers` | Admin |
-| `CanManageSiteCatalog` | Seo, Admin |
-| `RequireManagerRole` / `CanManageProducts` / `CanManageOrders` / `CanManageContent` / `CanManageMedia` | Manager, Seo, Admin |
-| `CatalogRead` / `OrderCreate` | User, Manager, Seo, Admin |
-| `RequireTenantAccess` | The constant exists, but the policy is not currently registered |
-
-Do not use `RequireTenantAccess` on an endpoint until it is registered in the host and its semantics are defined.
+| fallback | signed in |
+| `RequireAdminRole` | the «Адміністратор» role itself (own email and password of the admin account) |
+| `Staff` | any staff role, whatever its rights |
 
 ## Protecting endpoints
 
-Prefer an existing named policy that describes the operation:
+Put the section on the group and let the method choose the action:
 
 ```csharp
-[HttpPut("{id:guid}")]
-[Authorize(Policy = PolicyNames.CanManageProducts)]
-public async Task<IActionResult> Update(Guid id, ...)
+var group = endpoints.MapGroup("api/admin/price-types")
+    .WithTags("AdminPriceTypes")
+    .RequirePermission(PermissionCodes.Sections.CatalogPriceTypes);
 ```
 
-The controller only declares access. Commands and queries still go through `ISender`; business invariants remain in Domain/Application. Do not replace a policy with a role check inside the controller.
-
-For a public endpoint, use `[AllowAnonymous]` and record the reason in the feature contract. This overrides the fallback authorization policy.
+A new admin page is a new section: add it to `PermissionCatalog` (code, menu group, title, actions), to `PermissionCodes`, and decide whether the built-in roles get it in `StaffRoleDefaults` (a new section reaches existing roles only through the administrator). Do not check a role name inside a handler.
 
 ## Current-user and permission infrastructure
 
 BuildingBlocks Infrastructure provides request-user and permission abstractions, including `HttpContextCurrentUserService` and `ClaimPermissionService`. If a use case needs current-user data, use the existing Application abstraction. Do not inject `HttpContext`, `UserManager<AppUser>`, or `RoleManager<AppRole>` into Domain or another module's Application.
 
-## Adding a policy or role
+## Adding a section or a special action
 
-1. Check whether an existing policy already describes the business operation.
-2. If not, define the policy name in Identity Application and the role requirement in Host.Api authorization registration.
-3. If a new role is needed, add a constant in Identity Domain and plan its creation through the separate migration job. Define which existing and future users receive it.
-4. Protect the endpoint with the new rule, update the API contract, and manually verify both denied and allowed requests.
-
-Adding a role changes authorization, not just a string: it affects initial provisioning, user assignment, documentation, and deployment order.
+1. Add it to `PermissionCatalog` and `PermissionCodes`; `PermissionCatalogTests` checks they match.
+2. Protect the endpoints with it and update the API contract.
+3. Existing roles do not get it: the administrator ticks it in «Ролі та доступ». Say so in the feature's SDD.

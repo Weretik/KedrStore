@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -25,7 +26,7 @@ public static class GalleryEndpoints
     {
         var adminGallery = endpoints.MapGroup("api/admin/content/gallery")
             .WithTags("AdminGallery")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteGallery);
         GetAdminGalleryEndpoint.Map(adminGallery);
         AddAdminGalleryPhotosEndpoint.Map(adminGallery);
         AddAdminGalleryVideoEndpoint.Map(adminGallery);

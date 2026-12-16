@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Slugs.Commands.ChangeSlug;
 using Catalog.Contracts.Slugs;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class ChangeAdminProductSlugEndpoint
             .WithName("changeAdminProductSlug")
             .WithSummary("Set or regenerate a product slug")
             .WithDescription("The previous slug moves to history and keeps resolving to this product. A slug used now or before by another product is rejected. Repeating the same request is safe.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<ChangeSlugResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

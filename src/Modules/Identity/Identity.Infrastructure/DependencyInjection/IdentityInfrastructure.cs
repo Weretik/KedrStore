@@ -1,3 +1,6 @@
+using Identity.Application.Abstractions.Roles;
+using Identity.Infrastructure.Persistence.Roles;
+using Identity.Infrastructure.Roles;
 using Identity.Application.Abstractions.Accounts;
 using Identity.Application.Abstractions.Sessions;
 using Identity.Contracts.Users;
@@ -32,8 +35,18 @@ public static class IdentityInfrastructure
         services.AddScoped<AccountEmailWriter>();
         services.AddScoped<IStaffProfileEditService, StaffProfileEditService>();
         services.AddScoped<IProfileService, ProfileService>();
+        services.AddRoleServices();
         services.AddAvatarServices(configuration);
         return services;
+    }
+
+    /// <summary>Spec identity/003: stored staff roles and the permission reader every request's check uses.</summary>
+    private static void AddRoleServices(this IServiceCollection services)
+    {
+        services.AddScoped<StaffRoleDirectory>();
+        services.AddScoped<IStaffRoleRepository, StaffRoleRepository>();
+        services.AddScoped<IStaffRoleQueries, StaffRoleQueries>();
+        services.AddSingleton<IRolePermissionsReader, CachedRolePermissionsReader>();
     }
 
     private static void AddAvatarServices(this IServiceCollection services, IConfiguration configuration)

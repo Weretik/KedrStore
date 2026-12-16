@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -21,7 +22,7 @@ public static class RequisitesEndpoints
     {
         var adminCompanyRequisites = endpoints.MapGroup("api/admin/content/requisites")
             .WithTags("AdminCompanyRequisites")
-            .RequireAuthorization(PolicyNames.RequireAdminRole);
+            .RequirePermission(PermissionCodes.Sections.SystemRequisites);
         GetAdminCompanyRequisitesEndpoint.Map(adminCompanyRequisites);
         UpdateAdminCompanyRequisitesEndpoint.Map(adminCompanyRequisites);
         GetAdminCompanyRequisitesHistoryEndpoint.Map(adminCompanyRequisites);

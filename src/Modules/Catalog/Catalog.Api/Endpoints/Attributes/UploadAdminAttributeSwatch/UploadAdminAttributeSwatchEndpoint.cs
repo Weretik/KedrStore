@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Catalog.Application.Features.Attributes.Commands.UploadAttributeSwatch;
 using Catalog.Contracts.Attributes;
@@ -15,7 +16,7 @@ internal static class UploadAdminAttributeSwatchEndpoint
             .WithName("uploadAdminAttributeSwatch").RequireRateLimiting("Upload")
             .WithSummary("Upload a color or decor picture for a value (Admin)")
             .WithDescription("JPEG, PNG, or WebP up to 5 MB, stored as it is on the CDN under `swatches/` and in the media library folder «Кольори» (created when missing). No value changes: send `mediaFileId` as `swatchMediaFileId` with the value create or update.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .WithMetadata(
                 new RequestSizeLimitAttribute(SwatchRequestLimit),
                 new RequestFormLimitsAttribute { MultipartBodyLengthLimit = SwatchRequestLimit })

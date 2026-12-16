@@ -1,3 +1,4 @@
+using Identity.Infrastructure.Roles;
 using Ardalis.Result;
 using Identity.Application.Features.Avatars;
 using Identity.Application.Features.Profile.Shared;
@@ -24,6 +25,7 @@ public sealed class ProfileService(
     AccountEmailWriter emailWriter,
     AvatarService avatarService,
     AvatarUrlBuilder avatarUrlBuilder,
+    StaffRoleDirectory staffRoles,
     RefreshSessionStore refreshSessionStore,
     IHttpContextAccessor httpContextAccessor,
     ILogger<ProfileService> logger) : IProfileService
@@ -39,7 +41,7 @@ public sealed class ProfileService(
         }
 
         var roles = await userManager.GetRolesAsync(user);
-        var role = StaffRoles.All.FirstOrDefault(staffRole => roles.Contains(staffRole, StringComparer.Ordinal)) ?? RoleNames.Manager;
+        var role = (await staffRoles.OfAsync(roles, cancellationToken)).FirstOrDefault()?.Key ?? RoleNames.Manager;
         return Result.Success(new ProfileDto(user.Id, user.Email ?? string.Empty, user.FullName, role, avatarUrlBuilder.Build(user.AvatarPath)));
     }
 

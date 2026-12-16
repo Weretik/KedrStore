@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -27,7 +28,7 @@ public static class UsersEndpoints
     {
         var admin = endpoints.MapGroup("api/admin/users")
             .WithTags("AdminUsers")
-            .RequireAuthorization(PolicyNames.CanManageUsers);
+            .RequirePermission(PermissionCodes.Sections.SystemUsers);
         GetStaffAccountsEndpoint.Map(admin);
         CreateStaffAccountEndpoint.Map(admin);
         SearchStaffCandidatesEndpoint.Map(admin);

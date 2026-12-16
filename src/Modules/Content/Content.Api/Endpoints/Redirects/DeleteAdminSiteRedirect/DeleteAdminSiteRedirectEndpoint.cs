@@ -10,7 +10,7 @@ internal static class DeleteAdminSiteRedirectEndpoint
         group.MapDelete("{id:long}", Handle)
             .WithName("deleteAdminSiteRedirect")
             .WithSummary("Remove a site redirect")
-            .WithDescription("Requires `CanManageContent`. A repeat answers 404.")
+            .WithDescription("A repeat answers 404.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 

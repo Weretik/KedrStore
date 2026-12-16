@@ -26,7 +26,8 @@
       <ProjectReference Include="..\..\src\Modules\Sales\Sales.Domain\Sales.Domain.csproj" />
       <ProjectReference Include="..\..\src\Modules\Sales\Sales.Application\Sales.Application.csproj" />
       <ProjectReference Include="..\..\src\Modules\Sales\Sales.Api\Sales.Api.csproj" />
-      <ProjectReference Include="..\..\src\Modules\Identity\Identity.Application\Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Identity.Application\Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Identity.Api\Identity.Api.csproj" />
       <ProjectReference Include="..\..\src\Modules\Content\Content.Application\Content.Application.csproj" />
       <ProjectReference Include="..\..\src\Modules\Content\Content.Domain\Content.Domain.csproj" />
       <ProjectReference Include="..\..\src\Modules\Media\Media.Application\Media.Application.csproj" />

@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -18,7 +19,7 @@ public static class OrdersEndpoints
     {
         var admin = endpoints.MapGroup("api/admin/orders")
             .WithTags("AdminOrders")
-            .RequireAuthorization(PolicyNames.CanManageOrders);
+            .RequirePermission(PermissionCodes.Sections.SalesHistory, PermissionCodes.Sections.SalesOrders);
         CreateOrderEndpoint.Map(admin);
         GetOrderSyncStatusEndpoint.Map(admin);
         RetryOrderSyncEndpoint.Map(admin);

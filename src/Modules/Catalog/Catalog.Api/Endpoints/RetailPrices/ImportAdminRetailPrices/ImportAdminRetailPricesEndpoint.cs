@@ -1,3 +1,5 @@
+using Identity.Contracts.Authorization;
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.RetailPrices.Commands.ImportRetailPrices;
 using Catalog.Contracts.RetailPrices;
 using Microsoft.AspNetCore.Builder;
@@ -12,9 +14,10 @@ internal static class ImportAdminRetailPricesEndpoint
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapPost("import", Handle)
+            .RequireAnyPermission(PermissionCodes.Specials.RetailPrices)
             .WithName("importAdminRetailPrices").RequireRateLimiting("HeavyOperation")
             .WithSummary("Set the site's retail prices from the 1C price list in Excel")
-            .WithDescription("Policy CanManageProducts (Manager, Seo, and Admin). Multipart `file` (.xlsx up to 10 MB) with a header row holding «Код» and the retail price type's name; only that price type changes, by product code. `protectFromOneC` (default true) keeps the prices from the file from the 1C sync; false gives them back to it. The product list is rebuilt before the answer. 409 when a 1C sync changed the same prices meanwhile.")
+            .WithDescription("Multipart `file` (.xlsx up to 10 MB) with a header row holding «Код» and the retail price type's name; only that price type changes, by product code. `protectFromOneC` (default true) keeps the prices from the file from the 1C sync; false gives them back to it. The product list is rebuilt before the answer. 409 when a 1C sync changed the same prices meanwhile.")
             .WithMetadata(
                 new RequestSizeLimitAttribute(RequestLimit),
                 new RequestFormLimitsAttribute { MultipartBodyLengthLimit = RequestLimit })

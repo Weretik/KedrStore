@@ -1,3 +1,4 @@
+using Identity.Infrastructure.Roles;
 using Ardalis.Result;
 using Identity.Application.Features.Users.Shared;
 using Identity.Application.Abstractions.Accounts;
@@ -20,6 +21,7 @@ namespace Identity.Infrastructure.Users;
 public sealed class ImportedCounterpartyIdentityProvisioningService(
     UserManager<AppUser> userManager,
     RoleManager<AppRole> roleManager,
+    StaffRoleDirectory staffRoles,
     IOptions<ImportedCounterpartyIdentityOptions> options,
     ILogger<ImportedCounterpartyIdentityProvisioningService> logger)
     : IImportedCounterpartyIdentityProvisioningService
@@ -159,7 +161,7 @@ public sealed class ImportedCounterpartyIdentityProvisioningService(
     }
 
     private async Task<bool> IsStaffAsync(AppUser appUser)
-        => (await userManager.GetRolesAsync(appUser)).Any(StaffRoles.IsStaffRole);
+        => (await staffRoles.OfAsync(await userManager.GetRolesAsync(appUser))).Count > 0;
 
     private async Task EnsureUserRoleAsync(AppUser appUser)
     {

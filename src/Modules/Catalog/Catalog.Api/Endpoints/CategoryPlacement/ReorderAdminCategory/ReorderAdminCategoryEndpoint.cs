@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.CategoryPlacement.Commands.ReorderCategory;
 using Catalog.Contracts.Category;
 using Identity.Contracts.Authorization;
@@ -13,7 +14,7 @@ internal static class ReorderAdminCategoryEndpoint
             .WithName("reorderAdminCategory")
             .WithSummary("Move a category up or down among its neighbours")
             .WithDescription("Spec catalog/012 MC-10: direction «up» or «down». The neighbours get the order by hand, and the 1C sync keeps it. At the edge nothing changes.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<AdminCategoryResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

@@ -6,8 +6,8 @@ Two read-only endpoints feed the admin page «SEO-огляд». Each module revi
 
 ## Structure and relationships
 
-- Catalog: [GetCatalogSeoReviewHandler](../../../../src/Modules/Catalog/Catalog.Application/Features/Overview/Queries/GetCatalogSeoReview/GetCatalogSeoReviewHandler.cs) takes the shown categories open to search and their accepted models from the public model catalogue, reads their texts fresh, and applies [CatalogSeoChecks](../../../../src/Modules/Catalog/Catalog.Application/Features/Overview/Queries/GetCatalogSeoReview/CatalogSeoChecks.cs). `CanManageSiteCatalog`.
-- Content: [GetContentSeoReviewHandler](../../../../src/Modules/Content/Content.Application/Features/Overview/Queries/GetContentSeoReview/GetContentSeoReviewHandler.cs) reviews published articles with the same limits. `CanManageContent`.
+- Catalog: [GetCatalogSeoReviewHandler](../../../../src/Modules/Catalog/Catalog.Application/Features/Overview/Queries/GetCatalogSeoReview/GetCatalogSeoReviewHandler.cs) takes the shown categories open to search and their accepted models from the public model catalogue, reads their texts fresh, and applies [CatalogSeoChecks](../../../../src/Modules/Catalog/Catalog.Application/Features/Overview/Queries/GetCatalogSeoReview/CatalogSeoChecks.cs). Permission `site.seo-review`.
+- Content: [GetContentSeoReviewHandler](../../../../src/Modules/Content/Content.Application/Features/Overview/Queries/GetContentSeoReview/GetContentSeoReviewHandler.cs) reviews published articles with the same limits. Permission `site.seo-review`.
 
 ## Code structure
 

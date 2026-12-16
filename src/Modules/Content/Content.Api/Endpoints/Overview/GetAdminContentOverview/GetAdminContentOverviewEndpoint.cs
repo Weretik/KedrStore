@@ -9,7 +9,7 @@ internal static class GetAdminContentOverviewEndpoint
         group.MapGet("", Handle)
             .WithName("getAdminContentOverview")
             .WithSummary("Article drafts, legacy covers and document drafts")
-            .WithDescription("Requires `CanManageContent` (Manager, Seo, or Admin).")
+            .WithDescription("Access by the section permission (spec identity/003).")
             .Produces<AdminContentOverview>();
 
     private static async Task<IResult> Handle(ISender sender, HttpContext http, CancellationToken cancellationToken)

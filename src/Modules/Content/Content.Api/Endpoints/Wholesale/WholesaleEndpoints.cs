@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -19,7 +20,7 @@ public static class WholesaleEndpoints
     {
         var adminWholesalePage = endpoints.MapGroup("api/admin/content/wholesale")
             .WithTags("AdminWholesalePage")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteWholesale);
         GetAdminWholesalePageEndpoint.Map(adminWholesalePage);
         UpdateAdminWholesalePageEndpoint.Map(adminWholesalePage);
 

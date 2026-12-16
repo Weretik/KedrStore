@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -25,7 +26,7 @@ public static class DocumentsEndpoints
     {
         var adminLegalDocuments = endpoints.MapGroup("api/admin/content/documents")
             .WithTags("AdminLegalDocuments")
-            .RequireAuthorization(PolicyNames.CanManageContent);
+            .RequirePermission(PermissionCodes.Sections.SiteDocuments);
         GetAdminLegalDocumentsEndpoint.Map(adminLegalDocuments);
         GetAdminLegalDocumentVersionsEndpoint.Map(adminLegalDocuments);
         CreateAdminLegalDocumentDraftEndpoint.Map(adminLegalDocuments);

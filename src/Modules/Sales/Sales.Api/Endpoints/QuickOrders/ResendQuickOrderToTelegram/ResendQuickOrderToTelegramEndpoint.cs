@@ -10,7 +10,7 @@ internal static class ResendQuickOrderToTelegramEndpoint
             .WithName("resendAdminQuickOrderToTelegram")
             .RequireRateLimiting("HeavyOperation")
             .WithSummary("Send a site order to Telegram again after its delivery failed")
-            .WithDescription("Allowed only when the delivery failed (telegramStatus failed): the order goes back in the outbox queue with attempts from zero; Telegram is not called in the request. A sent order answers 409 already_sent, an order still being sent 409 delivery_in_progress, so a repeat sends nothing twice. Policy CanManageOrders.")
+            .WithDescription("Allowed only when the delivery failed (telegramStatus failed): the order goes back in the outbox queue with attempts from zero; Telegram is not called in the request. A sent order answers 409 already_sent, an order still being sent 409 delivery_in_progress, so a repeat sends nothing twice. ")
             .Produces<ResendAdminQuickOrderToTelegramResponse>(StatusCodes.Status202Accepted)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)

@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -21,7 +22,7 @@ public static class QuickOrdersEndpoints
 
         var admin = endpoints.MapGroup("api/admin/quick-orders")
             .WithTags("AdminQuickOrders")
-            .RequireAuthorization(PolicyNames.CanManageOrders);
+            .RequirePermission(PermissionCodes.Sections.SalesSiteOrders);
         GetQuickOrderListEndpoint.Map(admin);
         GetQuickOrderByIdEndpoint.Map(admin);
         ResendQuickOrderToTelegramEndpoint.Map(admin);

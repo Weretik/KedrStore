@@ -7,7 +7,7 @@ using Identity.Application.Features.Profile.Commands.ChangeOwnName;
 using Identity.Application.Features.Profile.Commands.ChangeOwnPassword;
 using Identity.Application.Features.Profile.Commands.UploadOwnAvatar;
 using Identity.Application.Features.Profile.Shared;
-namespace UnitTests.Identity;
+namespace UnitTests.Identity.Application;
 
 /// <summary>Own profile and mobile session input: shape checks only, account checks stay in the services.</summary>
 public sealed class ProfileAndSessionValidatorsTests

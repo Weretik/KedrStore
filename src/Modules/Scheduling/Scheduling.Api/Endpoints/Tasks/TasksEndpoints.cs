@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Scheduling.Api.Endpoints.Tasks.GetScheduledTaskRuns;
 using Scheduling.Api.Endpoints.Tasks.GetScheduledTasks;
@@ -6,14 +7,14 @@ using Scheduling.Api.Endpoints.Tasks.UpdateScheduledTaskSchedule;
 
 namespace Scheduling.Api.Endpoints.Tasks;
 
-/// <summary>«Адміністрування › Фонові задачі» (platform/007 R-11): list, history, schedule, «Запустити зараз»; Admin only.</summary>
+/// <summary>«Адміністрування › Фонові задачі» (platform/007 R-11): list, history, schedule, «Запустити зараз»; permission `system.background-tasks`.</summary>
 public static class TasksEndpoints
 {
     public static IEndpointRouteBuilder MapScheduledTasksEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("api/admin/scheduling/tasks")
             .WithTags("AdminScheduledTasks")
-            .RequireAuthorization(PolicyNames.RequireAdminRole);
+            .RequirePermission(PermissionCodes.Sections.SystemBackgroundTasks);
         GetScheduledTasksEndpoint.Map(group);
         GetScheduledTaskRunsEndpoint.Map(group);
         UpdateScheduledTaskScheduleEndpoint.Map(group);

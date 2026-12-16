@@ -11,7 +11,7 @@ internal static class UpdateAdminSiteRedirectEndpoint
         group.MapPut("{id:long}", Handle)
             .WithName("updateAdminSiteRedirect")
             .WithSummary("Change a site redirect")
-            .WithDescription("Requires `CanManageContent`. Replaces both addresses under the same rules as the create; a `version` older than the stored one answers 409. Repeating it is safe.")
+            .WithDescription("Replaces both addresses under the same rules as the create; a `version` older than the stored one answers 409. Repeating it is safe.")
             .Produces<AdminSiteRedirectResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)

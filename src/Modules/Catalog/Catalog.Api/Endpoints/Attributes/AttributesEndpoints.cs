@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -29,7 +30,7 @@ public static class AttributesEndpoints
     {
         var adminCatalogAttributes = endpoints.MapGroup("api/admin/catalog-attributes")
             .WithTags("AdminCatalogAttributes")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogShowcase, PermissionCodes.Sections.CatalogProducts, PermissionCodes.Sections.CatalogCategories);
         GetAdminCatalogAttributesEndpoint.Map(adminCatalogAttributes);
         GetAdminCatalogAttributeEndpoint.Map(adminCatalogAttributes);
         CreateAdminCatalogAttributeEndpoint.Map(adminCatalogAttributes);

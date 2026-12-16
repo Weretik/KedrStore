@@ -17,7 +17,7 @@ Other readers: Sales takes the price with its currency from `ICatalogSalesReader
 | `getAdminPriceTypes` | `GET /api/admin/price-types` | `[{ id, name, currency }]` by id |
 | `setAdminPriceTypeCurrency` | `PUT /api/admin/price-types/{priceTypeId}/currency`, body `{ currency }` | `{ id, name, currency }`; 400 not `UAH`/`USD`, 404 unknown type, 409 retail type |
 
-Both use the policy `CanManageProducts` and the global soft rate limit (cheap signed-in calls).
+Both use the permission `catalog.price-types` and the global soft rate limit (cheap signed-in calls).
 
 ## Code structure
 

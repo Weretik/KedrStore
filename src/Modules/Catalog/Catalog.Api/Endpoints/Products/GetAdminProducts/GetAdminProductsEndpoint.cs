@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Products.Queries.GetAdminProductList;
 using Catalog.Contracts.Products.GetAdminList;
 using Identity.Contracts.Authorization;
@@ -11,7 +12,7 @@ internal static class GetAdminProductsEndpoint
         group.MapGet("", Handle)
             .WithName("getAdminProducts")
             .WithSummary("List admin product rows")
-            .WithDescription("Policy CanManageProducts (Manager, Seo, and Admin).")
+            .WithDescription("Access by the section permission (spec identity/003).")
             .Produces<PagedResult<List<AdminProductListRowDto>>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
@@ -20,7 +21,7 @@ internal static class GetAdminProductsEndpoint
         CancellationToken cancellationToken)
     {
         var request = parameters.ToRequest();
-        if (request.Deleted == true && !http.User.IsInRole(RoleNames.Admin) && !http.User.IsInRole(RoleNames.Seo))
+        if (request.Deleted == true && !await http.HasAnyPermissionAsync(PermissionCodes.Specials.SiteStructure))
             return TypedResults.Forbid();
 
         var result = await sender.Send(new GetAdminProductListQuery(request), cancellationToken);

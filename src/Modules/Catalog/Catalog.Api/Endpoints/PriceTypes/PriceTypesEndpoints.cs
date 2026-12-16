@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Api.Endpoints.PriceTypes.GetAdminPriceTypes;
 using Catalog.Api.Endpoints.PriceTypes.SetAdminPriceTypeCurrency;
 using Identity.Contracts.Authorization;
@@ -13,7 +14,7 @@ public static class PriceTypesEndpoints
     {
         var group = endpoints.MapGroup("api/admin/price-types")
             .WithTags("AdminPriceTypes")
-            .RequireAuthorization(PolicyNames.CanManageProducts);
+            .RequirePermission(PermissionCodes.Sections.CatalogPriceTypes);
         GetAdminPriceTypesEndpoint.Map(group);
         SetAdminPriceTypeCurrencyEndpoint.Map(group);
 

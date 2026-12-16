@@ -12,7 +12,7 @@ internal static class UpdateAdminHomeBrandEndpoint
         group.MapPut("brands/{id:long}", Handle)
             .WithName("updateAdminHomeBrand")
             .WithSummary("Change a brand's name or logo")
-            .WithDescription("Requires `CanManageContent`.")
+            .WithDescription("Access by the section permission (spec identity/003).")
             .Produces<AdminHomeBlocksResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);

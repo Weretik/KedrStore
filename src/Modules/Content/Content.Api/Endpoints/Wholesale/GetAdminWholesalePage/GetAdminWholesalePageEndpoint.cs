@@ -12,7 +12,7 @@ internal static class GetAdminWholesalePageEndpoint
         group.MapGet("", Handle)
             .WithName("getAdminWholesalePage")
             .WithSummary("Get both languages for editing")
-            .WithDescription("Requires `CanManageContent` (Manager, Seo, or Admin).")
+            .WithDescription("Access by the section permission (spec identity/003).")
             .Produces<AdminWholesalePageResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 

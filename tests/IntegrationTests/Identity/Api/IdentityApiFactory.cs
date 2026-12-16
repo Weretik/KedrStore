@@ -4,6 +4,7 @@ using Identity.Infrastructure.Avatars;
 using Identity.Infrastructure.Persistence.Roles;
 using Identity.Infrastructure.Persistence.Sessions;
 using Identity.Infrastructure.Persistence.Users;
+using Identity.Infrastructure.Seeding;
 using IntegrationTests.TestSupport.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -50,16 +51,16 @@ internal sealed class IdentityApiFactory(IdentityPostgresFixture fixture, IAvata
         return user;
     }
 
+    /// <summary>The roles the migrate job seeds: sign-in roles and the staff roles with their default rights.</summary>
     public async Task EnsureStaffRolesAsync()
     {
         await using var scope = Services.CreateAsyncScope();
         await EnsureRoleAsync(scope.ServiceProvider, RoleNames.Admin);
-        await EnsureRoleAsync(scope.ServiceProvider, RoleNames.Seo);
-        await EnsureRoleAsync(scope.ServiceProvider, RoleNames.Manager);
     }
 
     private static async Task EnsureRoleAsync(IServiceProvider services, string role)
     {
+        await ActivatorUtilities.CreateInstance<RoleSeeder>(services).SeedAsync(services);
         var roleManager = services.GetRequiredService<RoleManager<AppRole>>();
         if (!await roleManager.RoleExistsAsync(role))
         {

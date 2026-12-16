@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Authorization;
 using Catalog.Application.Features.Products.Commands.SetProductSiteVisibility;
 using Catalog.Contracts.Products.SiteVisibility;
 using Identity.Contracts.Authorization;
@@ -12,7 +13,7 @@ internal static class SetAdminProductSiteVisibilityEndpoint
             .WithName("setAdminProductSiteVisibility")
             .WithSummary("Choose whether a product is shown on the site")
             .WithDescription("asOneC follows the 1C flag; shown and hidden win over it, and the 1C sync keeps them. Repeating the same request changes nothing.")
-            .RequireAuthorization(PolicyNames.CanManageSiteCatalog)
+            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
             .Produces<ProductSiteVisibilityDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
