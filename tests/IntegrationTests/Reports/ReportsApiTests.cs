@@ -302,51 +302,20 @@ public sealed class ReportsApiTests
     }
 
     [Fact]
-    public async Task UploadKey_LetsAScriptUpload_UntilItIsReplacedOrRevoked()
+    public async Task Upload_SkipsDotRows_AndHasNoScriptEndpoint()
     {
         using var factory = ReportsTestHost.Create();
         using var admin = factory.CreateClientWithRole("Admin");
-        using var script = factory.CreateClient();
-        const string ByKey = "/api/reports/sales/months";
-        var report = () => ReportsTestHost.Report("За период с 01.11.26 по 30.11.26",
-            ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD ."), ("CLASS Корпус замка ЗВ-7-72/55 SN (шт.)", ".", ".")]));
 
-        Assert.False(Json(await admin.GetStringAsync("/api/admin/reports/upload-key")).GetProperty("active").GetBoolean());
-        Assert.Equal(HttpStatusCode.Unauthorized, (await script.PostAsync(ByKey, report())).StatusCode);
-
-        using var created = await admin.PostAsync("/api/admin/reports/upload-key", null);
-        var key = Json(await created.Content.ReadAsStringAsync()).GetProperty("key").GetString()!;
-        var state = Json(await admin.GetStringAsync("/api/admin/reports/upload-key"));
-        Assert.True(state.GetProperty("active").GetBoolean());
-        Assert.Equal(key[..13], state.GetProperty("prefix").GetString());
-
-        using var upload = new HttpRequestMessage(HttpMethod.Post, ByKey) { Content = report() };
-        upload.Headers.Add("X-Reports-Key", key);
-        using var queued = await script.SendAsync(upload);
-        var body = await queued.Content.ReadAsStringAsync();
-        Assert.True(queued.StatusCode == HttpStatusCode.Accepted, body);
-        Assert.Equal("key", Json(body).GetProperty("source").GetString());
-        var id = Json(body).GetProperty("id").GetString();
-        await ReportsTestHost.ProcessUploadsAsync(factory);
-
-        using var status = new HttpRequestMessage(HttpMethod.Get, $"/api/reports/sales/uploads/{id}");
-        status.Headers.Add("X-Reports-Key", key);
-        using var done = await script.SendAsync(status);
-        var processed = Json(await done.Content.ReadAsStringAsync());
-        Assert.Equal("done", processed.GetProperty("status").GetString());
         // A product row 1C writes as «.» is no sale and does not stop the upload.
-        Assert.Equal(1, processed.GetProperty("result").GetProperty("lines").GetInt32());
-        Assert.Equal(HttpStatusCode.Unauthorized, (await script.GetAsync($"/api/reports/sales/uploads/{id}")).StatusCode);
-        Assert.NotEqual(JsonValueKind.Null,
-            Json(await admin.GetStringAsync("/api/admin/reports/upload-key")).GetProperty("lastUsedAt").ValueKind);
+        var result = await Upload(factory, admin, "За период с 01.11.26 по 30.11.26",
+            ("ОРІОН ТОВ", [(Lock, "1.000 .", "1 USD ."), ("CLASS Корпус замка ЗВ-7-72/55 SN (шт.)", ".", ".")]));
+        Assert.Equal(1, result.GetProperty("lines").GetInt32());
 
-        using var revoked = await admin.DeleteAsync("/api/admin/reports/upload-key");
-        Assert.True(revoked.IsSuccessStatusCode);
-        using var again = new HttpRequestMessage(HttpMethod.Post, ByKey) { Content = report() };
-        again.Headers.Add("X-Reports-Key", key);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await script.SendAsync(again)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden,
-            (await factory.CreateClientWithRole("Manager").PostAsync("/api/admin/reports/upload-key", null)).StatusCode);
+        // The PowerShell upload with a key was removed: only the admin page uploads (R-13).
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync("/api/reports/sales/months",
+            ReportsTestHost.Report("За период с 01.11.26 по 30.11.26"))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/api/admin/reports/upload-key")).StatusCode);
     }
 
     /// <summary>Uploads one month, runs the background task and answers the result of the finished upload.</summary>

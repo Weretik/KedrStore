@@ -1,6 +1,5 @@
 using Reports.Application.Features.SalesUploads.Commands.QueueSalesUpload;
 using Reports.Application.Features.SalesUploads.Shared;
-using Reports.Domain.SalesUploads;
 
 namespace Reports.Api.Endpoints.SalesUploads.UploadAdminSalesFile;
 
@@ -28,7 +27,7 @@ internal static class UploadAdminSalesFileEndpoint
         CancellationToken cancellationToken)
     {
         var upload = file is null ? null! : new SalesReportUpload(file.FileName, file.Length, file.OpenReadStream);
-        var result = await sender.Send(new QueueSalesUploadCommand(upload, SalesUploadSource.Admin), cancellationToken);
+        var result = await sender.Send(new QueueSalesUploadCommand(upload), cancellationToken);
         return result.IsSuccess
             ? Results.Json(result.Value, statusCode: StatusCodes.Status202Accepted)
             : result.ToProblem(http);

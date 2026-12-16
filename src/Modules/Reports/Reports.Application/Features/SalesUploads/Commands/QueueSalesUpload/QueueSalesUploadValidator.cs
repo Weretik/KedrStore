@@ -13,6 +13,5 @@ public sealed class QueueSalesUploadValidator : AbstractValidator<QueueSalesUplo
             .When(x => x.File is not null)
             .WithMessage("Файл має бути Excel (.xlsx) розміром до 20 МБ.")
             .OverridePropertyName("file");
-        RuleFor(x => x.Source).IsInEnum();
     }
 }

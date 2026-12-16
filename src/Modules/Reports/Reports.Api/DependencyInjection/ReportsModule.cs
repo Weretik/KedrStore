@@ -6,7 +6,6 @@ using Reports.Api.Endpoints.NameLinks;
 using Reports.Api.Endpoints.Overview;
 using Reports.Api.Endpoints.SalesMonths;
 using Reports.Api.Endpoints.SalesUploads;
-using Reports.Api.Endpoints.UploadKeys;
 using Reports.Application;
 using Reports.Infrastructure.DependencyInjection;
 
@@ -30,7 +29,6 @@ public static class ReportsModule
         endpoints.MapDeviationsEndpoints();
         endpoints.MapOverviewEndpoints();
         endpoints.MapNameLinksEndpoints();
-        endpoints.MapUploadKeysEndpoints();
         return endpoints;
     }
 }

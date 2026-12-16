@@ -12354,142 +12354,6 @@
         }
       }
     },
-    "/api/reports/sales/months": {
-      "post": {
-        "tags": [
-          "Reports"
-        ],
-        "summary": "Queue the 1C sales report with the upload key",
-        "description": "Header `X-Reports-Key` (made in the admin «Звіти → Завантаження продажів»), multipart `file` (.xlsx up to 20 MB). The same work and answer as `uploadAdminSalesFile`: 202 with the upload «в черзі»; follow it with `getSalesUploadByKey`. 401 for a missing, unknown or revoked key.",
-        "operationId": "uploadSalesFileByKey",
-        "parameters": [
-          {
-            "name": "X-Reports-Key",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "file": {
-                    "$ref": "#/components/schemas/IFormFile"
-                  }
-                }
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SalesUploadDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Payload Too Large",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/reports/sales/uploads/{id}": {
-      "get": {
-        "tags": [
-          "Reports"
-        ],
-        "summary": "Status of a sales upload, with the upload key",
-        "description": "Header `X-Reports-Key`. The upload with its status (queued, processing, done, failed), its result when done and the reason when failed. 401 for a missing, unknown or revoked key; 404 for an unknown upload.",
-        "operationId": "getSalesUploadByKey",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "X-Reports-Key",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SalesUploadDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/reports/sales/months": {
       "get": {
         "tags": [
@@ -13228,59 +13092,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/admin/reports/upload-key": {
-      "get": {
-        "tags": [
-          "AdminReports"
-        ],
-        "summary": "Whether an upload key works now, with its prefix and dates",
-        "operationId": "getAdminUploadKey",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UploadKeyDto"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "AdminReports"
-        ],
-        "summary": "Make a new upload key; the earlier key stops working",
-        "description": "The answer holds the whole key once; only its hash is stored. Each call makes another key, so a repeat only replaces the key again.",
-        "operationId": "createAdminUploadKey",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedUploadKeyDto"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "AdminReports"
-        ],
-        "summary": "Revoke the upload key; a repeat changes nothing",
-        "operationId": "revokeAdminUploadKey",
-        "responses": {
-          "200": {
-            "description": "OK"
           }
         }
       }
@@ -16742,26 +16553,6 @@
               "null",
               "boolean"
             ]
-          }
-        }
-      },
-      "CreatedUploadKeyDto": {
-        "required": [
-          "key",
-          "prefix",
-          "createdAt"
-        ],
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "prefix": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
@@ -21016,7 +20807,6 @@
           "id",
           "fileName",
           "size",
-          "source",
           "status",
           "attempts",
           "receivedAt",
@@ -21037,9 +20827,6 @@
           "size": {
             "type": "integer",
             "format": "int64"
-          },
-          "source": {
-            "type": "string"
           },
           "status": {
             "type": "string"
@@ -23183,40 +22970,6 @@
           }
         }
       },
-      "UploadKeyDto": {
-        "required": [
-          "active",
-          "prefix",
-          "createdAt",
-          "lastUsedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "active": {
-            "type": "boolean"
-          },
-          "prefix": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "lastUsedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          }
-        }
-      },
       "ValidationError": {
         "required": [
           "identifier",
@@ -24768,9 +24521,6 @@
     },
     {
       "name": "AdminScheduledTasks"
-    },
-    {
-      "name": "Reports"
     },
     {
       "name": "AdminReports"

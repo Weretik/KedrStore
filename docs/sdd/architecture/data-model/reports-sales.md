@@ -38,20 +38,11 @@ erDiagram
         timestamptz CreatedAt
         timestamptz UpdatedAt
     }
-    UploadKeys {
-        bigint Id PK "identity"
-        varchar13 Prefix "kedr_rep_ and 4 characters, to recognise the key"
-        char64 Hash "SHA-256 of the key, unique; the key is never stored"
-        timestamptz LastUsedAt
-        timestamptz RevokedAt "null while the key works"
-        timestamptz CreatedAt
-        timestamptz UpdatedAt
-    }
     SalesUploads {
-        uuid Id PK "v7, given to the script (R-13)"
+        uuid Id PK "v7 (R-13)"
         varchar260 FileName
         bigint Size "bytes of the file"
-        varchar16 Source "Admin or Key"
+        varchar16 Source "nullable, default Admin; kept one release, then dropped"
         varchar16 Status "Queued, Processing, Done, Failed"
         int Attempts "starts; a stopped job requeues up to 3"
         bytea Content "the file; null once finished"

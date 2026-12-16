@@ -42,12 +42,10 @@ public sealed class ReportsValidatorTests
     public void Upload_NeedsFileUpTo20Megabytes()
     {
         var validator = new QueueSalesUploadValidator();
-        Assert.False(validator.Validate(new QueueSalesUploadCommand(null!, SalesUploadSource.Admin)).IsValid);
-        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(0), SalesUploadSource.Admin)).IsValid);
-        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(QueueSalesUploadValidator.MaxUploadBytes + 1),
-            SalesUploadSource.Admin)).IsValid);
-        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(1024), (SalesUploadSource)9)).IsValid);
-        Assert.True(validator.Validate(new QueueSalesUploadCommand(Upload(1024), SalesUploadSource.Key)).IsValid);
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(null!)).IsValid);
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(0))).IsValid);
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(QueueSalesUploadValidator.MaxUploadBytes + 1))).IsValid);
+        Assert.True(validator.Validate(new QueueSalesUploadCommand(Upload(1024))).IsValid);
     }
 
     [Fact]

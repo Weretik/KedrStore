@@ -54,7 +54,7 @@ Owns the staff members' own tasks and the automatic log of their admin changes (
 
 Layers: Reports.Api, Reports.Application, Reports.Contracts, Reports.Domain, Reports.Infrastructure.
 
-Aggregates (root → children): `SalesMonth` → lines; `NameLink`; `UploadKey`; `SalesUpload` (a report file in the background queue).
+Aggregates (root → children): `SalesMonth` → lines; `NameLink`; `SalesUpload` (a report file in the background queue).
 
 `Reports.Contracts` offers nothing yet; no other module uses Reports.
 
