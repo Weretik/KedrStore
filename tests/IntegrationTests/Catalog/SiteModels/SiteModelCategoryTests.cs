@@ -3,6 +3,7 @@ using BuildingBlocks.Application.Users;
 using BuildingBlocks.Domain.Identifiers;
 using Microsoft.EntityFrameworkCore;
 using IntegrationTests.Platform.Caching;
+using global::Catalog.Application.Features.Categories.Shared.Stats;
 using global::Catalog.Application.Features.CategoryPlacement.Commands.AddCategorySiteModels;
 using global::Catalog.Application.Features.Groups.Shared;
 using global::Catalog.Application.Features.SiteModels.Commands.AcceptSiteModels;
@@ -115,6 +116,29 @@ public sealed class SiteModelCategoryTests
         // Each product keeps its own 1C category.
         Assert.True(await db.Products.AsNoTracking().Where(product => product.Id == ProductId.Create(1))
             .AllAsync(product => product.CategoryId == ProductCategoryId.Create(Final)));
+    }
+
+    [Fact]
+    public async Task PublicTreeCounts_FollowTheModelsCategory_NotTheProductsOneCCategory_SC_M16()
+    {
+        await using var db = await CatalogAsync([1, 2]);
+        foreach (var id in new[] { 1, 2 })
+        {
+            var slug = $"tovar-{id}";
+            db.ProductListProjections.Add(global::Catalog.Application.Features.Products.Shared.ProductListProjection.Create(
+                ProductId.Create(id), slug, slug, slug, "", ProductCategoryId.Create(Final), "katehoriia-11",
+                inStock: true, isSale: false, isNew: false, exportToSite: true, retailPrice: 100m + id));
+        }
+        await db.SaveChangesAsync();
+        await RunAsync(db, Dictionary, Csv(Row(1, "Завіса", "AB", "L"), Row(2, "Завіса", "CR", "L")), apply: true);
+        var model = await ModelOfAsync(db, 1);
+
+        await new Handlers(db).MoveAsync(model.Id.Value, OtherFinal);
+        db.ChangeTracker.Clear();
+
+        var counts = await new CategoryStatsReader(db).LoadDirectAsync(CancellationToken.None);
+        Assert.Equal(2, counts[OtherFinal].ProductCount);
+        Assert.False(counts.ContainsKey(Final));
     }
 
     [Fact]
