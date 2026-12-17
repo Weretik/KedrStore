@@ -112,6 +112,41 @@ public sealed class StockApiTests
         Assert.Equal((0, 1), (after.GetProperty("total").GetInt32(), after.GetProperty("hidden").GetInt32()));
     }
 
+    [Fact]
+    public async Task OneYearOfMovement_AnswersEveryStockRead()
+    {
+        using var factory = ReportsTestHost.Create();
+        using var admin = factory.CreateClientWithRole("Admin");
+        var months = Enumerable.Range(1, 12).ToArray();
+        foreach (var m in months)
+            await Queue(admin, $"{Sales}/months", ReportsTestHost.Report($"За период с 01.{m:00}.25 по {DateTime.DaysInMonth(2025, m)}.{m:00}.25",
+                ("ОРІОН ТОВ", [(Lock, m % 3 == 0 ? "." : "6.000 .", "60 USD ."), ("Ручка R01 (шт.)", "1.000 .", "5 USD .")])));
+        await Queue(admin, $"{Stock}/uploads", ReportsTestHost.Movement(months.Select(m =>
+            ($"01.{m:00}.25 - {DateTime.DaysInMonth(2025, m)}.{m:00}.25", "Замки",
+            new (string, string, decimal, decimal, decimal, decimal)[]
+            {
+                (Lock, "101", m == 1 ? 0 : 1, m == 4 ? 200 : 6, m % 3 == 0 ? 0 : 6, m == 4 ? 195 : (m % 5 == 0 ? 0 : 1)),
+                ("Ручка KEDR R01 SN (шт.) (шт.)", "999", 0.5m, -2, -1, -0.5m),
+                ("Під замовлення (шт.)", "997", 0, 3, 3, 0),
+                ("Без продажів (шт.)", "996", 4, 0, 0, 4),
+            })).ToArray()));
+        await ReportsTestHost.ProcessUploadsAsync(factory);
+
+        string[] urls =
+        [
+            "summary", "slow", "slow?mode=overYear", "slow?minMonths=12", "purchases", "purchases?kind=under",
+            "purchases?kind=toOrder", "forecast", "turnover", "discrepancies", "abc", "products/101", "groups",
+            "code-links", "codes-without-product", "months",
+        ];
+        foreach (var url in urls)
+        {
+            var separator = url.Contains('?') ? '&' : '?';
+            var response = await admin.GetAsync(url is "groups" or "code-links" or "codes-without-product" or "months"
+                ? $"{Stock}/{url}" : $"{Stock}/{url}{separator}month=2025-12");
+            Assert.True(response.IsSuccessStatusCode, $"{url}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
+        }
+    }
+
     private static async Task<string> Queue(HttpClient client, string url, HttpContent file)
     {
         using var response = await client.PostAsync(url, file);
