@@ -50,7 +50,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 ## Reports
 
 - [Sales analysis](reports/sales-analysis.md) — upload of the 1C sales report by month, «Продажі по місяцях», «Провисання та понаднормові продажі», and linking report names with Admin products and clients.
-- [Sales insights over two years](reports/sales-insights.md) — year over year by product or buyer, and new, returned, lost and regular buyers of a period, in dollars.
+- [Sales insights over two years](reports/sales-insights.md) — year over year by product or buyer, new, returned, lost and regular buyers of a period, ABC classes and buyer concentration, seasonality of products, and what else to offer a buyer, in dollars.
 
 ## Scheduling
 

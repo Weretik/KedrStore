@@ -1,6 +1,6 @@
 # Reports 002 — Sales insights over two years
 
-**Status:** accepted by the owner 2026-12-17 («внедряй новый функционал по правилам и скиллам», concept pictures in the project thread). **Module:** Reports (existing, spec [001](../001-sales-analysis/README.md)).
+**Status:** accepted by the owner 2026-12-17 («внедряй новый функционал по правилам и скиллам», concept pictures in the project thread). **Module:** Reports (existing, spec [001](../001-sales-analysis/README.md)). **Final audit:** [code-audit/audit.md](code-audit/audit.md) (2026-12-17).
 
 ## Goal and boundaries
 
@@ -43,9 +43,9 @@ Out of scope: new tables or migrations, categories (Reports holds no catalog tre
 
 Operation ids: `getAdminSalesYearOverYear`, `getAdminSalesBuyerFlow`, `getAdminSalesAbc`, `getAdminSalesSeasonality`, `getAdminSalesBuyerSuggestions`. Every number is `decimal` dollars rounded by the client; months are `DateOnly` first days (seasonality months are 1–12 integers).
 
-Rate limits: `HeavyOperation` for all five (grouped reads over up to two years of lines). Repeats: read-only, no idempotency key.
+Rate limits: `HeavyOperation` for all five (grouped reads over up to two years of lines), listed in the [rate limit rules](../../../standards/rate-limit-rules.md). Repeats: read-only, no idempotency key and no row in the idempotency table (a repeat reads the same figures).
 
-Performance: each query does one short read of the stored months, at most two grouped reads (rows per key and month, about 2 × 12 × few thousand rows) and short NameLinks reads by key (suggestions: one for the products and one for the buyer); no query runs in a loop; calculators work in memory on those rows. Target: under 2 s for two stored years (quality targets: admin report reads).
+Performance: each query does one short read of the stored months, at most two grouped reads (rows per key and month, about 2 × 12 × few thousand rows) and short NameLinks reads by key (suggestions: one for the products and one for the buyer); no query runs in a loop; calculators work in memory on those rows. Target: P95 under 2 s for two stored years (proposed, to confirm with the owner: the [quality targets](../../../architecture/overview/quality-targets.md) have only the general read P95 of 1 s and no row for heavy admin reports; measure by the Cloud Run latency of `GET /api/admin/reports/sales/*` after deploy).
 
 ## Tests (written first)
 
