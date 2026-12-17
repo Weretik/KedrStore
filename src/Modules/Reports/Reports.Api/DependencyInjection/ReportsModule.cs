@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Reports.Api.Endpoints.Deviations;
+using Reports.Api.Endpoints.Insights;
 using Reports.Api.Endpoints.NameLinks;
 using Reports.Api.Endpoints.Overview;
 using Reports.Api.Endpoints.SalesMonths;
@@ -28,6 +29,7 @@ public static class ReportsModule
         endpoints.MapSalesUploadsEndpoints();
         endpoints.MapDeviationsEndpoints();
         endpoints.MapOverviewEndpoints();
+        endpoints.MapInsightsEndpoints();
         endpoints.MapNameLinksEndpoints();
         return endpoints;
     }
