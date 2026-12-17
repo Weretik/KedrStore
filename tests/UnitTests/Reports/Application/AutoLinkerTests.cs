@@ -54,6 +54,7 @@ public sealed class AutoLinkerTests
     [Theory]
     [InlineData("ручка апекс (шт.)", "ручка апекс")]
     [InlineData("петля (пара)", "петля")]
+    [InlineData("ручка апекс (шт.) (шт.)", "ручка апекс")]
     [InlineData("замок (для дверей металевих та дерев'яних)", "замок (для дверей металевих та дерев'яних)")]
     [InlineData("оріон тов", "оріон тов")]
     public void WithoutUnit_DropsOnlyAShortBracketAtTheEnd(string key, string expected) =>

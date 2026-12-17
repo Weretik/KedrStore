@@ -99,6 +99,20 @@ public sealed class MovementReportParserTests
             MovementFileTabs.WithTab(two.Value, report => report.Skipped).Single());
     }
 
+    [Fact]
+    public void Parse_Reads2025Rows_WithHalfPieces_NegativeIncoming_AndTheUnitTwice()
+    {
+        var result = MovementReportParser.Parse("01.03.25 - 31.03.25", Report(
+            Cells("KEDR"),
+            Cells("Ручка KEDR R03 SN (шт.) (шт.)", "8202", "0.5", "-2", "-1", "-0.5")));
+
+        Assert.True(result.IsSuccess);
+        var row = Assert.Single(result.Value.Rows);
+        Assert.Equal(new DateOnly(2025, 3, 1), result.Value.Period.Month);
+        Assert.Equal((0.5m, -2m, -1m, -0.5m), (row.Start, row.In, row.Out, row.End));
+        Assert.Empty(result.Value.Skipped);
+    }
+
     private static string[] Cells(params string[] cells) => cells;
 
     /// <summary>The title and header rows of the 1C report, then <paramref name="body"/> from row 4.</summary>
