@@ -1,4 +1,3 @@
-using Reports.Api.Endpoints.Deviations;
 using Reports.Application.Features.Insights.Queries.GetBuyerFlow;
 using Reports.Application.Features.Insights.Shared;
 
@@ -21,7 +20,7 @@ internal static class GetAdminBuyerFlowEndpoint
         [FromQuery] string? group = null, [FromQuery] string? search = null, [FromQuery] int? page = null,
         [FromQuery] int? pageSize = null)
         => (await sender.Send(new GetBuyerFlowQuery(from ?? default, to ?? default,
-                lostAfter ?? GetBuyerFlowValidator.DefaultLostAfter, DeviationsEndpoints.Parse(group, BuyerFlowGroup.New),
+                lostAfter ?? GetBuyerFlowValidator.DefaultLostAfter, QueryEnum.Parse(group, BuyerFlowGroup.New),
                 search, page ?? 1, pageSize ?? InsightPaging.DefaultPageSize), cancellationToken))
             .ToHttpResult(http);
 }

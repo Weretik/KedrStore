@@ -1,4 +1,3 @@
-using Reports.Api.Endpoints.Deviations;
 using Reports.Application.Features.Comparison;
 using Reports.Application.Features.Insights.Queries.GetSalesAbc;
 using Reports.Application.Features.Insights.Shared;
@@ -22,8 +21,8 @@ internal static class GetAdminSalesAbcEndpoint
         [FromQuery(Name = "class")] string? @class = null, [FromQuery] string? search = null,
         [FromQuery] int? page = null, [FromQuery] int? pageSize = null)
         => (await sender.Send(new GetSalesAbcQuery(from ?? default, to ?? default,
-                DeviationsEndpoints.Parse(subject, DeviationSubject.Products),
-                string.IsNullOrWhiteSpace(@class) ? null : DeviationsEndpoints.Parse(@class, default(AbcClass)),
+                QueryEnum.Parse(subject, DeviationSubject.Products),
+                string.IsNullOrWhiteSpace(@class) ? null : QueryEnum.Parse(@class, default(AbcClass)),
                 search, page ?? 1, pageSize ?? InsightPaging.DefaultPageSize), cancellationToken))
             .ToHttpResult(http);
 }

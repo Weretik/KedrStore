@@ -20,7 +20,7 @@ internal static class GetAdminSalesDeviationsEndpoint
         [FromQuery] string? subject = null, [FromQuery] string? @base = null)
         => (await sender.Send(new GetSalesDeviationsQuery(month ?? default,
                 threshold ?? GetSalesDeviationsValidator.DefaultThreshold,
-                DeviationsEndpoints.Parse(measure, DeviationMeasure.Quantity), DeviationsEndpoints.Parse(subject, DeviationSubject.Products),
-                DeviationsEndpoints.Parse(@base, ComparisonBase.Usual)), cancellationToken))
+                QueryEnum.Parse(measure, DeviationMeasure.Quantity), QueryEnum.Parse(subject, DeviationSubject.Products),
+                QueryEnum.Parse(@base, ComparisonBase.Usual)), cancellationToken))
             .ToHttpResult(http);
 }

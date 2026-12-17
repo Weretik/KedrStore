@@ -1,4 +1,3 @@
-using Reports.Api.Endpoints.Deviations;
 using Reports.Application.Features.Comparison;
 using Reports.Application.Features.Insights.Queries.GetYearOverYear;
 using Reports.Application.Features.Insights.Shared;
@@ -22,8 +21,8 @@ internal static class GetAdminYearOverYearEndpoint
         [FromQuery] string? group = null, [FromQuery] string? search = null, [FromQuery] int? page = null,
         [FromQuery] int? pageSize = null)
         => (await sender.Send(new GetYearOverYearQuery(from ?? default, to ?? default,
-                DeviationsEndpoints.Parse(subject, DeviationSubject.Products),
-                DeviationsEndpoints.Parse(group, YearOverYearGroup.All), search, page ?? 1,
+                QueryEnum.Parse(subject, DeviationSubject.Products),
+                QueryEnum.Parse(group, YearOverYearGroup.All), search, page ?? 1,
                 pageSize ?? InsightPaging.DefaultPageSize), cancellationToken))
             .ToHttpResult(http);
 }

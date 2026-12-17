@@ -1,4 +1,3 @@
-using Reports.Api.Endpoints.Deviations;
 using Reports.Application.Features.Comparison;
 using Reports.Application.Features.Overview.Queries.GetSalesOverview;
 
@@ -18,6 +17,6 @@ internal static class GetAdminSalesOverviewEndpoint
     // A missing month binds as default and an unknown base as 0; the validator answers both with 400.
     private static async Task<IResult> Handle(ISender sender, HttpContext http, CancellationToken cancellationToken,
         [FromQuery] DateOnly? month = null, [FromQuery] string? @base = null)
-        => (await sender.Send(new GetSalesOverviewQuery(month ?? default, DeviationsEndpoints.Parse(@base, ComparisonBase.Usual)), cancellationToken))
+        => (await sender.Send(new GetSalesOverviewQuery(month ?? default, QueryEnum.Parse(@base, ComparisonBase.Usual)), cancellationToken))
             .ToHttpResult(http);
 }

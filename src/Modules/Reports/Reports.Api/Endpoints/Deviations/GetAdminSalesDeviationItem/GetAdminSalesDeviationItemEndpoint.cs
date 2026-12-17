@@ -18,8 +18,8 @@ internal static class GetAdminSalesDeviationItemEndpoint
         [FromQuery] DateOnly? month = null, [FromQuery] string? key = null, [FromQuery] string? subject = null,
         [FromQuery] string? measure = null, [FromQuery] string? @base = null)
         => (await sender.Send(new GetSalesDeviationItemQuery(month ?? default, key ?? string.Empty,
-                DeviationsEndpoints.Parse(subject, DeviationSubject.Products),
-                DeviationsEndpoints.Parse(measure, DeviationMeasure.Quantity),
-                DeviationsEndpoints.Parse(@base, ComparisonBase.Usual)), cancellationToken))
+                QueryEnum.Parse(subject, DeviationSubject.Products),
+                QueryEnum.Parse(measure, DeviationMeasure.Quantity),
+                QueryEnum.Parse(@base, ComparisonBase.Usual)), cancellationToken))
             .ToHttpResult(http);
 }

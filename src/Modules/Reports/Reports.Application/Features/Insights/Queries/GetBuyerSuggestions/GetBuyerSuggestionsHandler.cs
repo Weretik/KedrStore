@@ -28,9 +28,11 @@ public sealed class GetBuyerSuggestionsHandler(IReadReportsDbContext db)
             .GroupBy(line => new { line.Month, line.ProductKey })
             .Select(group => new
             {
-                Sum = new KeyMonthSum(group.Key.Month, group.Key.ProductKey, group.Max(line => line.ProductName)!,
-                    group.Sum(line => line.Turnover)),
+                group.Key.Month,
+                group.Key.ProductKey,
+                ProductName = group.Max(line => line.ProductName)!,
                 BuyerName = group.Max(line => line.BuyerName)!,
+                Dollars = group.Sum(line => line.Turnover),
             })
             .ToListAsync(cancellationToken);
         if (own.Count == 0)
@@ -45,8 +47,9 @@ public sealed class GetBuyerSuggestionsHandler(IReadReportsDbContext db)
         var productCodes = await InsightNames.CodesAsync(db, NameLinkKind.Product,
             all.Select(sum => sum.ProductKey).Distinct().ToList(), cancellationToken);
         var buyerCodes = await InsightNames.CodesAsync(db, NameLinkKind.Buyer, [buyerKey], cancellationToken);
-        var buyerName = InsightNames.Latest(own.Select(row => row.Sum with { Name = row.BuyerName }));
+        var buyerName = InsightNames.Latest(own.Select(row => new KeyMonthSum(row.Month, buyerKey, row.BuyerName, 0m)));
+        var products = own.Select(row => new KeyMonthSum(row.Month, row.ProductKey, row.ProductName, row.Dollars)).ToList();
         return Result.Success(SuggestionsCalculator.Build(buyerKey, buyerName, buyerCodes.GetValueOrDefault(buyerKey),
-            window, own.Select(row => row.Sum).ToList(), all, productCodes));
+            window, products, all, productCodes));
     }
 }
