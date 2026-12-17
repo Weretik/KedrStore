@@ -1,4 +1,5 @@
 using Reports.Application.Features.Comparison;
+using Reports.Application.Features.StockAnalysis.Shared.Data;
 
 namespace Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
 
@@ -49,6 +50,7 @@ public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
             .Where(link => link.Kind == kind && keys.Contains(link.NameKey) && link.TargetCode != null)
             .ToDictionaryAsync(link => link.NameKey, link => link.TargetCode, cancellationToken);
 
+        var stockOut = buyers ? StockOutMarks.None : await LoadStockOutAsync(target.Month, cancellationToken);
         var share = DeviationRules.Share(target);
         var currency = byTurnover ? CurrencyCode.UsdCode : null;
         var rows = series
@@ -64,7 +66,8 @@ public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
                     : DeviationRules.Evaluate(previous, current, share, query.Threshold);
                 return (Trend: trend, Row: new DeviationRowDto(group.Key,
                     group.OrderByDescending(sum => sum.Month).First().Name, codes.GetValueOrDefault(group.Key),
-                    currency, trend.Usual, trend.Current, trend.Difference, trend.DifferencePercent, trend.MonthsSold));
+                    currency, trend.Usual, trend.Current, trend.Difference, trend.DifferencePercent, trend.MonthsSold,
+                    stockOut.WasOut(group.Key)));
             })
             .ToList();
 
@@ -79,6 +82,19 @@ public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
             Pick(rows, TrendKind.OverNorm).OrderByDescending(row => row.Difference).ToList(),
             rare.Take(RareLimit).ToList(),
             rare.Count));
+    }
+
+    /// <summary>R-22: the movement of the chosen month, only when that month is uploaded.</summary>
+    private async Task<StockOutMarks> LoadStockOutAsync(DateOnly month, CancellationToken cancellationToken)
+    {
+        var stocks = await db.StockRows.AsNoTracking()
+            .Where(row => row.Month == month)
+            .Select(row => new MonthStock(row.Code, row.Start, row.End))
+            .ToListAsync(cancellationToken);
+        if (stocks.Count == 0)
+            return StockOutMarks.None;
+        var resolver = await StockDataLoader.LoadResolverAsync(db, cancellationToken);
+        return StockOutMarks.Create(resolver, stocks);
     }
 
     private static IEnumerable<DeviationRowDto> Pick(IEnumerable<(Trend Trend, DeviationRowDto Row)> rows,
