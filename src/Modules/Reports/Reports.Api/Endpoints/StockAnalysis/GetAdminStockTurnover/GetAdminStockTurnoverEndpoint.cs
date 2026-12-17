@@ -7,7 +7,7 @@ internal static class GetAdminStockTurnoverEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("turnover", Handle)
-            .WithName("getAdminStockTurnover").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminStockTurnover").RequireRateLimiting("ReportRead")
             .WithSummary("Turnover («Оборотність»): the store's and each group's months of stock")
             .WithDescription("`month`: `YYYY-MM`, default the newest whole movement month. Groups with the longest cover first (stock without sales before all). `search`: words in the group name. `page` from 1, `pageSize` 25, 50 (default) or 100.")
             .Produces<StockTurnoverDto>()

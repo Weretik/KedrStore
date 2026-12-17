@@ -7,7 +7,7 @@ internal static class GetAdminSlowStockEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("slow", Handle)
-            .WithName("getAdminSlowStock").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminSlowStock").RequireRateLimiting("ReportRead")
             .WithSummary("Slow stock («Залежі»): cards, trend and the page of codes")
             .WithDescription("`month`: `YYYY-MM`, default the newest whole movement month. `mode`: `noSales` (default; stock and no sale for at least `minMonths` = 3, 6 or 12) or `overYear` (more stock than 12 months of sales). `group`: a movement group. `search`: every word in the name or the code. `page` from 1, `pageSize` 25, 50 (default) or 100. «Під замовлення» codes are never slow.")
             .Produces<SlowStockDto>()

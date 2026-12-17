@@ -7,7 +7,7 @@ internal static class GetAdminSalesOverviewEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("overview", Handle)
-            .WithName("getAdminSalesOverview").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminSalesOverview").RequireRateLimiting("ReportRead")
             .WithSummary("The month at a glance in dollars")
             .WithDescription("`month`: any day of a stored month. `base`: `usual` (default) or `lastYear`: what the growth and decline are measured against. Turnover, buyers, products and the average check against «зазвичай» and the same month last year; the dollar turnover of every stored month; the products and buyers that gave the most growth and decline; regular buyers who bought nothing this month; new buyers.")
             .Produces<SalesOverviewDto>()

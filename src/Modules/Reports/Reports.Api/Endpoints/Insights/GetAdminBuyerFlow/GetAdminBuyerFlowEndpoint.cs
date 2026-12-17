@@ -7,7 +7,7 @@ internal static class GetAdminBuyerFlowEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("buyer-flow", Handle)
-            .WithName("getAdminSalesBuyerFlow").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminSalesBuyerFlow").RequireRateLimiting("ReportRead")
             .WithSummary("New, returned, lost and regular buyers of a period, in dollars")
             .WithDescription("`from`, `to`: any days of the first and last month of a period of whole months (at most 24). `lostAfter`: a buyer is lost after this many months without a purchase, 2–12 (default 3). `group`: `new` (default), `returned`, `lost` or `regular`: the rows of the page, the biggest turnover first. `search`: every word in the name or the code. `page` from 1, `pageSize` 25, 50 (default) or 100. Over every stored month: new — first purchase in the period; returned — bought in the period after a gap of at least `lostAfter` months; lost — became lost in a month of the period that the stored months already show; regular — the rest that bought in the period. 404 when no month of the period is stored.")
             .Produces<BuyerFlowDto>()

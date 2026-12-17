@@ -23,4 +23,7 @@ public sealed class RateLimitingOptions
 
     /// <summary>Imports, synchronisations, reports and exports (policy <c>HeavyOperation</c>).</summary>
     public int HeavyOperationPerMinute { get; init; } = 20;
+
+    /// <summary>Admin report reads (policy <c>ReportRead</c>), counted per signed-in user: one report page sends several reads at once.</summary>
+    public int ReportReadPerMinute { get; init; } = 120;
 }

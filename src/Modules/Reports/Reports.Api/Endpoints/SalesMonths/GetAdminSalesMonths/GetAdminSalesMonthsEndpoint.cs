@@ -6,7 +6,7 @@ internal static class GetAdminSalesMonthsEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("months", Handle)
-            .WithName("getAdminSalesMonths").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminSalesMonths").RequireRateLimiting("ReportRead")
             .WithSummary("Uploaded months of the sales report with their totals, newest first")
             .Produces<IReadOnlyList<SalesMonthDto>>();
 

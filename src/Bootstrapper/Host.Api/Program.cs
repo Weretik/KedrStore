@@ -58,9 +58,11 @@ app.UseCors("Frontend");
 app.UseHttpsRedirection();
 app.UseSerilogRequestLogging();
 app.UseMobileSyncCompression();
-app.UseRateLimiter();
 app.UseCookieCsrfProtection();
 app.UseAuthentication();
+// After authentication, so the ReportRead policy can count per signed-in user; before authorization, so a refused
+// request still counts.
+app.UseRateLimiter();
 app.UseAuthorization();
 app.UseWorkActivity();
 

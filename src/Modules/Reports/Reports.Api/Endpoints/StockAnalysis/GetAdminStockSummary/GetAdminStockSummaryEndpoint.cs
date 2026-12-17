@@ -6,7 +6,7 @@ internal static class GetAdminStockSummaryEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("summary", Handle)
-            .WithName("getAdminStockSummary").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminStockSummary").RequireRateLimiting("ReportRead")
             .WithSummary("Stock summary: tiles, the window series, groups by cover, what to decide and top lists")
             .WithDescription("`month`: `YYYY-MM` (or a date of it), a whole stored movement month; default the newest. Window: the stored whole movement months among the 12 up to it. 404 «Рух товарів ще не завантажено.» or «Цей місяць руху товарів не завантажено повністю.».")
             .Produces<StockSummaryDto>()

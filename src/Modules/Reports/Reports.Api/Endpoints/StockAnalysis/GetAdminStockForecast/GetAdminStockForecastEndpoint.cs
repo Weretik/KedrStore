@@ -7,7 +7,7 @@ internal static class GetAdminStockForecastEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("forecast", Handle)
-            .WithName("getAdminStockForecast").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminStockForecast").RequireRateLimiting("ReportRead")
             .WithSummary("What to buy («Що закупити») for a month, with the seasonality")
             .WithDescription("`month`: `YYYY-MM`, the month to buy for (default: the month after the newest whole movement month); the base is the newest whole movement month before it. `cover`: 1 (default), 2 or 3 months of need. Stock now is the end of the newest stored month, a running month included. `group`, `search`, `page` from 1, `pageSize` 25, 50 (default) or 100.")
             .Produces<StockForecastDto>()

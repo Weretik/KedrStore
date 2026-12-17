@@ -7,7 +7,7 @@ internal static class GetAdminSalesDeviationItemEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("deviations/item", Handle)
-            .WithName("getAdminSalesDeviationItem").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminSalesDeviationItem").RequireRateLimiting("ReportRead")
             .WithSummary("One product or buyer of the deviation report by month")
             .WithDescription("`key`: the name key of a row of `getAdminSalesDeviations`; `month`, `subject`, `measure` and `base` as there. Its amount in every stored month, «зазвичай» for a whole month, and the buyers of a product (or the products of a buyer) that made the difference this month, the biggest first.")
             .Produces<SalesDeviationItemDto>()

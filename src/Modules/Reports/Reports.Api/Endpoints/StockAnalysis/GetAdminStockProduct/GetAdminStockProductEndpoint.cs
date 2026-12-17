@@ -6,7 +6,7 @@ internal static class GetAdminStockProductEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("products/{code}", Handle)
-            .WithName("getAdminStockProduct").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminStockProduct").RequireRateLimiting("ReportRead")
             .WithSummary("One 1C code's stock block: figures, status, recommendation, 24 months and buyers")
             .WithDescription("`code`: the 1C code (the Admin product id). `month`: `YYYY-MM`, default the newest whole movement month. Status `toOrder`, `slow`, `overYear`, `overbought`, `underbought` or `normal`; recommendation `doNotBuy`, `keepMinimum`, `sellOff`, `offer` or `none`. 404 when the code has no movement and no sale, or no whole movement month is stored.")
             .Produces<StockProductDto>()

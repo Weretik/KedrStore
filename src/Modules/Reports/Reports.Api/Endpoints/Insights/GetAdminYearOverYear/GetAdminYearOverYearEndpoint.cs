@@ -8,7 +8,7 @@ internal static class GetAdminYearOverYearEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("year-over-year", Handle)
-            .WithName("getAdminSalesYearOverYear").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminSalesYearOverYear").RequireRateLimiting("ReportRead")
             .WithSummary("Products or buyers against the same months last year, in dollars")
             .WithDescription("`from`, `to`: any days of the first and last month of a period of whole months (at most 24). `subject`: `products` (default) or `buyers`. `group`: `growth`, `decline`, `new` or `all` (default): the rows of the page, the biggest change first. `search`: every word in the name or the code. `page` from 1, `pageSize` 25, 50 (default) or 100. The base is the same months a year earlier; a running last month is compared with the same share of last year's month. Without a stored base month only the current turnover is given. 404 when no month of the period is stored.")
             .Produces<YearOverYearDto>()

@@ -7,7 +7,7 @@ internal static class GetAdminStockCodeLinksEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("code-links", Handle)
-            .WithName("getAdminStockCodeLinks").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminStockCodeLinks").RequireRateLimiting("ReportRead")
             .WithSummary("Sales product names without a 1C code, with suggestions")
             .WithDescription("Names that neither a manual code link, the product link nor the same movement name resolve, not marked «Не товар»; by dollars, biggest first. Up to 3 suggestions from the movement names with `score` 0–100 and `verdict`: `same`, `otherSize`, `otherColour` or `extraWord`. `search`: every word in the name. `page` from 1, `pageSize` 25, 50 (default) or 100.")
             .Produces<CodeLinksPageDto>()
