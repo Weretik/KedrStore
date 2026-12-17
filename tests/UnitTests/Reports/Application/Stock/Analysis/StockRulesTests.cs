@@ -68,7 +68,7 @@ public sealed class StockRulesTests
     }
 
     [Fact]
-    public void Scope_DefaultsToTheNewestWholeMonth_AndRefusesARunningOrMissingMonth()
+    public void Scope_DefaultsToTheNewestWholeMonth_TakesARunningOne_AndRefusesAMissingMonth()
     {
         var data = new StockSet().Stored(M(2026, 1), M(2026, 11)).Running(M(2026, 12), 17)
             .Keep("1", M(2026, 1), M(2026, 12), 1).Build();
@@ -77,7 +77,10 @@ public sealed class StockRulesTests
 
         Assert.Equal(M(2026, 11), chosen.Value.MonthDate);
         Assert.Equal(11, chosen.Value.Window.Count);
-        Assert.Equal(StockScope.NotWhole, StockScope.For(data, new DateOnly(2026, 12, 5)).Errors.Single());
+        var running = StockScope.For(data, new DateOnly(2026, 12, 5));
+        Assert.Equal(M(2026, 12), running.Value.MonthDate);
+        Assert.Equal(12, running.Value.Window.Count);
+        Assert.Equal(StockScope.NotStored, StockScope.For(data, M(2025, 5)).Errors.Single());
         Assert.Equal(StockScope.NothingStored, StockScope.For(new StockSet().Build(), null).Errors.Single());
         Assert.Equal(M(2026, 11), StockScope.ForTarget(data, M(2027, 1)).Value.MonthDate);
     }

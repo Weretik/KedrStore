@@ -53,7 +53,7 @@ Notation: the **window** is the stored movement months among the 12 calendar mon
 
 ### Access, repeats and rate limits
 
-- **S-23 Access.** Group `/api/admin/reports/stock`, tag `AdminReports`, permission `reports.sales` (the existing Reports permission; a separate stock permission is a later owner decision). `WithName`/`WithSummary`/`Produces<T>`/`ProducesProblem`; FluentValidation with Ukrainian messages; `month` is `YYYY-MM` (or a full date of that month); 404 «Рух товарів ще не завантажено.» when no whole movement month is stored, 404 «Цей місяць руху товарів не завантажено повністю.» for a month that is not a stored whole month.
+- **S-23 Access.** Group `/api/admin/reports/stock`, tag `AdminReports`, permission `reports.sales` (the existing Reports permission; a separate stock permission is a later owner decision). `WithName`/`WithSummary`/`Produces<T>`/`ProducesProblem`; FluentValidation with Ukrainian messages; `month` is `YYYY-MM` (or a full date of that month); 404 «Рух товарів ще не завантажено.» when no movement month is stored, 404 «Цей місяць руху товарів не завантажено.» for a month that is not stored. A stored running (partial) month can be chosen (owner 2026-12-17): its stock is the last upload, its window adds it to the whole months; the default stays the newest whole month.
 
 ## Design
 

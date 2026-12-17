@@ -13921,7 +13921,7 @@
           "AdminReports"
         ],
         "summary": "Stock summary: tiles, the window series, groups by cover, what to decide and top lists",
-        "description": "`month`: `YYYY-MM` (or a date of it), a whole stored movement month; default the newest. Window: the stored whole movement months among the 12 up to it. 404 «Рух товарів ще не завантажено.» or «Цей місяць руху товарів не завантажено повністю.».",
+        "description": "`month`: `YYYY-MM` (or a date of it), any stored movement month, the running one too; default the newest whole one. Window: the stored whole movement months among the 12 up to it, plus a chosen running month. 404 «Рух товарів ще не завантажено.» or «Цей місяць руху товарів не завантажено.».",
         "operationId": "getAdminStockSummary",
         "parameters": [
           {
