@@ -1,7 +1,7 @@
-namespace Reports.Domain.SalesUploads;
+namespace Reports.Domain.Uploads;
 
-/// <summary>R-13: «в черзі» → «в обробці» → «готово» or «помилка».</summary>
-public enum SalesUploadStatus
+/// <summary>A queued report upload (reports/001 R-13, reports/003 S-2): «в черзі» → «в обробці» → «готово» or «помилка».</summary>
+public enum UploadStatus
 {
     Queued = 0,
     Processing = 1,

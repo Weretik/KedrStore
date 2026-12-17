@@ -5,8 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using IntegrationTests.TestSupport.Api;
-using Reports.Application.Features.SalesUploads.Messages;
+using Reports.Application.Features.Uploads.Messages;
 using Reports.Domain.SalesUploads;
+using Reports.Domain.Uploads;
 using Reports.Infrastructure.Adapters.Scheduling;
 using Reports.Infrastructure.Persistence;
 using Scheduling.Application.Features.Catalog;
@@ -31,7 +32,7 @@ public sealed class SalesUploadQueueTests
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         var db = factory.Services.GetRequiredService<ReportsDbContext>();
         var upload = await db.SalesUploads.AsNoTracking().SingleAsync();
-        Assert.Equal(SalesUploadStatus.Queued, upload.Status);
+        Assert.Equal(UploadStatus.Queued, upload.Status);
         Assert.NotNull(upload.Content);
         var message = await db.Set<OutboxMessage>().AsNoTracking().SingleAsync();
         Assert.Equal(SalesUploadQueued.TypeName, message.Type);
@@ -56,7 +57,7 @@ public sealed class SalesUploadQueueTests
 
         Assert.Equal("Оброблено файлів: 1.", summary);
         var done = await db.SalesUploads.AsNoTracking().SingleAsync();
-        Assert.Equal(SalesUploadStatus.Done, done.Status);
+        Assert.Equal(UploadStatus.Done, done.Status);
         Assert.Equal(2, done.Attempts);
         Assert.Null(done.Content);
         Assert.Single(await db.SalesMonths.AsNoTracking().ToListAsync());
@@ -74,11 +75,11 @@ public sealed class SalesUploadQueueTests
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 18, 0, 0, TimeSpan.Zero));
         var runs = new FakeRuns(answer);
 
-        var handled = await new SalesUploadTaskStarter(runs, time)
+        var handled = await new UploadTaskStarter<SalesUploadQueued>(runs, time)
             .HandleAsync(new SalesUploadQueued(Guid.NewGuid()), Guid.NewGuid(), CancellationToken.None);
 
         Assert.Equal(expected, handled.Outcome);
-        Assert.Equal(SalesUploadsTask.Key, runs.Key);
+        Assert.Equal(ReportUploadsTask.Key, runs.Key);
         if (expected == OutboxHandlingOutcome.RetryAt)
             Assert.Equal(time.GetUtcNow().AddMinutes(1), handled.RetryAtUtc);
     }
@@ -86,7 +87,7 @@ public sealed class SalesUploadQueueTests
     [Fact]
     public void SchedulingCatalogue_HasTheReportsTask()
     {
-        var task = ScheduledTaskCatalog.Find(SalesUploadsTask.Key);
+        var task = ScheduledTaskCatalog.Find(ReportUploadsTask.Key);
         Assert.NotNull(task);
         Assert.False(task.RunsInTick);
     }

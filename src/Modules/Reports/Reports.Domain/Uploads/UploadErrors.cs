@@ -1,7 +1,8 @@
-namespace Reports.Domain.SalesUploads;
+namespace Reports.Domain.Uploads;
 
-public static class SalesUploadErrors
+public static class UploadErrors
 {
+    public const string FileField = "file";
     public const int FileNameMaxLength = 260;
     public const int ErrorMaxLength = 2000;
 
@@ -9,11 +10,11 @@ public static class SalesUploadErrors
     public const int MaxAttempts = 3;
 
     public static DomainError Empty() =>
-        new("Reports.Upload.Empty", "Файл порожній.", Field: SalesMonths.SalesMonthErrors.FileField);
+        new("Reports.Upload.Empty", "Файл порожній.", Field: FileField);
 
     public static DomainError FileNameTooLong(int length) =>
         new("Reports.Upload.FileNameTooLong", $"Назва файлу довша за {FileNameMaxLength} символів ({length}).",
-            Field: SalesMonths.SalesMonthErrors.FileField);
+            Field: FileField);
 
     public static DomainError NotQueued() =>
         DomainError.Conflict("Reports.Upload.NotQueued", "Це завантаження вже не в черзі.");

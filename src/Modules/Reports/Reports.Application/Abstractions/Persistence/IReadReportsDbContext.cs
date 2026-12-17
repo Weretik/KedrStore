@@ -7,4 +7,9 @@ public interface IReadReportsDbContext
     DbSet<SalesLine> SalesLines { get; }
     DbSet<NameLink> NameLinks { get; }
     DbSet<SalesUpload> SalesUploads { get; }
+    DbSet<StockMonth> StockMonths { get; }
+    DbSet<StockRow> StockRows { get; }
+    DbSet<StockUpload> StockUploads { get; }
+    DbSet<CodeLink> CodeLinks { get; }
+    DbSet<HiddenStockCode> HiddenStockCodes { get; }
 }

@@ -105,13 +105,13 @@ public sealed class SalesReportParserTests
         AssertRefused(Rows(["За период с 01.11.26 по 30.11.26"], ["Покупатель\\Товар"],
             ["Покупець", "1", "1", "0", "0", "0"]), "жодного рядка");
 
-    private static void AssertRefused(IReadOnlyList<SalesReportRow> rows, string reason)
+    private static void AssertRefused(IReadOnlyList<ReportRow> rows, string reason)
     {
         var parsed = SalesReportParser.Parse(rows);
         Assert.False(parsed.IsSuccess);
         Assert.Contains(reason, Assert.Single(parsed.ValidationErrors).ErrorMessage);
     }
 
-    private static IReadOnlyList<SalesReportRow> Rows(params string[][] rows) =>
-        rows.Select((cells, index) => new SalesReportRow(index + 1, cells)).ToList();
+    private static IReadOnlyList<ReportRow> Rows(params string[][] rows) =>
+        rows.Select((cells, index) => new ReportRow(index + 1, cells)).ToList();
 }

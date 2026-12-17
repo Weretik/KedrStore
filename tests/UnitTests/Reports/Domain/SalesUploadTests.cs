@@ -1,4 +1,5 @@
 using Reports.Domain.SalesUploads;
+using Reports.Domain.Uploads;
 
 namespace UnitTests.Reports.Domain;
 
@@ -13,7 +14,7 @@ public sealed class SalesUploadTests
     {
         var upload = SalesUpload.Create("  Sale Kedr.xlsx ", File, Now).Value;
 
-        Assert.Equal(SalesUploadStatus.Queued, upload.Status);
+        Assert.Equal(UploadStatus.Queued, upload.Status);
         Assert.Equal("Sale Kedr.xlsx", upload.FileName);
         Assert.Equal(File.Length, upload.Size);
         Assert.Same(File, upload.Content);
@@ -38,7 +39,7 @@ public sealed class SalesUploadTests
 
         Assert.True(upload.Complete(result, Now.AddMinutes(1)).IsSuccess);
 
-        Assert.Equal(SalesUploadStatus.Done, upload.Status);
+        Assert.Equal(UploadStatus.Done, upload.Status);
         Assert.Equal(result, upload.Result);
         Assert.Null(upload.Content);
         Assert.Equal(Now.AddMinutes(1), upload.FinishedAt);
@@ -52,7 +53,7 @@ public sealed class SalesUploadTests
 
         Assert.True(upload.Fail("У звіті немає періоду.", Now).IsSuccess);
 
-        Assert.Equal(SalesUploadStatus.Failed, upload.Status);
+        Assert.Equal(UploadStatus.Failed, upload.Status);
         Assert.Equal("У звіті немає періоду.", upload.Error);
         Assert.Null(upload.Content);
         Assert.True(upload.Start(Now).IsFailure);
@@ -62,18 +63,18 @@ public sealed class SalesUploadTests
     public void Interrupted_WaitsAgain_UntilTheLastAttempt()
     {
         var upload = Started();
-        for (var attempt = 1; attempt < SalesUploadErrors.MaxAttempts; attempt++)
+        for (var attempt = 1; attempt < UploadErrors.MaxAttempts; attempt++)
         {
             Assert.True(upload.Interrupt(Now).IsSuccess);
-            Assert.Equal(SalesUploadStatus.Queued, upload.Status);
+            Assert.Equal(UploadStatus.Queued, upload.Status);
             Assert.NotNull(upload.Content);
             Assert.True(upload.Start(Now).IsSuccess);
         }
 
         Assert.True(upload.Interrupt(Now).IsSuccess);
-        Assert.Equal(SalesUploadStatus.Failed, upload.Status);
-        Assert.Equal(SalesUploadErrors.InterruptedTooOften, upload.Error);
-        Assert.Equal(SalesUploadErrors.MaxAttempts, upload.Attempts);
+        Assert.Equal(UploadStatus.Failed, upload.Status);
+        Assert.Equal(UploadErrors.InterruptedTooOften, upload.Error);
+        Assert.Equal(UploadErrors.MaxAttempts, upload.Attempts);
     }
 
     [Fact]

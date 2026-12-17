@@ -1,5 +1,5 @@
-using Reports.Application.Features.SalesUploads.Messages;
 using Reports.Application.Features.SalesUploads.Shared;
+using Reports.Application.Features.Uploads.Messages;
 
 namespace Reports.Application.Features.SalesUploads.Commands.QueueSalesUpload;
 
@@ -13,25 +13,14 @@ public sealed class QueueSalesUploadHandler(
     TimeProvider clock)
     : ICommandHandler<QueueSalesUploadCommand, Result<SalesUploadDto>>
 {
-    public const string NotExcelMessage = "Файл має бути Excel (.xlsx). Збережіть таблицю як .xlsx і спробуйте ще раз.";
-    private static readonly byte[] ZipSignature = [0x50, 0x4B, 0x03, 0x04];
-
     public async ValueTask<Result<SalesUploadDto>> Handle(QueueSalesUploadCommand command,
         CancellationToken cancellationToken)
     {
-        byte[] content;
-        await using (var stream = command.File.OpenReadStream())
-        using (var copy = new MemoryStream())
-        {
-            await stream.CopyToAsync(copy, cancellationToken);
-            content = copy.ToArray();
-        }
+        var content = await command.File.ReadExcelAsync(cancellationToken);
+        if (!content.IsSuccess)
+            return Result<SalesUploadDto>.Invalid(content.ValidationErrors.ToArray());
 
-        if (!content.AsSpan().StartsWith(ZipSignature))
-            return Result<SalesUploadDto>.Invalid(new ValidationError(SalesMonthErrors.FileField, NotExcelMessage, null,
-                ValidationSeverity.Error));
-
-        var created = SalesUpload.Create(command.File.FileName, content, clock.GetUtcNow());
+        var created = SalesUpload.Create(command.File.FileName, content.Value, clock.GetUtcNow());
         if (created.IsFailure)
             return created.Error!.ToResult<SalesUploadDto>();
 

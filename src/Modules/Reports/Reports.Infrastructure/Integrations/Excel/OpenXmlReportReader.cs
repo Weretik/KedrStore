@@ -14,11 +14,11 @@ namespace Reports.Infrastructure.Integrations.Excel;
 /// thousand rows, stays within the API's memory. Number cells become invariant text, so «1453.5» and the 1C text
 /// «1'453.50 USD .» go through the same parser.
 /// </summary>
-public sealed class OpenXmlSalesReportReader : ISalesReportReader
+public sealed class OpenXmlReportReader : IReportFileReader
 {
     private const int Columns = 6;
 
-    public Result<IReadOnlyList<SalesReportSheet>> Read(Stream content)
+    public Result<IReadOnlyList<ReportSheet>> Read(Stream content)
     {
         try
         {
@@ -26,15 +26,15 @@ public sealed class OpenXmlSalesReportReader : ISalesReportReader
             var workbook = document.WorkbookPart ?? throw new InvalidDataException("No workbook part.");
             var shared = SharedStrings(workbook);
             var sheets = workbook.Workbook.Sheets?.Elements<Sheet>()
-                .Select(sheet => new SalesReportSheet(sheet.Name?.Value ?? string.Empty,
+                .Select(sheet => new ReportSheet(sheet.Name?.Value ?? string.Empty,
                     Rows((WorksheetPart)workbook.GetPartById(sheet.Id!.Value!), shared)))
                 .ToList() ?? [];
-            return Result.Success<IReadOnlyList<SalesReportSheet>>(sheets);
+            return Result.Success<IReadOnlyList<ReportSheet>>(sheets);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // The SDK has no single exception type for a file that is not a workbook (zip, XML, or package errors).
-            return Result<IReadOnlyList<SalesReportSheet>>.Invalid(new ValidationError(SalesMonthErrors.FileField,
+            return Result<IReadOnlyList<ReportSheet>>.Invalid(new ValidationError(SalesMonthErrors.FileField,
                 "Це не файл Excel (.xlsx). Збережіть звіт з 1С або таблицю у форматі .xlsx.", null,
                 ValidationSeverity.Error));
         }
@@ -69,9 +69,9 @@ public sealed class OpenXmlSalesReportReader : ISalesReportReader
     }
 
     /// <summary>The rows of one sheet, read element by element without building the sheet's XML tree.</summary>
-    private static List<SalesReportRow> Rows(WorksheetPart part, IReadOnlyList<string> shared)
+    private static List<ReportRow> Rows(WorksheetPart part, IReadOnlyList<string> shared)
     {
-        var rows = new List<SalesReportRow>();
+        var rows = new List<ReportRow>();
         using var reader = OpenXmlReader.Create(part);
         string[]? cells = null;
         var rowNumber = 0;
@@ -89,7 +89,7 @@ public sealed class OpenXmlSalesReportReader : ISalesReportReader
                     rowNumber = uint.TryParse(Attribute(reader, "r"), out var number) ? (int)number : rowNumber + 1;
                 }
                 else if (cells is not null && cells.Any(cell => cell.Length > 0))
-                    rows.Add(new SalesReportRow(rowNumber, cells));
+                    rows.Add(new ReportRow(rowNumber, cells));
             }
             else if (type == typeof(Cell) && reader.IsStartElement)
             {
