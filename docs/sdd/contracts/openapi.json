@@ -19198,7 +19198,8 @@
           "difference",
           "differencePercent",
           "monthsSold",
-          "stockOut"
+          "stockOut",
+          "mean"
         ],
         "type": "object",
         "properties": {
@@ -19245,6 +19246,10 @@
           },
           "stockOut": {
             "type": "boolean"
+          },
+          "mean": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -19545,7 +19550,8 @@
           "forecast",
           "daysOfStock",
           "buy",
-          "buyDollars"
+          "buyDollars",
+          "medianPerMonth"
         ],
         "type": "object",
         "properties": {
@@ -19595,6 +19601,10 @@
             "format": "double"
           },
           "buyDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "medianPerMonth": {
             "type": "number",
             "format": "double"
           }
@@ -21104,7 +21114,8 @@
         "required": [
           "current",
           "usual",
-          "lastYear"
+          "lastYear",
+          "mean"
         ],
         "type": "object",
         "properties": {
@@ -21121,6 +21132,10 @@
               "null",
               "number"
             ],
+            "format": "double"
+          },
+          "mean": {
+            "type": "number",
             "format": "double"
           }
         }
@@ -23155,7 +23170,9 @@
           "months",
           "parts",
           "othersCount",
-          "othersDifference"
+          "othersDifference",
+          "mean",
+          "meanWholeMonth"
         ],
         "type": "object",
         "properties": {
@@ -23227,6 +23244,14 @@
             "format": "int32"
           },
           "othersDifference": {
+            "type": "number",
+            "format": "double"
+          },
+          "mean": {
+            "type": "number",
+            "format": "double"
+          },
+          "meanWholeMonth": {
             "type": "number",
             "format": "double"
           }
@@ -23389,7 +23414,8 @@
           "lostBuyers",
           "lostBuyersTotal",
           "newBuyers",
-          "newBuyersTotal"
+          "newBuyersTotal",
+          "meanMonthTurnover"
         ],
         "type": "object",
         "properties": {
@@ -23472,6 +23498,10 @@
           "newBuyersTotal": {
             "type": "integer",
             "format": "int32"
+          },
+          "meanMonthTurnover": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -25617,7 +25647,8 @@
           "lastIncomingQuantity",
           "incomingWithoutSales",
           "action",
-          "sold"
+          "sold",
+          "medianPerMonth"
         ],
         "type": "object",
         "properties": {
@@ -25696,6 +25727,10 @@
               "type": "number",
               "format": "double"
             }
+          },
+          "medianPerMonth": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -25975,7 +26010,8 @@
           "averagePerMonth",
           "stock",
           "toOrder",
-          "sold"
+          "sold",
+          "medianPerMonth"
         ],
         "type": "object",
         "properties": {
@@ -26018,6 +26054,10 @@
               "type": "number",
               "format": "double"
             }
+          },
+          "medianPerMonth": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -26283,7 +26323,8 @@
           "status",
           "recommendation",
           "months",
-          "buyers"
+          "buyers",
+          "medianPerMonth"
         ],
         "type": "object",
         "properties": {
@@ -26379,6 +26420,10 @@
             "items": {
               "$ref": "#/components/schemas/StockProductBuyerDto"
             }
+          },
+          "medianPerMonth": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -27312,7 +27357,8 @@
           "average",
           "lost",
           "lostDollars",
-          "keepMinimum"
+          "keepMinimum",
+          "median"
         ],
         "type": "object",
         "properties": {
@@ -27358,6 +27404,10 @@
             "format": "double"
           },
           "keepMinimum": {
+            "type": "number",
+            "format": "double"
+          },
+          "median": {
             "type": "number",
             "format": "double"
           }

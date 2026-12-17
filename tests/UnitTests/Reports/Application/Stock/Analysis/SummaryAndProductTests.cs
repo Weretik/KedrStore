@@ -28,7 +28,7 @@ public sealed class SummaryAndProductTests
         Assert.Equal((160m, 30m), (result.Tiles.Stock.Dollars, result.Tiles.Stock.Pieces));
         Assert.Equal((1, 100m), (result.Tiles.Slow.Count, result.Tiles.Slow.Dollars));
         Assert.True(result.Tiles.Slow.IsWindowHighest);
-        Assert.Equal((1, 4m, 3.67m), (result.Tiles.Underbought.Count, result.Tiles.Underbought.Pieces,
+        Assert.Equal((1, 4m, 4m), (result.Tiles.Underbought.Count, result.Tiles.Underbought.Pieces,
             result.Tiles.Underbought.Dollars));
         Assert.Equal(12, result.Series.Count);
         Assert.Equal(100m, result.Series[0].StockPercent);

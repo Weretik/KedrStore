@@ -24,7 +24,8 @@ public sealed record StockProductDto(
     string Status,
     StockRecommendationDto Recommendation,
     IReadOnlyList<StockProductMonthDto> Months,
-    IReadOnlyList<StockProductBuyerDto> Buyers);
+    IReadOnlyList<StockProductBuyerDto> Buyers,
+    decimal MedianPerMonth);
 
 /// <param name="Kind">`doNotBuy` (until <paramref name="Until"/>, next batch at most <paramref name="Quantity"/>), `keepMinimum` (<paramref name="Quantity"/>), `sellOff`, `offer` or `none`.</param>
 public sealed record StockRecommendationDto(string Kind, DateOnly? Until, decimal? Quantity);

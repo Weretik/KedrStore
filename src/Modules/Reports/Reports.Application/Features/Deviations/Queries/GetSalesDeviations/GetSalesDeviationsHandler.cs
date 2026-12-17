@@ -67,7 +67,7 @@ public sealed class GetSalesDeviationsHandler(IReadReportsDbContext db)
                 return (Trend: trend, Row: new DeviationRowDto(group.Key,
                     group.OrderByDescending(sum => sum.Month).First().Name, codes.GetValueOrDefault(group.Key),
                     currency, trend.Usual, trend.Current, trend.Difference, trend.DifferencePercent, trend.MonthsSold,
-                    stockOut.WasOut(group.Key)));
+                    stockOut.WasOut(group.Key), trend.Mean));
             })
             .ToList();
 

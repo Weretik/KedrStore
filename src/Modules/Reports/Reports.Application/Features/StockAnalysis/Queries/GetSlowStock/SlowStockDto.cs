@@ -40,4 +40,5 @@ public sealed record SlowRowDto(
     decimal? LastIncomingQuantity,
     bool IncomingWithoutSales,
     string Action,
-    IReadOnlyList<decimal> Sold);
+    IReadOnlyList<decimal> Sold,
+    decimal MedianPerMonth);

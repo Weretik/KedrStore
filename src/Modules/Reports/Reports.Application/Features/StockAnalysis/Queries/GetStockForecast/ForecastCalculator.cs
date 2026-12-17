@@ -45,12 +45,14 @@ public static class ForecastCalculator
     public static ForecastRowDto? Row(StockScope scope, ProductSeries series, DateOnly target, int now, int lastYear,
         IReadOnlyList<decimal> index, int cover)
     {
+        // Listed by the average; the forecast follows the median month (R-23 of reports/001).
         var average = scope.Average(series);
         if (average < MinAverage)
             return null;
+        var median = scope.Median(series);
         var stockNow = StockRules.Stock(series, now);
         var forecast = Enumerable.Range(0, ForecastMonths)
-            .Select(ahead => average * index[target.AddMonths(ahead).Month - 1])
+            .Select(ahead => median * index[target.AddMonths(ahead).Month - 1])
             .ToList();
         var buy = Math.Round(forecast.Take(cover).Sum() - stockNow, MidpointRounding.AwayFromZero);
         if (buy <= 0)
@@ -58,7 +60,7 @@ public static class ForecastCalculator
         return new ForecastRowDto(series.Code, series.Name, series.Group, stockNow, StockRules.One(average),
             lastYear >= 0 ? series.Sold[lastYear] : null,
             forecast.Select(value => Math.Round(value, MidpointRounding.AwayFromZero)).ToList(),
-            StockRules.One(stockNow / (average / StockRules.DaysPerMonth)), buy,
-            StockRules.Money(scope.Money(series, buy)));
+            median > 0 ? StockRules.One(stockNow / (median / StockRules.DaysPerMonth)) : null, buy,
+            StockRules.Money(scope.Money(series, buy)), StockRules.One(median));
     }
 }

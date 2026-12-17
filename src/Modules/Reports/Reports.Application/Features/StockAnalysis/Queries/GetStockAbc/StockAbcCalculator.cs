@@ -46,7 +46,7 @@ public static class StockAbcCalculator
             .Select(row => new StockAbcRowDto(row.Series.Code, row.Series.Name, row.Series.Group, row.Class.ToString(),
                 Name(row.Stability), StockRules.Money(row.Dollars), StockRules.One(scope.Average(row.Series)),
                 scope.Stock(row.Series), scope.IsToOrder(row.Series),
-                StockRules.Last(row.Series.Sold, m, SeriesMonths)))
+                StockRules.Last(row.Series.Sold, m, SeriesMonths), StockRules.One(scope.Median(row.Series))))
             .ToList();
         return new StockAbcDto(scope.MonthDate, scope.MonthsUpTo(SeriesMonths), StockRules.Money(total), matrix,
             query.Page, query.PageSize, chosen.Count, StockFilter.Page(chosen, query));

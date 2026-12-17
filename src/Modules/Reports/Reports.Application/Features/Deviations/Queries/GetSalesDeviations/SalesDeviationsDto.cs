@@ -25,6 +25,7 @@ public sealed record SalesDeviationsDto(
 /// <param name="Code">The 1C code of the linked Admin product or client, or null.</param>
 /// <param name="Currency">Only for turnover: always «USD»; quantity rows have none.</param>
 /// <param name="MonthsSold">In how many of the compared months it sold.</param>
+/// <param name="Usual">The median of the compared months (R-23); <c>Mean</c> is their average.</param>
 /// <param name="StockOut">R-22: products only; the stock started or ended the chosen month at zero.</param>
 public sealed record DeviationRowDto(
     string Key,
@@ -36,4 +37,5 @@ public sealed record DeviationRowDto(
     decimal Difference,
     decimal? DifferencePercent,
     int MonthsSold,
-    bool StockOut);
+    bool StockOut,
+    decimal Mean);

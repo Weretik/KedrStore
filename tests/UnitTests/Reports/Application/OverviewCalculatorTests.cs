@@ -34,12 +34,27 @@ public sealed class OverviewCalculatorTests
                 new MonthTotals(Nov, 120m, 2, 8, 2),
             ], [], [], Codes, Codes);
 
-        Assert.Equal(new OverviewFigureDto(120m, 100m, 80m), overview.Turnover);
-        Assert.Equal(new OverviewFigureDto(2m, 3m, 4m), overview.Buyers);
+        Assert.Equal(new OverviewFigureDto(120m, 100m, 80m, 100m), overview.Turnover);
+        Assert.Equal(new OverviewFigureDto(2m, 3m, 4m, 3m), overview.Buyers);
         Assert.Equal(60m, overview.AverageCheck.Current);
         Assert.Equal(100m, overview.UsualMonthTurnover);
         Assert.Equal(5, overview.Months.Count);
         Assert.Equal(LastNov, overview.LastYearMonth);
+    }
+
+    [Fact]
+    public void Usual_IsTheMedian_AndTheMeanStandsNextToIt()
+    {
+        var overview = OverviewCalculator.Build(Months(false), ComparisonBase.Usual,
+            [
+                new MonthTotals(Aug, 90m, 3, 9, 3), new MonthTotals(Sep, 100m, 3, 9, 3),
+                new MonthTotals(Oct, 200m, 3, 9, 3), new MonthTotals(Nov, 120m, 2, 8, 2),
+            ], [], [], Codes, Codes);
+
+        Assert.Equal(100m, overview.Turnover.Usual);
+        Assert.Equal(130m, overview.Turnover.Mean);
+        Assert.Equal(100m, overview.UsualMonthTurnover);
+        Assert.Equal(130m, overview.MeanMonthTurnover);
     }
 
     [Fact]

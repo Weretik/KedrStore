@@ -24,6 +24,13 @@ public static class StockRules
     public static decimal Average(ProductSeries series, int m, int months) =>
         Sum(series.Sold, m - months + 1, m) / months;
 
+    /// <summary>
+    /// medN (R-23 of reports/001, owner 2026-12-17): the median of the N calendar months up to <paramref name="m"/>,
+    /// months without a sale counted as zero; one spike month does not lift it.
+    /// </summary>
+    public static decimal Median(ProductSeries series, int m, int months) =>
+        Comparison.MonthStatistics.Median(Last(series.Sold, m, months));
+
     /// <summary>The average of the N months before <paramref name="k"/> (S-13).</summary>
     public static decimal AverageBefore(ProductSeries series, int k, int months) =>
         Sum(series.Sold, k - months, k - 1) / months;

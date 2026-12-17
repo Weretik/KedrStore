@@ -70,7 +70,9 @@ public sealed class DiscrepancyAndForecastTests
         Assert.Equal(("f", 2m, 5.5m, 4m, 4m), (row.Code, row.StockNow, row.AveragePerMonth, row.Buy, row.BuyDollars));
         Assert.Equal(3, row.Forecast.Count);
         var three = ForecastCalculator.Build(scope, new GetStockForecastQuery(Cover: 3));
-        // Dec has no sales month (index 1.00); Jan and Feb 0.99 because «little» sold in Nov: 5.5 + 5.445 + 5.445 − 2.
-        Assert.Equal(14m, Assert.Single(three.Rows).Buy);
+        // The forecast follows the median month 6 (R-23), not the average 5.5: Dec index 1.00, Jan and Feb 0.99
+        // because «little» sold in Nov: 6 + 5.94 + 5.94 − 2.
+        var bought = Assert.Single(three.Rows);
+        Assert.Equal((16m, 6m), (bought.Buy, bought.MedianPerMonth));
     }
 }

@@ -8,10 +8,11 @@ public enum TrendKind
     Rare,
 }
 
-/// <param name="Usual">The average of the compared months, scaled to this month's period.</param>
+/// <param name="Usual">The median of the compared months (R-23), scaled to this month's period.</param>
 /// <param name="DifferencePercent">Null when the usual value is zero.</param>
+/// <param name="Mean">The average of the compared months, scaled the same way; shown next to «зазвичай».</param>
 public sealed record Trend(TrendKind Kind, decimal Usual, decimal Current, decimal Difference,
-    decimal? DifferencePercent, int MonthsSold);
+    decimal? DifferencePercent, int MonthsSold, decimal Mean);
 
 /// <summary>R-6, R-15: how one product or buyer of one month compares with the other stored months or with last year.</summary>
 public static class DeviationRules
@@ -25,7 +26,8 @@ public static class DeviationRules
     public static Trend Evaluate(IReadOnlyList<decimal> previous, decimal current, decimal share, int thresholdPercent)
     {
         var sold = previous.Count(value => value != 0m);
-        var usual = previous.Count == 0 ? 0m : Math.Round(previous.Average() * share, 2);
+        var usual = Math.Round(MonthStatistics.Median(previous) * share, 2);
+        var mean = Math.Round(MonthStatistics.Mean(previous) * share, 2);
         var difference = current - usual;
         decimal? percent = usual == 0m ? null : Math.Round(difference / usual * 100m, 1);
 
@@ -38,7 +40,7 @@ public static class DeviationRules
                 : TrendKind.Normal;
         }
 
-        return new Trend(kind, usual, current, difference, percent, sold);
+        return new Trend(kind, usual, current, difference, percent, sold, mean);
     }
 
     /// <summary>
@@ -59,7 +61,7 @@ public static class DeviationRules
                 : TrendKind.Normal;
         }
 
-        return new Trend(kind, usual, current, difference, percent, lastYear > 0m ? 1 : 0);
+        return new Trend(kind, usual, current, difference, percent, lastYear > 0m ? 1 : 0, usual);
     }
 
     /// <summary>Sold in at least half of the compared months, and in at least two of them.</summary>
