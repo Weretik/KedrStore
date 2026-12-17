@@ -216,8 +216,10 @@ public sealed class ReportsApiTests
 
         var overview = Json(await admin.GetStringAsync($"{Base}/overview?month=2026-11-20"));
         Assert.Equal(180m, overview.GetProperty("turnover").GetProperty("current").GetDecimal());
-        // «Зазвичай» is the four other stored months: (3 × 140 + 50) / 4.
-        Assert.Equal(117.5m, overview.GetProperty("turnover").GetProperty("usual").GetDecimal());
+        // «Зазвичай» is the median of the four other stored months (R-23): 50, 140, 140, 140 → 140; the mean is
+        // (3 × 140 + 50) / 4.
+        Assert.Equal(140m, overview.GetProperty("turnover").GetProperty("usual").GetDecimal());
+        Assert.Equal(117.5m, overview.GetProperty("turnover").GetProperty("mean").GetDecimal());
         Assert.Equal(50m, overview.GetProperty("turnover").GetProperty("lastYear").GetDecimal());
         Assert.Equal("2025-11-01", overview.GetProperty("lastYearMonth").GetString());
         Assert.Equal(5, overview.GetProperty("months").GetArrayLength());
