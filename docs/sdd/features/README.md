@@ -50,6 +50,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 ## Reports
 
 - [Sales analysis](reports/sales-analysis.md) — upload of the 1C sales report by month, «Продажі по місяцях», «Провисання та понаднормові продажі», and linking report names with Admin products and clients.
+- [Stock and purchase analysis](reports/stock-analysis.md) — upload of the 1C movement report «Рух товарів», matching sales names with 1C codes, slow stock, overbought and underbought, what to buy, turnover, discrepancies, importance × stability and a product's stock block.
 - [Sales insights over two years](reports/sales-insights.md) — year over year by product or buyer, new, returned, lost and regular buyers of a period, ABC classes and buyer concentration, seasonality of products, and what else to offer a buyer, in dollars.
 
 ## Scheduling
