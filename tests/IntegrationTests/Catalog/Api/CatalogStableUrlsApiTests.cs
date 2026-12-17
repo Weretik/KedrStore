@@ -73,6 +73,24 @@ public sealed class CatalogStableUrlsApiTests
     }
 
     [Fact]
+    public async Task Admin_HidesChildCategory_ThenParentPageNoLongerListsIt()
+    {
+        await using var db = Seed();
+        using var factory = CreateFactory(db);
+        using var admin = factory.CreateClientWithRole("Admin");
+        var site = factory.CreateClient();
+
+        using var before = JsonDocument.Parse(await site.GetStringAsync("/api/catalog/uk/categories/by-slug/furnitura"));
+        Assert.Contains(before.RootElement.GetProperty("children").EnumerateArray(), child => child.GetProperty("id").GetInt32() == 2);
+
+        using var hide = await admin.PutAsJsonAsync("/api/categories/2/site-visibility", new { isShownOnSite = false });
+        Assert.Equal(HttpStatusCode.OK, hide.StatusCode);
+
+        using var after = JsonDocument.Parse(await site.GetStringAsync("/api/catalog/uk/categories/by-slug/furnitura"));
+        Assert.DoesNotContain(after.RootElement.GetProperty("children").EnumerateArray(), child => child.GetProperty("id").GetInt32() == 2);
+    }
+
+    [Fact]
     public async Task Admin_SavesSanitizedContent_ManagerReadsIt_AndPublicPageShowsIt()
     {
         await using var db = Seed();
