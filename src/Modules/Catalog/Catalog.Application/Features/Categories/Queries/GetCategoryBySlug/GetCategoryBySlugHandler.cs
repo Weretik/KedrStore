@@ -44,8 +44,10 @@ public sealed class GetCategoryBySlugHandler(
         if (PublicCatalogScope.IsHidden(selected, roots.Value))
             return Result.NotFound();
 
-        var stats = CategoryStatsRollup.Rollup(categories, await statsReader.LoadDirectAsync(cancellationToken));
-        var tree = CategoryTree.Build(categories, query.Lang, stats, hideEmpty: false);
+        // The page lists subcategories as chips, so a hidden one must not be in the tree (the tree query drops it too).
+        var visible = categories.Where(category => !PublicCatalogScope.IsHidden(category, roots.Value)).ToList();
+        var stats = CategoryStatsRollup.Rollup(visible, await statsReader.LoadDirectAsync(cancellationToken));
+        var tree = CategoryTree.Build(visible, query.Lang, stats, hideEmpty: false);
         var node = Find(tree, selected.Id.Value);
         if (node is null)
             return Result.NotFound();
