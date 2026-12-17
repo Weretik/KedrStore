@@ -13039,6 +13039,218 @@
         }
       }
     },
+    "/api/admin/reports/sales/abc": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "ABC classes of products or buyers over a period in dollars",
+        "description": "`from`, `to`: any day of the first and the last month, at most 24 months. `subject`: `products` (default) or `buyers`. `class`: `A`, `B` or `C` (default: all). `search`: every word in the name or the Admin code. `page` from 1, `pageSize` 25, 50 (default) or 100. Rows by dollar turnover, biggest first: class A while the share before the row is under 80 %, B under 95 %, C the rest; the class over the same months a year earlier; the summary per class and the pareto curve (up to 200 points). For buyers also the share of the top 10, the next 40 and the rest. Shares are percents. 404 when no month of the period is stored.",
+        "operationId": "getAdminSalesAbc",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbcDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/seasonality": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "When each product sells best over the year in dollars",
+        "description": "`onlySeasonal`: true (default) lists the seasonal products only. `search`: every word in the name or the Admin code. `page` from 1, `pageSize` 25, 50 (default) or 100. Every whole stored month counts (a running month is left out). A month's index is its dollars, averaged over the years, over the year's monthly mean; a product is seasonal with at least 12 whole months stored, sales in at least 4 of them and a month of 1.30 or more. The peak is the two neighbouring months with the highest indexes; `buyBefore` is the month before it. `soon`: seasonal products whose peak starts in the two months after the newest stored month. Months are 1–12. With fewer than 12 whole months `enoughData` is false and the lists are empty.",
+        "operationId": "getAdminSalesSeasonality",
+        "parameters": [
+          {
+            "name": "onlySeasonal",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonalityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/buyer-suggestions": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "What else to offer a buyer, from what similar buyers take",
+        "description": "`buyer`: the buyer's key from the buyers list. Over the 12 newest stored months in dollars: similar buyers took at least half of this buyer's products (the 20 closest); suggestions are products at least two of them took and this buyer did not, with the median dollars a month they spend on it (at most 50); stopped products were taken in at least 3 months but in neither of the last 2 stored months (at most 20). 404 when the buyer bought nothing in dollars in those months.",
+        "operationId": "getAdminSalesBuyerSuggestions",
+        "parameters": [
+          {
+            "name": "buyer",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyerSuggestionsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/reports/sales/name-links": {
       "get": {
         "tags": [
@@ -13294,6 +13506,261 @@
   },
   "components": {
     "schemas": {
+      "AbcClassDto": {
+        "required": [
+          "class",
+          "count",
+          "turnover",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "share": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "AbcConcentrationDto": {
+        "required": [
+          "top10Share",
+          "next40Share",
+          "restShare",
+          "restCount",
+          "lastYearTop10Share",
+          "topBuyers"
+        ],
+        "type": "object",
+        "properties": {
+          "top10Share": {
+            "type": "number",
+            "format": "double"
+          },
+          "next40Share": {
+            "type": "number",
+            "format": "double"
+          },
+          "restShare": {
+            "type": "number",
+            "format": "double"
+          },
+          "restCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastYearTop10Share": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "topBuyers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbcTopBuyerDto"
+            }
+          }
+        }
+      },
+      "AbcDto": {
+        "required": [
+          "from",
+          "to",
+          "subject",
+          "hasLastYear",
+          "turnover",
+          "lastYearTurnover",
+          "classes",
+          "pareto",
+          "concentration",
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "hasLastYear": {
+            "type": "boolean"
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastYearTurnover": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbcClassDto"
+            }
+          },
+          "pareto": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbcParetoPointDto"
+            }
+          },
+          "concentration": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AbcConcentrationDto"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbcRowDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AbcParetoPointDto": {
+        "required": [
+          "rank",
+          "cumulativeShare"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cumulativeShare": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "AbcRowDto": {
+        "required": [
+          "rank",
+          "key",
+          "name",
+          "code",
+          "class",
+          "turnover",
+          "share",
+          "cumulativeShare",
+          "lastYearClass"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "class": {
+            "type": "string"
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "share": {
+            "type": "number",
+            "format": "double"
+          },
+          "cumulativeShare": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastYearClass": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AbcTopBuyerDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "turnover",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "share": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "AcceptSiteModelsRequest": {
         "type": "object",
         "properties": {
@@ -15755,6 +16222,112 @@
           },
           "regular": {
             "$ref": "#/components/schemas/BuyerFlowGroupDto"
+          }
+        }
+      },
+      "BuyerSuggestionDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "takenBy",
+          "similarTotal",
+          "usualPerMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "takenBy": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "similarTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usualPerMonth": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "BuyerSuggestionsDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "months",
+          "perMonth",
+          "products",
+          "similar",
+          "potentialPerMonth",
+          "suggestions",
+          "suggestionsTotal",
+          "stopped"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "perMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "products": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "similar": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "potentialPerMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuyerSuggestionDto"
+            }
+          },
+          "suggestionsTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stopped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoppedProductDto"
+            }
           }
         }
       },
@@ -21951,6 +22524,130 @@
           }
         }
       },
+      "SeasonalityDto": {
+        "required": [
+          "enoughData",
+          "wholeMonths",
+          "firstMonth",
+          "lastMonth",
+          "overall",
+          "soon",
+          "soonTotal",
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "enoughData": {
+            "type": "boolean"
+          },
+          "wholeMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lastMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "overall": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "soon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeasonalProductDto"
+            }
+          },
+          "soonTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeasonalProductDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SeasonalProductDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "index",
+          "peakFrom",
+          "peakTo",
+          "peakIndex",
+          "buyBefore"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "index": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "peakFrom": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "peakTo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "peakIndex": {
+            "type": "number",
+            "format": "double"
+          },
+          "buyBefore": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SeoReviewItemResponse": {
         "required": [
           "kind",
@@ -23194,6 +23891,43 @@
           "version": {
             "type": "integer",
             "format": "uint32"
+          }
+        }
+      },
+      "StoppedProductDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "lastMonth",
+          "monthsBought",
+          "perMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "monthsBought": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "perMonth": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
