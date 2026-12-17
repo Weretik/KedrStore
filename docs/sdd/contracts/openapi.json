@@ -12844,6 +12844,201 @@
         }
       }
     },
+    "/api/admin/reports/sales/year-over-year": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Products or buyers against the same months last year, in dollars",
+        "description": "`from`, `to`: any days of the first and last month of a period of whole months (at most 24). `subject`: `products` (default) or `buyers`. `group`: `growth`, `decline`, `new` or `all` (default): the rows of the page, the biggest change first. `search`: every word in the name or the code. `page` from 1, `pageSize` 25, 50 (default) or 100. The base is the same months a year earlier; a running last month is compared with the same share of last year's month. Without a stored base month only the current turnover is given. 404 when no month of the period is stored.",
+        "operationId": "getAdminSalesYearOverYear",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YearOverYearDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/sales/buyer-flow": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "New, returned, lost and regular buyers of a period, in dollars",
+        "description": "`from`, `to`: any days of the first and last month of a period of whole months (at most 24). `lostAfter`: a buyer is lost after this many months without a purchase, 2–12 (default 3). `group`: `new` (default), `returned`, `lost` or `regular`: the rows of the page, the biggest turnover first. `search`: every word in the name or the code. `page` from 1, `pageSize` 25, 50 (default) or 100. Over every stored month: new — first purchase in the period; returned — bought in the period after a gap of at least `lostAfter` months; lost — became lost in a month of the period that the stored months already show; regular — the rest that bought in the period. 404 when no month of the period is stored.",
+        "operationId": "getAdminSalesBuyerFlow",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "lostAfter",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyerFlowDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/reports/sales/name-links": {
       "get": {
         "tags": [
@@ -15375,6 +15570,191 @@
         "properties": {
           "avatarUrl": {
             "type": "string"
+          }
+        }
+      },
+      "BuyerFlowDto": {
+        "required": [
+          "period",
+          "lostAfter",
+          "group",
+          "periodTurnover",
+          "summary",
+          "months",
+          "rows",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/SalesPeriodDto"
+          },
+          "lostAfter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "group": {
+            "type": "string"
+          },
+          "periodTurnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BuyerFlowSummaryDto"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuyerFlowMonthDto"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuyerFlowRowDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BuyerFlowGroupDto": {
+        "required": [
+          "count",
+          "turnover",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "share": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "BuyerFlowMonthDto": {
+        "required": [
+          "month",
+          "new",
+          "lost"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "new": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lost": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BuyerFlowRowDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "firstMonth",
+          "lastMonth",
+          "lostMonth",
+          "turnover",
+          "monthsBought",
+          "topProduct"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "lostMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "turnover": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthsBought": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "topProduct": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BuyerFlowSummaryDto": {
+        "required": [
+          "new",
+          "returned",
+          "lost",
+          "regular"
+        ],
+        "type": "object",
+        "properties": {
+          "new": {
+            "$ref": "#/components/schemas/BuyerFlowGroupDto"
+          },
+          "returned": {
+            "$ref": "#/components/schemas/BuyerFlowGroupDto"
+          },
+          "lost": {
+            "$ref": "#/components/schemas/BuyerFlowGroupDto"
+          },
+          "regular": {
+            "$ref": "#/components/schemas/BuyerFlowGroupDto"
           }
         }
       },
@@ -20802,6 +21182,45 @@
           }
         }
       },
+      "SalesPeriodDto": {
+        "required": [
+          "from",
+          "to",
+          "baseFrom",
+          "baseTo",
+          "hasLastYear",
+          "runningUntil"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "baseFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "baseTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "hasLastYear": {
+            "type": "boolean"
+          },
+          "runningUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "SalesUploadDto": {
         "required": [
           "id",
@@ -24317,6 +24736,215 @@
           },
           "isDone": {
             "type": "boolean"
+          }
+        }
+      },
+      "YearOverYearDto": {
+        "required": [
+          "period",
+          "subject",
+          "group",
+          "turnover",
+          "summary",
+          "topGrowth",
+          "topDecline",
+          "rows",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/SalesPeriodDto"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "turnover": {
+            "$ref": "#/components/schemas/YearOverYearTurnoverDto"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/YearOverYearSummaryDto"
+          },
+          "topGrowth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearOverYearRowDto"
+            }
+          },
+          "topDecline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearOverYearRowDto"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearOverYearRowDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "YearOverYearGroupDto": {
+        "required": [
+          "count",
+          "difference"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "YearOverYearMonthDto": {
+        "required": [
+          "month",
+          "base",
+          "current"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "base": {
+            "type": "number",
+            "format": "double"
+          },
+          "current": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "YearOverYearRowDto": {
+        "required": [
+          "key",
+          "name",
+          "code",
+          "base",
+          "current",
+          "difference",
+          "percent",
+          "months"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "base": {
+            "type": "number",
+            "format": "double"
+          },
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double"
+          },
+          "percent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearOverYearMonthDto"
+            }
+          }
+        }
+      },
+      "YearOverYearSummaryDto": {
+        "required": [
+          "growth",
+          "decline",
+          "new"
+        ],
+        "type": "object",
+        "properties": {
+          "growth": {
+            "$ref": "#/components/schemas/YearOverYearGroupDto"
+          },
+          "decline": {
+            "$ref": "#/components/schemas/YearOverYearGroupDto"
+          },
+          "new": {
+            "$ref": "#/components/schemas/YearOverYearGroupDto"
+          }
+        }
+      },
+      "YearOverYearTurnoverDto": {
+        "required": [
+          "current",
+          "base",
+          "difference",
+          "percent"
+        ],
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number",
+            "format": "double"
+          },
+          "base": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "difference": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "percent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
