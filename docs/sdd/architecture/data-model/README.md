@@ -89,11 +89,16 @@ KedrStore PostgreSQL
         ├── WorkActivities                # automatic log of admin changes, repeats merged
         └── __EFMigrationsHistory         # Work migration history
 └── schema reports
-    └── Reports / ReportsDbContext — 5 tables
+    └── Reports / ReportsDbContext — 10 tables
         ├── SalesMonths                   # one uploaded month of the 1C sales report: period, file name
         ├── SalesLines                    # one product of one buyer in a month: quantity, turnover, currency
         ├── NameLinks                     # report name → Admin product or client 1C code, automatic or manual
         ├── SalesUploads                  # a report file in the background queue: status, result or reason
+        ├── StockMonths                   # one uploaded month of the 1C movement report: period, running or whole
+        ├── StockRows                     # one 1C code in a month: start, in, out, end, group
+        ├── StockUploads                  # a movement file in the background queue: status, result or reason
+        ├── CodeLinks                     # sales product name → 1C code or «Не товар», by hand
+        ├── HiddenStockCodes              # movement codes marked «Не потрібен»
         ├── OutboxMessages                # Reports outbox: «upload queued» → run the processing task
         └── __EFMigrationsHistory         # Reports migration history
 └── schema scheduling
@@ -119,6 +124,7 @@ KedrStore PostgreSQL
 | Library folders and CDN files | [Media](media-library.md) | [Media library](../../features/media/media-library.md) |
 | Staff tasks and the activity log | [Work](work-tasks.md) | [Staff tasks and the activity log](../../features/work/staff-work.md) |
 | Uploaded sales reports, their upload queue and name links | [Reports](reports-sales.md) | [Sales analysis](../../features/reports/sales-analysis.md) |
+| Uploaded movement months, their upload queue, code links and hidden codes | [Reports stock](reports-stock.md) | [Stock and purchase analysis](../../features/reports/stock-analysis.md) |
 | Background tasks and their runs | [Scheduling](scheduling-tasks.md) | [Background tasks](../../features/platform/background-tasks.md) |
 
 Each EF model table is described in exactly **one** document above. Physical FKs are shown in its ER diagram; ID references without an FK are explained separately. `__EFMigrationsHistory` is an infrastructure table and is not one of the EF model tables; its presence in a specific environment depends on applied migrations. After a schema change, update the relevant document and this tree only if the table list or placement changed.

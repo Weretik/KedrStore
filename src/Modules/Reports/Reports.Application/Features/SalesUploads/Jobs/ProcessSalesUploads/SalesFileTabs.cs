@@ -11,7 +11,7 @@ public sealed record ParsedTab(string? Name, ParsedSalesReport Report);
 /// </summary>
 public static class SalesFileTabs
 {
-    public static Result<IReadOnlyList<ParsedTab>> Parse(IReadOnlyList<SalesReportSheet> sheets)
+    public static Result<IReadOnlyList<ParsedTab>> Parse(IReadOnlyList<ReportSheet> sheets)
     {
         var tabs = sheets.Where(sheet => sheet.Rows.Count > 0).ToList();
         if (tabs.Count == 0)

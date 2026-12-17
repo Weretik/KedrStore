@@ -1,11 +1,15 @@
 using BuildingBlocks.Infrastructure.Outbox.Persistence;
 using BuildingBlocks.Infrastructure.Persistence;
+using Reports.Domain.CodeLinks;
 using Reports.Domain.SalesUploads;
+using Reports.Domain.StockMonths;
+using Reports.Domain.StockMonths.Rows;
+using Reports.Domain.StockUploads;
 
 namespace Reports.Infrastructure.Persistence;
 
 /// <summary>
-/// Uploaded sales reports, their upload queue, name links and the module's outbox in their own PostgreSQL schema with
+/// Uploaded sales and movement reports, their upload queues, name and code links and the module's outbox in their own PostgreSQL schema with
 /// their own migration history.
 /// </summary>
 public sealed class ReportsDbContext(DbContextOptions<ReportsDbContext> options)
@@ -18,6 +22,11 @@ public sealed class ReportsDbContext(DbContextOptions<ReportsDbContext> options)
     public DbSet<SalesLine> SalesLines => Set<SalesLine>();
     public DbSet<NameLink> NameLinks => Set<NameLink>();
     public DbSet<SalesUpload> SalesUploads => Set<SalesUpload>();
+    public DbSet<StockMonth> StockMonths => Set<StockMonth>();
+    public DbSet<StockRow> StockRows => Set<StockRow>();
+    public DbSet<StockUpload> StockUploads => Set<StockUpload>();
+    public DbSet<CodeLink> CodeLinks => Set<CodeLink>();
+    public DbSet<HiddenStockCode> HiddenStockCodes => Set<HiddenStockCode>();
 
     void IReportsChangeTracker.Clear() => ChangeTracker.Clear();
 

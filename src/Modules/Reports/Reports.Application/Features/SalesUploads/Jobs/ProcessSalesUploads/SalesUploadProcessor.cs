@@ -1,33 +1,33 @@
-using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Reports.Application.Abstractions.Files;
 using Reports.Application.Features.NameLinks.Shared;
+using Reports.Application.Features.Uploads.Queue;
 
 namespace Reports.Application.Features.SalesUploads.Jobs.ProcessSalesUploads;
 
 /// <summary>
-/// R-13: one upload «в обробці». Reads the file, refuses a bad one as a whole (R-1), stores each month in its own save
-/// and forgets it before the next (R-4), links the names (R-7), then marks the upload «готово» with the result or
-/// «помилка» with the reason.
+/// R-13: the sales queue. One upload «в обробці»: reads the file, refuses a bad one as a whole (R-1), stores each month
+/// in its own save and forgets it before the next (R-4), links the names (R-7), then marks the upload «готово» with
+/// the result or «помилка» with the reason.
 /// </summary>
 public sealed class SalesUploadProcessor(
     IReportsRepository<SalesUpload> uploads,
     IReportsRepository<SalesMonth> months,
     IReportsChangeTracker tracker,
-    ISalesReportReader reader,
+    IReportFileReader reader,
     AutoLinker linker,
     TimeProvider clock,
     ILogger<SalesUploadProcessor> logger)
+    : UploadQueue<SalesUpload, SalesUploadId, SalesUploadResult>(uploads, tracker, clock)
 {
     private const int MaxSkippedExamples = 20;
 
-    /// <summary>The upload must be «в обробці» and saved so; answers its final status.</summary>
-    public async Task<SalesUploadStatus> ProcessAsync(SalesUpload upload, CancellationToken cancellationToken)
+    protected override async Task<UploadStatus> ProcessAsync(SalesUpload upload, CancellationToken cancellationToken)
     {
         var id = upload.Id;
         var fileName = upload.FileName;
         var content = upload.Content ?? [];
-        tracker.Clear();
+        Tracker.Clear();
 
         var tabs = Read(content);
         if (!tabs.IsSuccess)
@@ -45,7 +45,8 @@ public sealed class SalesUploadProcessor(
             {
                 var month = await StoreMonthAsync(tab.Report, fileName, cancellationToken);
                 if (!month.IsSuccess)
-                    return await FailAsync(id, WithStored(month.Error!.Message, stored), cancellationToken);
+                    return await FailAsync(id, WithStored(month.Error!.Message, stored.Select(item => item.Month)),
+                        cancellationToken);
                 stored.Add(month.Value.Stored);
                 foreach (var line in month.Value.Lines)
                 {
@@ -54,27 +55,27 @@ public sealed class SalesUploadProcessor(
                 }
 
                 lines += month.Value.Lines.Count;
-                tracker.Clear();
+                Tracker.Clear();
             }
 
-            var now = clock.GetUtcNow();
+            var now = Clock.GetUtcNow();
             unlinkedProducts = await linker.LinkAsync(NameLinkKind.Product, products.Values.ToList(), now, cancellationToken);
             unlinkedBuyers = await linker.LinkAsync(NameLinkKind.Buyer, buyers.Values.ToList(), now, cancellationToken);
             await months.SaveChangesAsync(cancellationToken);
-            tracker.Clear();
+            Tracker.Clear();
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             logger.LogError(error, "Reports: sales upload {UploadId} failed while saving", id.Value);
-            tracker.Clear();
-            return await FailAsync(id, WithStored("Не вдалося зберегти звіт. Спробуйте завантажити файл ще раз.", stored),
-                cancellationToken);
+            Tracker.Clear();
+            return await FailAsync(id, WithStored("Не вдалося зберегти звіт. Спробуйте завантажити файл ще раз.",
+                stored.Select(item => item.Month)), cancellationToken);
         }
 
         var skipped = SalesFileTabs.Skipped(tabs.Value);
         var result = new SalesUploadResult(stored, lines, buyers.Count, products.Count, unlinkedProducts,
             unlinkedBuyers, skipped.Count, skipped.Take(MaxSkippedExamples).ToList());
-        return await FinishAsync(id, upload => upload.Complete(result, clock.GetUtcNow()), cancellationToken);
+        return await CompleteAsync(id, result, cancellationToken);
     }
 
     private Result<IReadOnlyList<ParsedTab>> Read(byte[] content)
@@ -90,7 +91,7 @@ public sealed class SalesUploadProcessor(
     private async Task<DomainResult<StoredMonth>> StoreMonthAsync(ParsedSalesReport report, string fileName,
         CancellationToken cancellationToken)
     {
-        var now = clock.GetUtcNow();
+        var now = Clock.GetUtcNow();
         var month = await months.FirstOrDefaultAsync(new SalesMonthWithLinesSpec(report.Period.Month), cancellationToken);
         var replaced = month is not null;
         if (month is null)
@@ -113,29 +114,6 @@ public sealed class SalesUploadProcessor(
             new SalesUploadMonth(month.Month, month.PeriodFrom, month.PeriodTo, replaced, month.Lines.Count),
             month.Lines.ToList());
     }
-
-    private Task<SalesUploadStatus> FailAsync(SalesUploadId id, string reason, CancellationToken cancellationToken) =>
-        FinishAsync(id, upload => upload.Fail(reason, clock.GetUtcNow()), cancellationToken);
-
-    private async Task<SalesUploadStatus> FinishAsync(SalesUploadId id, Func<SalesUpload, DomainResult> finish,
-        CancellationToken cancellationToken)
-    {
-        tracker.Clear();
-        var upload = await uploads.GetByIdAsync(id, cancellationToken)
-                     ?? throw new InvalidOperationException($"Sales upload {id.Value} disappeared while processing.");
-        var finished = finish(upload);
-        if (finished.IsFailure)
-            throw new InvalidOperationException($"Sales upload {id.Value}: {finished.Error!.Message}");
-        await uploads.SaveChangesAsync(cancellationToken);
-        tracker.Clear();
-        return upload.Status;
-    }
-
-    /// <summary>A failure after some months names the months already stored (R-13).</summary>
-    private static string WithStored(string reason, IReadOnlyList<SalesUploadMonth> stored) =>
-        stored.Count == 0
-            ? reason
-            : $"{reason} Уже збережено місяці: {string.Join(", ", stored.Select(month => month.Month.ToString("MM.yyyy", CultureInfo.InvariantCulture)))}.";
 
     private sealed record StoredMonth(SalesUploadMonth Stored, IReadOnlyList<SalesLine> Lines);
 }

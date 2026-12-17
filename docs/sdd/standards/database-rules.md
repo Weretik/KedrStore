@@ -187,3 +187,5 @@ Found by the database audit of 2026-11-15; each is closed by its own change and 
 None open.
 
 Accepted by design (not a table search): the sales insights of Reports (spec reports/002, I-3 and I-4) search and page in C# over the rows already grouped in SQL (one row per product or buyer, a few thousand at most), because their totals, summaries and top lists need every grouped row anyway and the searched code comes from `reports.NameLinks`; rules 1.4 and 2.1 still apply to every list that reads a table row by row.
+
+Accepted by design: the stock analysis of Reports (spec reports/003, «Reads and performance») reads every movement row as a projection (about 1 200 codes × 24 months) and the sales grouped in SQL by name key and month, resolves codes and computes every report in memory, then filters by group and search and pages in C#; its cards, trends and top lists need every code, and a code's sales come through the name resolution that only exists in memory.

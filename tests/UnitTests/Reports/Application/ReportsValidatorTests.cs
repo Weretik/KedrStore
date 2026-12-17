@@ -1,3 +1,4 @@
+using Reports.Application.Features.Uploads.Files;
 using Reports.Application.Features.Comparison;
 using Reports.Application.Features.Overview.Queries.GetSalesOverview;
 using Reports.Application.Features.Deviations.Queries.GetSalesDeviations;
@@ -49,7 +50,7 @@ public sealed class ReportsValidatorTests
         var validator = new QueueSalesUploadValidator();
         Assert.False(validator.Validate(new QueueSalesUploadCommand(null!)).IsValid);
         Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(0))).IsValid);
-        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(QueueSalesUploadValidator.MaxUploadBytes + 1))).IsValid);
+        Assert.False(validator.Validate(new QueueSalesUploadCommand(Upload(ReportFileRules.MaxUploadBytes + 1))).IsValid);
         Assert.True(validator.Validate(new QueueSalesUploadCommand(Upload(1024))).IsValid);
     }
 
@@ -167,5 +168,5 @@ public sealed class ReportsValidatorTests
         Assert.False(validator.Validate(new GetBuyerSuggestionsQuery(new string('x', 301))).IsValid);
     }
 
-    private static SalesReportUpload Upload(long length) => new("report.xlsx", length, () => Stream.Null);
+    private static ReportFileUpload Upload(long length) => new("report.xlsx", length, () => Stream.Null);
 }

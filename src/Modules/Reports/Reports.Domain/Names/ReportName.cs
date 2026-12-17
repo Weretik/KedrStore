@@ -39,16 +39,19 @@ public readonly record struct ReportName
 
     /// <summary>
     /// The key without a unit in brackets at the end, such as «(шт.)» or «(пара)», that the 1C report adds to product
-    /// names and Admin names may not have; a longer bracket is part of the name and stays.
+    /// names and Admin names may not have (also when written twice); a longer bracket is part of the name and stays.
     /// </summary>
     public static string WithoutUnit(string key)
     {
-        if (!key.EndsWith(')'))
-            return key;
-        var open = key.LastIndexOf('(');
-        if (open <= 0 || key.Length - open - 2 > MaxUnitLength)
-            return key;
-        return key[..open].TrimEnd();
+        // 1C sometimes writes the unit twice, «… (шт.) (шт.)»: drop every short bracket at the end.
+        while (key.EndsWith(')'))
+        {
+            var open = key.LastIndexOf('(');
+            if (open <= 0 || key.Length - open - 2 > MaxUnitLength)
+                return key;
+            key = key[..open].TrimEnd();
+        }
+        return key;
     }
 
     public static ReportName FromStorage(string text, string key) => new(text, key);

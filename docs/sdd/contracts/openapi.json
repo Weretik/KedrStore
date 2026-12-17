@@ -12382,7 +12382,7 @@
           "AdminReports"
         ],
         "summary": "Queue the 1C sales report «Покупатель - Товар» for processing",
-        "description": "Multipart `file` (.xlsx up to 20 MB): the 1C report or the whole «Sale Kedr» spreadsheet downloaded as .xlsx. Answers 202 at once with the upload «в черзі»; the background task «Обробка завантажень продажів» stores every non-empty tab as one month (a stored month is replaced) and links the names. Follow it with `getAdminSalesUpload`.",
+        "description": "Multipart `file` (.xlsx up to 20 MB): the 1C report or the whole «Sale Kedr» spreadsheet downloaded as .xlsx. Answers 202 at once with the upload «в черзі»; the background task «Обробка завантажень звітів» stores every non-empty tab as one month (a stored month is replaced) and links the names. Follow it with `getAdminSalesUpload`.",
         "operationId": "uploadAdminSalesFile",
         "requestBody": {
           "content": {
@@ -13502,10 +13502,1117 @@
           }
         }
       }
+    },
+    "/api/admin/reports/stock/uploads": {
+      "post": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Queue the 1C movement report «Рух товарів» for processing",
+        "description": "Multipart `file` (.xlsx up to 20 MB): one month per non-empty tab, the period `dd.mm.yy - dd.mm.yy` in the tab name or the first rows (a running month such as `01.12.26 - 17.12.26` is allowed). Answers 202 at once with the upload «в черзі»; the background task «Обробка завантажень звітів» stores every month (a stored month is replaced). Follow it with `getAdminStockUpload`.",
+        "operationId": "uploadAdminStockFile",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockUploadDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "The 20 newest movement file uploads with their status and result",
+        "operationId": "getAdminStockUploads",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StockUploadDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/uploads/{id}": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "One movement file upload with its status, result or reason",
+        "operationId": "getAdminStockUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockUploadDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/months": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "The stored movement months with their checks",
+        "description": "Newest first: period, `isPartial` (a running month), rows, codes, `newCodes` (absent from every earlier month), negative rows with up to 20 examples, skipped rows, totals of in, out and end, `discrepancies` (codes whose «Расход» differs from the sold quantity by at least 1), `startMismatches` (codes whose start differs from the end of the month before; null when that month is not stored), the source file and when it was stored.",
+        "operationId": "getAdminStockMonths",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StockMonthDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/code-links": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Sales product names without a 1C code, with suggestions",
+        "description": "Names that neither a manual code link, the product link nor the same movement name resolve, not marked «Не товар»; by dollars, biggest first. Up to 3 suggestions from the movement names with `score` 0–100 and `verdict`: `same`, `otherSize`, `otherColour` or `extraWord`. `search`: every word in the name. `page` from 1, `pageSize` 25, 50 (default) or 100.",
+        "operationId": "getAdminStockCodeLinks",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeLinksPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Link a sales product name with a 1C code, mark it «Не товар» or remove the link",
+        "description": "A `code` links the name and wins over the product link and the same movement name; `notProduct: true` marks «Не товар»; neither removes the manual link. A repeat sets the same state. 404 when the name is not in the stored sales or the code is not in the stored movement.",
+        "operationId": "setAdminStockCodeLink",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdminStockCodeLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeLinkStateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/codes-without-product": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Movement codes the Admin catalog does not have",
+        "description": "Newest first by the first stored month, without the codes marked «Не потрібен»: code, newest name and group, first month, stock at the end of the newest stored month. `search`: every word in the name or the code. `page` from 1, `pageSize` 25, 50 (default) or 100.",
+        "operationId": "getAdminStockCodesWithoutProduct",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodesWithoutProductPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/codes-without-product/{code}": {
+      "put": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Mark or unmark a movement code «Не потрібен»",
+        "description": "A marked code leaves the list of codes without an Admin product. A repeat sets the same state. 404 when the code is not in the stored movement.",
+        "operationId": "setAdminStockCodeHidden",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdminStockCodeHiddenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeHiddenDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/summary": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Stock summary: tiles, the window series, groups by cover, what to decide and top lists",
+        "description": "`month`: `YYYY-MM` (or a date of it), a whole stored movement month; default the newest. Window: the stored whole movement months among the 12 up to it. 404 «Рух товарів ще не завантажено.» or «Цей місяць руху товарів не завантажено повністю.».",
+        "operationId": "getAdminStockSummary",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/slow": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Slow stock («Залежі»): cards, trend and the page of codes",
+        "description": "`month`: `YYYY-MM`, default the newest whole movement month. `mode`: `noSales` (default; stock and no sale for at least `minMonths` = 3, 6 or 12) or `overYear` (more stock than 12 months of sales). `group`: a movement group. `search`: every word in the name or the code. `page` from 1, `pageSize` 25, 50 (default) or 100. «Під замовлення» codes are never slow.",
+        "operationId": "getAdminSlowStock",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minMonths",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlowStockDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/purchases": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Purchases («Закупки»): overbought, underbought and to-order codes",
+        "description": "`month`: `YYYY-MM`, default the newest whole movement month. `kind`: `over` (default), `under` or `toOrder`; the cards count all three, only the chosen list is filled. `group`, `search`, `page` from 1, `pageSize` 25, 50 (default) or 100.",
+        "operationId": "getAdminStockPurchases",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockPurchasesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/forecast": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "What to buy («Що закупити») for a month, with the seasonality",
+        "description": "`month`: `YYYY-MM`, the month to buy for (default: the month after the newest whole movement month); the base is the newest whole movement month before it. `cover`: 1 (default), 2 or 3 months of need. Stock now is the end of the newest stored month, a running month included. `group`, `search`, `page` from 1, `pageSize` 25, 50 (default) or 100.",
+        "operationId": "getAdminStockForecast",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cover",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockForecastDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/turnover": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Turnover («Оборотність»): the store's and each group's months of stock",
+        "description": "`month`: `YYYY-MM`, default the newest whole movement month. Groups with the longest cover first (stock without sales before all). `search`: words in the group name. `page` from 1, `pageSize` 25, 50 (default) or 100.",
+        "operationId": "getAdminStockTurnover",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockTurnoverDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/discrepancies": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Discrepancies («Розбіжності») between the movement «Расход» and the sold quantity",
+        "description": "`month`: `YYYY-MM`, default the newest whole movement month. `direction`: `all` (default), `moreOut` or `moreSold`. `group`, `search`, `page` from 1, `pageSize` 25, 50 (default) or 100.",
+        "operationId": "getAdminStockDiscrepancies",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockDiscrepanciesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/abc": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "Products: importance × stability (ABC over 12 months, stability over 24)",
+        "description": "`month`: `YYYY-MM`, default the newest whole movement month. `class`: `A`, `B` or `C`; `stability`: `even`, `jumps` or `rare` (default: all). The 3×3 matrix counts every code. `group`, `search`, `page` from 1, `pageSize` 25, 50 (default) or 100.",
+        "operationId": "getAdminStockAbc",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stability",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockAbcDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/products/{code}": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "One 1C code's stock block: figures, status, recommendation, 24 months and buyers",
+        "description": "`code`: the 1C code (the Admin product id). `month`: `YYYY-MM`, default the newest whole movement month. Status `toOrder`, `slow`, `overYear`, `overbought`, `underbought` or `normal`; recommendation `doNotBuy`, `keepMinimum`, `sellOff`, `offer` or `none`. 404 when the code has no movement and no sale, or no whole movement month is stored.",
+        "operationId": "getAdminStockProduct",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockProductDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/reports/stock/groups": {
+      "get": {
+        "tags": [
+          "AdminReports"
+        ],
+        "summary": "The groups of the movement report with their number of codes",
+        "description": "Each code counts in the group of its newest movement row; by name.",
+        "operationId": "getAdminStockGroups",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StockGroupDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AbcCellDto": {
+        "required": [
+          "class",
+          "stability",
+          "count",
+          "dollars",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string"
+          },
+          "stability": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "share": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "AbcClassDto": {
         "required": [
           "class",
@@ -17058,6 +18165,102 @@
           }
         }
       },
+      "CodeHiddenDto": {
+        "required": [
+          "code",
+          "hidden"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CodeLinksPageDto": {
+        "required": [
+          "summary",
+          "page",
+          "pageSize",
+          "total",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/CodeLinksSummaryDto"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnlinkedNameDto"
+            }
+          }
+        }
+      },
+      "CodeLinksSummaryDto": {
+        "required": [
+          "withoutPair",
+          "strongSuggestions",
+          "resolved"
+        ],
+        "type": "object",
+        "properties": {
+          "withoutPair": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "strongSuggestions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "resolved": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CodeLinkStateDto": {
+        "required": [
+          "name",
+          "nameKey",
+          "code",
+          "notProduct"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "nameKey": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notProduct": {
+            "type": "boolean"
+          }
+        }
+      },
       "CodeMeaningRequest": {
         "required": [
           "attributeId",
@@ -17072,6 +18275,110 @@
           "valueId": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "CodeSuggestionDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "score",
+          "verdict",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CodesWithoutProductPageDto": {
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hidden",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hidden": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeWithoutProductDto"
+            }
+          }
+        }
+      },
+      "CodeWithoutProductDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "firstMonth",
+          "stockNow"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "stockNow": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -17937,6 +19244,154 @@
           }
         }
       },
+      "DiscrepancyCardsDto": {
+        "required": [
+          "moreOut",
+          "moreSold",
+          "worstMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "moreOut": {
+            "$ref": "#/components/schemas/DiscrepancyCountDto"
+          },
+          "moreSold": {
+            "$ref": "#/components/schemas/DiscrepancyCountDto"
+          },
+          "worstMonth": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DiscrepancyWorstMonthDto"
+              }
+            ]
+          }
+        }
+      },
+      "DiscrepancyCountDto": {
+        "required": [
+          "count",
+          "pieces",
+          "dollars"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pieces": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "DiscrepancyMonthDto": {
+        "required": [
+          "month",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DiscrepancyRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "differences",
+          "out",
+          "sold",
+          "difference",
+          "dollars",
+          "direction",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "format": "double"
+            }
+          },
+          "out": {
+            "type": "number",
+            "format": "double"
+          },
+          "sold": {
+            "type": "number",
+            "format": "double"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "DiscrepancyWorstMonthDto": {
+        "required": [
+          "month",
+          "count",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "share": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "DriverDto": {
         "required": [
           "key",
@@ -18035,6 +19490,109 @@
           },
           "enableRangeProcessing": {
             "type": "boolean"
+          }
+        }
+      },
+      "ForecastCardsDto": {
+        "required": [
+          "count",
+          "pieces",
+          "dollars",
+          "targetChange",
+          "toOrderLeftOut",
+          "slowLeftOut"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pieces": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "targetChange": {
+            "type": "number",
+            "format": "double"
+          },
+          "toOrderLeftOut": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "slowLeftOut": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ForecastRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "stockNow",
+          "averagePerMonth",
+          "soldSameMonthLastYear",
+          "forecast",
+          "daysOfStock",
+          "buy",
+          "buyDollars"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stockNow": {
+            "type": "number",
+            "format": "double"
+          },
+          "averagePerMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "soldSameMonthLastYear": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "forecast": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "daysOfStock": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "buy": {
+            "type": "number",
+            "format": "double"
+          },
+          "buyDollars": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -19383,6 +20941,41 @@
           }
         }
       },
+      "NegativeStockRowDto": {
+        "required": [
+          "code",
+          "name",
+          "start",
+          "in",
+          "out",
+          "end"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number",
+            "format": "double"
+          },
+          "in": {
+            "type": "number",
+            "format": "double"
+          },
+          "out": {
+            "type": "number",
+            "format": "double"
+          },
+          "end": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "NewBuyerDto": {
         "required": [
           "key",
@@ -19405,6 +20998,68 @@
             ]
           },
           "turnover": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "OverboughtRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "incomingMonth",
+          "incoming",
+          "averageBefore",
+          "end",
+          "monthsOfCover",
+          "extra",
+          "extraDollars",
+          "nextBatchMax"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "incomingMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "incoming": {
+            "type": "number",
+            "format": "double"
+          },
+          "averageBefore": {
+            "type": "number",
+            "format": "double"
+          },
+          "end": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthsOfCover": {
+            "type": "number",
+            "format": "double"
+          },
+          "extra": {
+            "type": "number",
+            "format": "double"
+          },
+          "extraDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "nextBatchMax": {
             "type": "number",
             "format": "double"
           }
@@ -21150,6 +22805,47 @@
           }
         }
       },
+      "PurchaseCardsDto": {
+        "required": [
+          "over",
+          "under",
+          "toOrder"
+        ],
+        "type": "object",
+        "properties": {
+          "over": {
+            "$ref": "#/components/schemas/PurchaseCountDto"
+          },
+          "under": {
+            "$ref": "#/components/schemas/PurchaseCountDto"
+          },
+          "toOrder": {
+            "$ref": "#/components/schemas/PurchaseCountDto"
+          }
+        }
+      },
+      "PurchaseCountDto": {
+        "required": [
+          "count",
+          "pieces",
+          "dollars"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pieces": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "QuickOrderResponse": {
         "required": [
           "orderId"
@@ -22648,6 +24344,29 @@
           }
         }
       },
+      "SeasonYearDto": {
+        "required": [
+          "year",
+          "dollars"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dollars": {
+            "type": "array",
+            "items": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "format": "double"
+            }
+          }
+        }
+      },
       "SeoReviewItemResponse": {
         "required": [
           "kind",
@@ -22749,6 +24468,48 @@
         "properties": {
           "currency": {
             "type": "string"
+          }
+        }
+      },
+      "SetAdminStockCodeHiddenRequest": {
+        "required": [
+          "hidden"
+        ],
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "SetAdminStockCodeLinkRequest": {
+        "required": [
+          "name",
+          "code",
+          "notProduct"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notProduct": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -23771,6 +25532,237 @@
           }
         }
       },
+      "SlowCardsDto": {
+        "required": [
+          "noSales3",
+          "noSales6",
+          "noSales12",
+          "overYear"
+        ],
+        "type": "object",
+        "properties": {
+          "noSales3": {
+            "$ref": "#/components/schemas/SlowCountDto"
+          },
+          "noSales6": {
+            "$ref": "#/components/schemas/SlowCountDto"
+          },
+          "noSales12": {
+            "$ref": "#/components/schemas/SlowCountDto"
+          },
+          "overYear": {
+            "$ref": "#/components/schemas/SlowCountDto"
+          }
+        }
+      },
+      "SlowCountDto": {
+        "required": [
+          "count",
+          "pieces",
+          "dollars"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pieces": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "SlowRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "stock",
+          "dollars",
+          "price",
+          "lastSaleMonth",
+          "monthsWithoutSales",
+          "averagePerMonth",
+          "monthsOfCover",
+          "lastIncomingMonth",
+          "lastIncomingQuantity",
+          "incomingWithoutSales",
+          "action",
+          "sold"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stock": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "lastSaleMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "monthsWithoutSales": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averagePerMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthsOfCover": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "lastIncomingMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lastIncomingQuantity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "incomingWithoutSales": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "sold": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "SlowStockDto": {
+        "required": [
+          "month",
+          "windowMonths",
+          "seriesMonths",
+          "cards",
+          "trend",
+          "usualDollars",
+          "page",
+          "pageSize",
+          "total",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "seriesMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "cards": {
+            "$ref": "#/components/schemas/SlowCardsDto"
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlowTrendDto"
+            }
+          },
+          "usualDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlowRowDto"
+            }
+          }
+        }
+      },
+      "SlowTrendDto": {
+        "required": [
+          "month",
+          "dollars",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SpecialPermissionResponse": {
         "required": [
           "code",
@@ -23894,6 +25886,1173 @@
           }
         }
       },
+      "StockAbcDto": {
+        "required": [
+          "month",
+          "seriesMonths",
+          "totalDollars",
+          "matrix",
+          "page",
+          "pageSize",
+          "total",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "seriesMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "totalDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "matrix": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbcCellDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockAbcRowDto"
+            }
+          }
+        }
+      },
+      "StockAbcRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "class",
+          "stability",
+          "dollars",
+          "averagePerMonth",
+          "stock",
+          "toOrder",
+          "sold"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "class": {
+            "type": "string"
+          },
+          "stability": {
+            "type": "string"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "averagePerMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "stock": {
+            "type": "number",
+            "format": "double"
+          },
+          "toOrder": {
+            "type": "boolean"
+          },
+          "sold": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "StockDiscrepanciesDto": {
+        "required": [
+          "month",
+          "windowMonths",
+          "cards",
+          "byMonth",
+          "page",
+          "pageSize",
+          "total",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "cards": {
+            "$ref": "#/components/schemas/DiscrepancyCardsDto"
+          },
+          "byMonth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscrepancyMonthDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscrepancyRowDto"
+            }
+          }
+        }
+      },
+      "StockForecastDto": {
+        "required": [
+          "targetMonth",
+          "baseMonth",
+          "stockDate",
+          "cover",
+          "cards",
+          "seasonality",
+          "page",
+          "pageSize",
+          "total",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "targetMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "baseMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "stockDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "cover": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cards": {
+            "$ref": "#/components/schemas/ForecastCardsDto"
+          },
+          "seasonality": {
+            "$ref": "#/components/schemas/StockSeasonalityDto"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastRowDto"
+            }
+          }
+        }
+      },
+      "StockGroupDto": {
+        "required": [
+          "group",
+          "products"
+        ],
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          },
+          "products": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StockMonthDto": {
+        "required": [
+          "month",
+          "periodFrom",
+          "periodTo",
+          "isPartial",
+          "rows",
+          "codes",
+          "newCodes",
+          "negativeRows",
+          "negativeExamples",
+          "skippedRows",
+          "in",
+          "out",
+          "end",
+          "discrepancies",
+          "startMismatches",
+          "sourceName",
+          "uploadedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "isPartial": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newCodes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "negativeRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "negativeExamples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NegativeStockRowDto"
+            }
+          },
+          "skippedRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "in": {
+            "type": "number",
+            "format": "double"
+          },
+          "out": {
+            "type": "number",
+            "format": "double"
+          },
+          "end": {
+            "type": "number",
+            "format": "double"
+          },
+          "discrepancies": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startMismatches": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "StockProductBuyerDto": {
+        "required": [
+          "name",
+          "quantity",
+          "lastMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastMonth": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "StockProductDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "month",
+          "stock",
+          "stockNow",
+          "stockDate",
+          "averagePerMonth",
+          "monthsOfCover",
+          "price",
+          "dollars",
+          "lastSaleMonth",
+          "monthsWithoutSales",
+          "lastIncomingMonth",
+          "lastIncomingQuantity",
+          "status",
+          "recommendation",
+          "months",
+          "buyers"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "stock": {
+            "type": "number",
+            "format": "double"
+          },
+          "stockNow": {
+            "type": "number",
+            "format": "double"
+          },
+          "stockDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "averagePerMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthsOfCover": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastSaleMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "monthsWithoutSales": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastIncomingMonth": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lastIncomingQuantity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "recommendation": {
+            "$ref": "#/components/schemas/StockRecommendationDto"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockProductMonthDto"
+            }
+          },
+          "buyers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockProductBuyerDto"
+            }
+          }
+        }
+      },
+      "StockProductMonthDto": {
+        "required": [
+          "month",
+          "sold",
+          "in",
+          "out",
+          "end"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "sold": {
+            "type": "number",
+            "format": "double"
+          },
+          "in": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "out": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "end": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "StockPurchasesDto": {
+        "required": [
+          "month",
+          "windowMonths",
+          "cards",
+          "page",
+          "pageSize",
+          "total",
+          "over",
+          "under",
+          "toOrder"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "cards": {
+            "$ref": "#/components/schemas/PurchaseCardsDto"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "over": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OverboughtRowDto"
+            }
+          },
+          "under": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/UnderboughtRowDto"
+            }
+          },
+          "toOrder": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ToOrderRowDto"
+            }
+          }
+        }
+      },
+      "StockRecommendationDto": {
+        "required": [
+          "kind",
+          "until",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "until": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "quantity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "StockSeasonalityDto": {
+        "required": [
+          "index",
+          "years"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeasonYearDto"
+            }
+          }
+        }
+      },
+      "StockSummaryActionDto": {
+        "required": [
+          "kind",
+          "count",
+          "pieces",
+          "dollars",
+          "example",
+          "month",
+          "monthsOfCover"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pieces": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "dollars": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "example": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "month": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "monthsOfCover": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "StockSummaryCountDto": {
+        "required": [
+          "count",
+          "pieces",
+          "dollars"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pieces": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "StockSummaryDto": {
+        "required": [
+          "month",
+          "windowMonths",
+          "tiles",
+          "series",
+          "groups",
+          "storeMonthsOfCover",
+          "actions",
+          "top"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "tiles": {
+            "$ref": "#/components/schemas/StockSummaryTilesDto"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryPointDto"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryGroupDto"
+            }
+          },
+          "storeMonthsOfCover": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryActionDto"
+            }
+          },
+          "top": {
+            "$ref": "#/components/schemas/StockSummaryTopsDto"
+          }
+        }
+      },
+      "StockSummaryGroupDto": {
+        "required": [
+          "group",
+          "products",
+          "stockDollars",
+          "monthsOfCover"
+        ],
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          },
+          "products": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stockDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthsOfCover": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "StockSummaryPointDto": {
+        "required": [
+          "month",
+          "stockDollars",
+          "salesDollars",
+          "stockPercent",
+          "salesPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "stockDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "salesDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "stockPercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "salesPercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "StockSummarySlowDto": {
+        "required": [
+          "count",
+          "dollars",
+          "change",
+          "isWindowHighest"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "change": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "isWindowHighest": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StockSummaryStockDto": {
+        "required": [
+          "dollars",
+          "pieces",
+          "changeFromPrevious",
+          "changeFromFirst"
+        ],
+        "type": "object",
+        "properties": {
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "pieces": {
+            "type": "number",
+            "format": "double"
+          },
+          "changeFromPrevious": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "changeFromFirst": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "StockSummaryTilesDto": {
+        "required": [
+          "stock",
+          "slow",
+          "underbought",
+          "overbought"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "$ref": "#/components/schemas/StockSummaryStockDto"
+          },
+          "slow": {
+            "$ref": "#/components/schemas/StockSummarySlowDto"
+          },
+          "underbought": {
+            "$ref": "#/components/schemas/StockSummaryCountDto"
+          },
+          "overbought": {
+            "$ref": "#/components/schemas/StockSummaryCountDto"
+          }
+        }
+      },
+      "StockSummaryTopRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "value",
+          "dollars"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "StockSummaryTopsDto": {
+        "required": [
+          "slow",
+          "overbought",
+          "underbought",
+          "discrepancies"
+        ],
+        "type": "object",
+        "properties": {
+          "slow": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryTopRowDto"
+            }
+          },
+          "overbought": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryTopRowDto"
+            }
+          },
+          "underbought": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryTopRowDto"
+            }
+          },
+          "discrepancies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryTopRowDto"
+            }
+          }
+        }
+      },
+      "StockTurnoverDto": {
+        "required": [
+          "month",
+          "windowMonths",
+          "store",
+          "slowGroups",
+          "slowest",
+          "page",
+          "pageSize",
+          "total",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "store": {
+            "$ref": "#/components/schemas/TurnoverStoreDto"
+          },
+          "slowGroups": {
+            "$ref": "#/components/schemas/TurnoverSlowGroupsDto"
+          },
+          "slowest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TurnoverGroupDto"
+              }
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TurnoverGroupDto"
+            }
+          }
+        }
+      },
+      "StockUploadDto": {
+        "required": [
+          "id",
+          "fileName",
+          "size",
+          "status",
+          "attempts",
+          "receivedAt",
+          "startedAt",
+          "finishedAt",
+          "error",
+          "result"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StockUploadResultDto"
+              }
+            ]
+          }
+        }
+      },
+      "StockUploadResultDto": {
+        "required": [
+          "months",
+          "rows",
+          "codes",
+          "newCodes",
+          "skippedRows",
+          "skippedExamples",
+          "negativeRows",
+          "negativeExamples"
+        ],
+        "type": "object",
+        "properties": {
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedStockMonthDto"
+            }
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newCodes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "negativeRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "negativeExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "StoppedProductDto": {
         "required": [
           "key",
@@ -23963,6 +27122,262 @@
           },
           "hasValue": {
             "type": "boolean"
+          }
+        }
+      },
+      "ToOrderRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "out",
+          "outTotal",
+          "activeMonths",
+          "storedMonths",
+          "dollars"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "out": {
+            "type": "array",
+            "items": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "format": "double"
+            }
+          },
+          "outTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "activeMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "storedMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "TurnoverGroupDto": {
+        "required": [
+          "group",
+          "products",
+          "stockDollars",
+          "salesPerMonth",
+          "monthsOfCover",
+          "slowDollars",
+          "trend"
+        ],
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          },
+          "products": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stockDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "salesPerMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthsOfCover": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "slowDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "format": "double"
+            }
+          }
+        }
+      },
+      "TurnoverSlowGroupsDto": {
+        "required": [
+          "count",
+          "stockDollars"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stockDollars": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "TurnoverStoreDto": {
+        "required": [
+          "stockDollars",
+          "salesPerMonth",
+          "months",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "stockDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "salesPerMonth": {
+            "type": "number",
+            "format": "double"
+          },
+          "months": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "days": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "UnderboughtRowDto": {
+        "required": [
+          "code",
+          "name",
+          "group",
+          "zeroMonths",
+          "ends",
+          "average",
+          "lost",
+          "lostDollars",
+          "keepMinimum"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zeroMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "ends": {
+            "type": "array",
+            "items": {
+              "type": [
+                "null",
+                "number"
+              ],
+              "format": "double"
+            }
+          },
+          "average": {
+            "type": "number",
+            "format": "double"
+          },
+          "lost": {
+            "type": "number",
+            "format": "double"
+          },
+          "lostDollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "keepMinimum": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "UnlinkedNameDto": {
+        "required": [
+          "name",
+          "key",
+          "months",
+          "lastMonth",
+          "quantity",
+          "dollars",
+          "suggestions"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "months": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastMonth": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "dollars": {
+            "type": "number",
+            "format": "double"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSuggestionDto"
+            }
           }
         }
       },
@@ -24118,6 +27533,46 @@
             "type": "boolean"
           },
           "lines": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UploadedStockMonthDto": {
+        "required": [
+          "month",
+          "periodFrom",
+          "periodTo",
+          "isPartial",
+          "replaced",
+          "rows",
+          "negativeRows"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "isPartial": {
+            "type": "boolean"
+          },
+          "replaced": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "negativeRows": {
             "type": "integer",
             "format": "int32"
           }

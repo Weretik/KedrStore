@@ -339,7 +339,7 @@ public sealed class ReportsApiTests
         return queued.GetProperty("id").GetString()!;
     }
 
-    /// <summary>Runs the task «Обробка завантажень продажів» and answers the upload as the admin page sees it.</summary>
+    /// <summary>Runs the task «Обробка завантажень звітів» and answers the upload as the admin page sees it.</summary>
     private static async Task<JsonElement> Process(WebApplicationFactory<Program> factory, HttpClient client, string id)
     {
         await ReportsTestHost.ProcessUploadsAsync(factory);

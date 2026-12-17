@@ -55,7 +55,7 @@ erDiagram
     }
     OutboxMessages {
         uuid Id PK
-        varchar Type "reports.sales-upload-queued"
+        varchar Type "reports.sales-upload-queued or reports.stock-upload-queued"
         text Payload "the upload id"
     }
 ```

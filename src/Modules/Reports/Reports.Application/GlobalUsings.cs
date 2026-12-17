@@ -12,3 +12,8 @@ global using Reports.Domain.Names;
 global using Reports.Domain.SalesMonths;
 global using Reports.Domain.SalesMonths.Lines;
 global using Reports.Domain.SalesUploads;
+global using Reports.Domain.Uploads;
+global using Reports.Domain.StockMonths;
+global using Reports.Domain.StockMonths.Rows;
+global using Reports.Domain.StockUploads;
+global using Reports.Domain.CodeLinks;

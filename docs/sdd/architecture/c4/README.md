@@ -99,7 +99,7 @@ flowchart LR
         media["<b>Media</b><br/>picture library on the CDN"]
         work["<b>Work</b><br/>staff tasks and change log"]
         scheduling["<b>Scheduling</b><br/>background tasks, tick"]
-        reports["<b>Reports</b><br/>sales analysis from 1C reports"]
+        reports["<b>Reports</b><br/>sales and stock analysis from 1C reports"]
     end
 
     bb["<b>BuildingBlocks</b><br/>Result mapping, Mediator behaviors,<br/>outbox, read cache (HybridCache, in memory),<br/>shared primitives"]

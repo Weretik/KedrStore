@@ -23,7 +23,7 @@ public static partial class SalesReportParser
     private const int BuyerMarkColumn = 5;
     private const int PeriodRows = 3;
 
-    public static Result<ParsedSalesReport> Parse(IReadOnlyList<SalesReportRow> rows)
+    public static Result<ParsedSalesReport> Parse(IReadOnlyList<ReportRow> rows)
     {
         if (FindPeriod(rows) is not { } dates)
             return Invalid("У перших рядках файлу немає періоду «За период с … по …».");
@@ -128,7 +128,7 @@ public static partial class SalesReportParser
     /// R-2: the line of a product row; none for a row 1C writes without a sale (quantity and turnover «.» or empty),
     /// a problem text for a number that cannot be read, so that one row does not stop the upload.
     /// </summary>
-    private static (SalesLineData? Line, string? Problem) ReadLine(SalesReportRow row, ReportName buyer,
+    private static (SalesLineData? Line, string? Problem) ReadLine(ReportRow row, ReportName buyer,
         ReportName product)
     {
         var quantityText = row.Cell(QuantityColumn);
@@ -152,7 +152,7 @@ public static partial class SalesReportParser
     public static bool IsEmptyNumber(string? text) =>
         string.IsNullOrWhiteSpace(text) || !text.Any(symbol => char.IsLetterOrDigit(symbol));
 
-    private static (DateOnly From, DateOnly To)? FindPeriod(IReadOnlyList<SalesReportRow> rows)
+    private static (DateOnly From, DateOnly To)? FindPeriod(IReadOnlyList<ReportRow> rows)
     {
         foreach (var cell in rows.Take(PeriodRows).SelectMany(row => row.Cells))
         {

@@ -7,7 +7,9 @@ using Reports.Infrastructure.Adapters.Sales;
 using Reports.Infrastructure.Adapters.Scheduling;
 using Reports.Application.Features.NameLinks.Shared;
 using Reports.Application.Features.SalesUploads.Jobs.ProcessSalesUploads;
-using Reports.Application.Features.SalesUploads.Messages;
+using Reports.Application.Features.StockUploads.Jobs.ProcessStockUploads;
+using Reports.Application.Features.Uploads.Messages;
+using Reports.Application.Features.Uploads.Queue;
 using Reports.Infrastructure.Integrations.Excel;
 
 namespace Reports.Infrastructure.DependencyInjection;
@@ -29,19 +31,21 @@ public static class ReportsInfrastructure
         services.AddScoped<IReportsChangeTracker>(sp => sp.GetRequiredService<ReportsDbContext>());
         services.AddScoped<IReportsOutbox, ReportsOutbox>();
         services.AddOutbox<ReportsDbContext>(ReportsDbContext.Schema);
-        services.AddOutboxHandler<SalesUploadQueued, SalesUploadTaskStarter>(SalesUploadQueued.TypeName);
+        services.AddOutboxHandler<SalesUploadQueued, UploadTaskStarter<SalesUploadQueued>>(SalesUploadQueued.TypeName);
+        services.AddOutboxHandler<StockUploadQueued, UploadTaskStarter<StockUploadQueued>>(StockUploadQueued.TypeName);
         services.AddScoped(typeof(IReportsRepository<>), typeof(ReportsEfRepository<>));
-        services.AddSingleton<ISalesReportReader, OpenXmlSalesReportReader>();
+        services.AddSingleton<IReportFileReader, OpenXmlReportReader>();
         services.AddScoped<INameDirectory, ProductNameDirectory>();
         services.AddScoped<INameDirectory, BuyerNameDirectory>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IDatabaseMigrator, DbMigrator<ReportsDbContext>>();
 
-        // R-13: the processing runs in the tasks job (Host.Jobs); the API registers it too, for its tests.
+        // R-13, reports/003 S-2: the processing runs in the tasks job (Host.Jobs); the API registers it too, for its tests.
         services.AddScoped<NameDirectories>();
         services.AddScoped<AutoLinker>();
         services.AddScoped<SalesUploadProcessor>();
-        services.AddScoped<ProcessSalesUploadsJob>();
+        services.AddScoped<StockUploadProcessor>();
+        services.AddScoped<ProcessReportUploadsJob>();
         return services;
     }
 }

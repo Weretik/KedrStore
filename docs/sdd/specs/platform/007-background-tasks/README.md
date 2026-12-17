@@ -42,7 +42,7 @@ Not in scope: `migrate` (deploy), catalogue attribute imports, `one-c-smoke-writ
 | `media` | Фото з CDN | `SyncCdnMediaJob`, `LinkProductMediaJob`, `ArrangeProductMediaFoldersJob` | every day 05:00 |
 | `full-sync` | Повне оновлення з 1С | `SyncOneCFullJob` | manual |
 | `product-list` | Перебудувати список товарів | `IProductListProjectionRebuilder` | manual |
-| `reports-sales-uploads` | Обробка завантажень продажів | `ProcessSalesUploadsJob` (Reports, [reports/001](../../reports/001-sales-analysis/README.md) R-13); Reports asks for the run through `IScheduledTaskRunRequests` from its outbox handler | manual, started by each upload |
+| `reports-sales-uploads` | Обробка завантажень звітів | `ProcessReportUploadsJob` (Reports, [reports/001](../../reports/001-sales-analysis/README.md) R-13: sales uploads, then the movement uploads of [reports/003](../../reports/003-stock-analysis/README.md) S-2); Reports asks for the run through `IScheduledTaskRunRequests` from its outbox handler | manual, started by each upload |
 
 The three roots are `OneC:DoorsRootCategoryId`, `OneC:HardwareRootCategoryId`, `OneC:CosmosRootCategoryId` of `Host.Jobs/appsettings.json`.
 

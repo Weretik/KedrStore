@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Reports.Application.Abstractions.Directory;
 using Reports.Application.Abstractions.Persistence;
-using Reports.Application.Features.SalesUploads.Jobs.ProcessSalesUploads;
+using Reports.Application.Features.Uploads.Queue;
 using Reports.Domain.NameLinks;
 using Reports.Infrastructure.Persistence;
 using Work.Application.Abstractions.Persistence;
@@ -58,11 +58,11 @@ internal static class ReportsTestHost
         });
     }
 
-    /// <summary>Runs the background task «Обробка завантажень продажів» (R-13) as the tasks job does.</summary>
+    /// <summary>Runs the background task «Обробка завантажень звітів» (R-13) as the tasks job does.</summary>
     public static async Task<string> ProcessUploadsAsync(WebApplicationFactory<Program> factory)
     {
         await using var scope = factory.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ProcessSalesUploadsJob>().RunAsync(CancellationToken.None);
+        return await scope.ServiceProvider.GetRequiredService<ProcessReportUploadsJob>().RunAsync(CancellationToken.None);
     }
 
     /// <summary>A report file shaped like the 1C export: period, description, header, buyer and product rows, total.</summary>
@@ -113,6 +113,43 @@ internal static class ReportsTestHost
         }
 
         sheet.Cell(row, 1).Value = "Итого:";
+    }
+
+    /// <summary>
+    /// A 1C movement report «Ведомость по товарам» (spec reports/003 S-1): one tab per period, its group header and
+    /// product rows (name, code, start, in, out, end), then the total.
+    /// </summary>
+    public static MultipartFormDataContent Movement(
+        params (string Period, string Group, (string Name, string Code, decimal Start, decimal In, decimal Out, decimal End)[] Rows)[] tabs)
+    {
+        using var workbook = new XLWorkbook();
+        foreach (var (period, group, rows) in tabs)
+        {
+            var sheet = workbook.AddWorksheet(period);
+            sheet.Cell(1, 1).Value = "Ведомость по товарам";
+            sheet.Cell(2, 1).Value = "Одновременно по всем складам.";
+            string[] header = ["Товар/Склад/Документ", "Код", "Начальный Остаток", "Приход", "Расход", "Конечный Остаток"];
+            for (var column = 0; column < header.Length; column++)
+                sheet.Cell(3, column + 1).Value = header[column];
+            sheet.Cell(4, 1).Value = group;
+            var row = 5;
+            foreach (var (name, code, start, @in, @out, end) in rows)
+            {
+                sheet.Cell(row, 1).Value = name;
+                sheet.Cell(row, 2).Value = code;
+                sheet.Cell(row, 3).Value = start;
+                sheet.Cell(row, 4).Value = @in;
+                sheet.Cell(row, 5).Value = @out;
+                sheet.Cell(row, 6).Value = end;
+                row++;
+            }
+
+            sheet.Cell(row, 1).Value = "Итого";
+        }
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return File(stream.ToArray(), "move.xlsx");
     }
 
     public static MultipartFormDataContent File(byte[] bytes, string name)
