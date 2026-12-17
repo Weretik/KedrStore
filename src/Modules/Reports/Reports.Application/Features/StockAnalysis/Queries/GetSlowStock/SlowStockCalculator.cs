@@ -72,6 +72,6 @@ public static class SlowStockCalculator
             StockRules.One(StockRules.Cover(stock, average)),
             incoming is { } batch ? timeline[batch.Month] : null, incoming?.Quantity,
             SlowRules.IncomingWithoutSales(series, m), action,
-            StockRules.Last(series.Sold, m, SeriesMonths));
+            StockRules.Last(series.Sold, m, SeriesMonths), StockRules.One(scope.Median(series)));
     }
 }

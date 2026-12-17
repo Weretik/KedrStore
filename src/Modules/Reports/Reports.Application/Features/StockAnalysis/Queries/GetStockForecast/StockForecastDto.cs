@@ -39,4 +39,5 @@ public sealed record ForecastRowDto(
     IReadOnlyList<decimal> Forecast,
     decimal? DaysOfStock,
     decimal Buy,
-    decimal BuyDollars);
+    decimal BuyDollars,
+    decimal MedianPerMonth);

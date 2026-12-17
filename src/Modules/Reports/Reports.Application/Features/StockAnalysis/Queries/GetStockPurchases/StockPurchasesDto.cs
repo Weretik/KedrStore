@@ -39,7 +39,8 @@ public sealed record OverboughtRowDto(
     decimal NextBatchMax);
 
 /// <param name="Ends">The end stock of every window month (null when the month has no row for the code).</param>
-/// <param name="KeepMinimum">The usual monthly sale to keep in stock.</param>
+/// <param name="KeepMinimum">The usual monthly sale (the median) to keep in stock.</param>
+/// <param name="Average">Sold a month on average over 12 months; <c>Median</c> is the median month (R-23).</param>
 public sealed record UnderboughtRowDto(
     string Code,
     string Name,
@@ -49,7 +50,8 @@ public sealed record UnderboughtRowDto(
     decimal Average,
     decimal Lost,
     decimal LostDollars,
-    decimal KeepMinimum);
+    decimal KeepMinimum,
+    decimal Median);
 
 /// <param name="Out">«Расход» of every window month (null without a row).</param>
 /// <param name="ActiveMonths">Window months with an in or out.</param>

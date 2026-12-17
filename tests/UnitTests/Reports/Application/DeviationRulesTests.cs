@@ -3,7 +3,7 @@ using Reports.Domain.SalesMonths;
 
 namespace UnitTests.Reports.Application;
 
-/// <summary>Spec reports/001 R-6.</summary>
+/// <summary>Spec reports/001 R-6, R-23.</summary>
 public sealed class DeviationRulesTests
 {
     [Fact]
@@ -30,6 +30,23 @@ public sealed class DeviationRulesTests
         Assert.Equal(3, trend.MonthsSold);
         Assert.Equal(TrendKind.OverNorm, trend.Kind);
     }
+
+    [Fact]
+    public void Usual_IsTheMedian_SoOneSpikeDoesNotLiftIt_TheMeanStandsNextToIt()
+    {
+        var trend = DeviationRules.Evaluate([100, 90, 110, 500, 100], 80, 1m, 30);
+
+        Assert.Equal(100m, trend.Usual);
+        Assert.Equal(180m, trend.Mean);
+        Assert.Equal(TrendKind.Normal, trend.Kind);
+    }
+
+    [Theory]
+    [InlineData(new[] { 3.0, 1.0, 2.0 }, 2.0)]
+    [InlineData(new[] { 4.0, 1.0, 2.0, 3.0 }, 2.5)]
+    [InlineData(new double[0], 0.0)]
+    public void Median_IsTheMiddleValue(double[] values, double expected) =>
+        Assert.Equal((decimal)expected, MonthStatistics.Median(values.Select(value => (decimal)value)));
 
     [Theory]
     [InlineData(new double[0], TrendKind.Rare)]

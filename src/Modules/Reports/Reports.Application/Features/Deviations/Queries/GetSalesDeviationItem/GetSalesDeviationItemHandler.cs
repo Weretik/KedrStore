@@ -77,6 +77,7 @@ public sealed class GetSalesDeviationItemHandler(IReadReportsDbContext db)
             .ToList();
         var others = parts.Skip(PartsLimit).ToList();
         var usualWhole = share == 0m ? 0m : Math.Round(total.Usual / share, 2);
+        var meanWhole = share == 0m ? 0m : Math.Round(total.Mean / share, 2);
 
         return Result.Success(new SalesDeviationItemDto(
             key, sums.OrderByDescending(sum => sum.Month).First().Name, code,
@@ -89,6 +90,7 @@ public sealed class GetSalesDeviationItemHandler(IReadReportsDbContext db)
                 return new ItemMonthDto(period.Month, amount, Math.Round(DeviationRules.ToWholeMonth(amount, period), 2),
                     period.IsWholeMonth);
             }).ToList(),
-            parts.Take(PartsLimit).ToList(), others.Count, others.Sum(part => part.Difference)));
+            parts.Take(PartsLimit).ToList(), others.Count, others.Sum(part => part.Difference),
+            total.Mean, meanWhole));
     }
 }

@@ -29,4 +29,5 @@ public sealed record StockAbcRowDto(
     decimal AveragePerMonth,
     decimal Stock,
     bool ToOrder,
-    IReadOnlyList<decimal> Sold);
+    IReadOnlyList<decimal> Sold,
+    decimal MedianPerMonth);

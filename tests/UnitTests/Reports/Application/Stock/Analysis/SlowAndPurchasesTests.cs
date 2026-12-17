@@ -72,7 +72,7 @@ public sealed class SlowAndPurchasesTests
         Assert.Null(over.Under);
         var u = Assert.Single(under.Under!);
         Assert.Equal([M(2026, 11)], u.ZeroMonths);
-        Assert.Equal((4m, 3.67m, 6m), (u.Lost, u.LostDollars, u.KeepMinimum));
+        Assert.Equal((4m, 4m, 6m, 6m), (u.Lost, u.LostDollars, u.KeepMinimum, u.Median));
         Assert.Equal("t", Assert.Single(toOrder.ToOrder!).Code);
         Assert.Equal((1, 1, 1), (over.Cards.Over.Count, over.Cards.Under.Count, over.Cards.ToOrder.Count));
     }

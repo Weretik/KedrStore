@@ -39,7 +39,7 @@ public static class StockProductCalculator
             Recommend(scope, status, average, cover, without),
             months,
             buyers.OrderByDescending(buyer => buyer.Quantity).ThenBy(buyer => buyer.Name, StringComparer.Ordinal)
-                .Take(TopBuyers).ToList());
+                .Take(TopBuyers).ToList(), StockRules.One(scope.Median(series)));
     }
 
     /// <summary>The first that applies: «під замовлення», slow, over a year, overbought, underbought, normal.</summary>

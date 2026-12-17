@@ -7,7 +7,9 @@ public sealed record Overbought(int Month, decimal Incoming, decimal AverageBefo
     decimal NextBatch);
 
 /// <summary>S-14: the window months that ended at zero, the usual monthly sale and what could have been sold.</summary>
-public sealed record Underbought(IReadOnlyList<int> ZeroMonths, decimal Average, decimal Lost);
+/// <param name="Average">avg12: decides whether the product sells enough to be listed.</param>
+/// <param name="Median">med12: the usual month the lost sales and the minimum to keep are measured by.</param>
+public sealed record Underbought(IReadOnlyList<int> ZeroMonths, decimal Average, decimal Lost, decimal Median);
 
 /// <summary>S-13, S-14 (reference `final.py`). Pure; the caller leaves out «під замовлення» codes.</summary>
 public static class PurchaseRules
@@ -41,25 +43,29 @@ public static class PurchaseRules
         return best;
     }
 
-    /// <summary>S-14 with avg12 at <paramref name="m"/>; null when it sells under 5 a month or nothing was lost.</summary>
+    /// <summary>
+    /// S-14: listed when avg12 at <paramref name="m"/> is at least 5 a month; the lost sales are measured against
+    /// med12 (R-23 of reports/001); null when nothing was lost.
+    /// </summary>
     public static Underbought? FindUnderbought(ProductSeries series, int m, IReadOnlyList<int> window)
     {
         var average = StockRules.Average(series, m, 12);
         if (average < MinUnderboughtAverage)
             return null;
+        var usual = StockRules.Median(series, m, 12);
         var zero = new List<int>();
         var lost = 0m;
         foreach (var k in window)
         {
             if (series.Movement[k] is not { End: <= 0 })
                 continue;
-            var missed = Math.Max(0m, average - series.Sold[k]);
+            var missed = Math.Max(0m, usual - series.Sold[k]);
             if (missed <= 0)
                 continue;
             zero.Add(k);
             lost += missed;
         }
 
-        return zero.Count == 0 ? null : new Underbought(zero, average, lost);
+        return zero.Count == 0 ? null : new Underbought(zero, average, lost, usual);
     }
 }

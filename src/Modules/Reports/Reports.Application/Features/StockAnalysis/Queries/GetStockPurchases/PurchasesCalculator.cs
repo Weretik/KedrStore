@@ -60,7 +60,7 @@ public static class PurchasesCalculator
         new(series.Code, series.Name, series.Group, found.ZeroMonths.Select(k => scope.Data.Timeline[k]).ToList(),
             scope.Window.Select(k => series.Movement[k]?.End).ToList(), StockRules.One(found.Average),
             Math.Round(found.Lost, MidpointRounding.AwayFromZero), StockRules.Money(scope.Money(series, found.Lost)),
-            Math.Round(found.Average, MidpointRounding.AwayFromZero));
+            Math.Round(found.Median, MidpointRounding.AwayFromZero), StockRules.One(found.Median));
 
     private static ToOrderRowDto ToOrder(StockScope scope, ProductSeries series)
     {

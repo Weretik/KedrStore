@@ -94,5 +94,6 @@ public sealed class StockScope
 
     public decimal Stock(ProductSeries series) => StockRules.Stock(series, Month);
     public decimal Average(ProductSeries series, int months = 12) => StockRules.Average(series, Month, months);
+    public decimal Median(ProductSeries series, int months = 12) => StockRules.Median(series, Month, months);
     public SlowKind Slow(ProductSeries series) => SlowRules.Classify(series, Month, IsToOrder(series));
 }

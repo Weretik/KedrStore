@@ -29,7 +29,8 @@ public static class OverviewCalculator
 
         decimal Whole(MonthTotals total) =>
             DeviationRules.ToWholeMonth(total.Turnover, months.All.First(period => period.Month == total.Month));
-        var usualWhole = usual.Count == 0 ? 0m : Math.Round(usual.Average(Whole), 2);
+        var usualWhole = Math.Round(MonthStatistics.Median(usual.Select(Whole)), 2);
+        var meanWhole = Math.Round(MonthStatistics.Mean(usual.Select(Whole)), 2);
 
         var useLastYear = comparison == ComparisonBase.LastYear && months.LastYear is not null;
         IReadOnlyList<ReportPeriod> baseMonths = useLastYear ? [months.LastYear!.Value] : months.Usual;
@@ -40,7 +41,7 @@ public static class OverviewCalculator
             months.LastYear?.Month,
             useLastYear ? "lastYear" : "usual",
             new OverviewFigureDto(current.Turnover, Math.Round(usualWhole * share, 2),
-                lastYear is null ? null : Math.Round(Whole(lastYear) * share, 2)),
+                lastYear is null ? null : Math.Round(Whole(lastYear) * share, 2), Math.Round(meanWhole * share, 2)),
             Figure(current.Buyers, usual.Select(total => (decimal)total.Buyers), lastYear?.Buyers),
             Figure(current.Products, usual.Select(total => (decimal)total.Products), lastYear?.Products),
             Figure(Check(current), usual.Select(Check), lastYear is null ? null : Check(lastYear)),
@@ -52,7 +53,8 @@ public static class OverviewCalculator
             Drivers(products, target, baseMonths, share, productCodes),
             Drivers(buyers, target, baseMonths, share, buyerCodes),
             Lost(buyers, target, months.Usual, buyerCodes, out var lostTotal), lostTotal,
-            New(buyers, target, months, buyerCodes, out var newTotal), newTotal);
+            New(buyers, target, months, buyerCodes, out var newTotal), newTotal,
+            meanWhole);
     }
 
     private static decimal Check(MonthTotals total) =>
@@ -61,11 +63,12 @@ public static class OverviewCalculator
     private static OverviewFigureDto Figure(decimal current, IEnumerable<decimal> usual, decimal? lastYear)
     {
         var values = usual.ToList();
-        return new OverviewFigureDto(current, values.Count == 0 ? 0m : Math.Round(values.Average(), 2), lastYear);
+        return new OverviewFigureDto(current, Math.Round(MonthStatistics.Median(values), 2), lastYear,
+            Math.Round(MonthStatistics.Mean(values), 2));
     }
 
     /// <summary>
-    /// Each key's base is the average of the base months, each scaled to a whole month, then to this period; the
+    /// Each key's base is the average of the base months (kept as the average: the drivers add up to the total), each scaled to a whole month, then to this period; the
     /// largest differences up and down, at most <see cref="DriversLimit"/> each.
     /// </summary>
     private static OverviewDriversDto Drivers(IReadOnlyList<KeySum> sums, ReportPeriod target,
@@ -100,8 +103,8 @@ public static class OverviewCalculator
             {
                 var bought = usual.Where(period => group.Any(sum => sum.Month == period.Month))
                     .Select(period => period.Month).ToList();
-                var average = usual.Count == 0 ? 0m : Math.Round(usual.Average(period => DeviationRules.ToWholeMonth(
-                    group.Where(sum => sum.Month == period.Month).Sum(sum => sum.Turnover), period)), 2);
+                var average = Math.Round(MonthStatistics.Median(usual.Select(period => DeviationRules.ToWholeMonth(
+                    group.Where(sum => sum.Month == period.Month).Sum(sum => sum.Turnover), period))), 2);
                 return new LostBuyerDto(group.Key, group.OrderByDescending(sum => sum.Month).First().Name,
                     codes.GetValueOrDefault(group.Key), average, bought);
             })
