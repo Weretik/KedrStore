@@ -7,7 +7,7 @@ internal static class GetAdminSalesDeviationsEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("deviations", Handle)
-            .WithName("getAdminSalesDeviations").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminSalesDeviations").RequireRateLimiting("ReportRead")
             .WithSummary("Products or buyers that sag or sell over the norm in a month")
             .WithDescription("`month`: any day of a stored month. `threshold`: percent, 5–300 (default 30). `measure`: `quantity` (default) or `turnover` (dollars only). `subject`: `products` (default) or `buyers`. `base`: `usual` (default: the average of up to 12 other stored months, the nearest first) or `lastYear` (the same month a year earlier; 404 when it is not stored). «Usual» is scaled to the month's period; new and rare ones are listed apart.")
             .Produces<SalesDeviationsDto>()

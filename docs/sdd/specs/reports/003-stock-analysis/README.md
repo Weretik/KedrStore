@@ -87,11 +87,11 @@ Every analysis query makes the same five reads through `StockDataLoader`: stored
 | --- | --- | --- |
 | `POST stock/uploads` (`uploadAdminStockFile`) | `Upload` | file upload |
 | `GET stock/uploads`, `GET stock/uploads/{id}` | global | cheap signed-in reads, polled every 15 s |
-| `GET stock/months` | `HeavyOperation` | reads every row and the sales to count discrepancies |
-| `GET stock/code-links` | `HeavyOperation` | similarity over movement names |
+| `GET stock/months` | `ReportRead` | reads every row and the sales to count discrepancies |
+| `GET stock/code-links` | `ReportRead` | similarity over movement names |
 | `PUT stock/code-links`, `PUT stock/codes-without-product/{code}` | global | cheap signed-in writes |
-| `GET stock/codes-without-product` | `HeavyOperation` | reads the whole catalog list and all rows |
-| `GET stock/summary`, `slow`, `purchases`, `forecast`, `turnover`, `discrepancies`, `abc`, `products/{code}` | `HeavyOperation` | report over two years of rows and sales |
+| `GET stock/codes-without-product` | `ReportRead` | reads the whole catalog list and all rows |
+| `GET stock/summary`, `slow`, `purchases`, `forecast`, `turnover`, `discrepancies`, `abc`, `products/{code}` | `ReportRead` | report over two years of rows and sales |
 | `GET stock/groups` | global | one grouped read |
 
 ### Repeats (idempotency decision)

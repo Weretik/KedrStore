@@ -5,7 +5,8 @@ namespace ArchitectureTests.Hosts;
 
 /// <summary>
 /// Rate limits are decided with every endpoint, not afterwards (docs: security/rate-limiting.md): a public endpoint names
-/// a policy, a policy name is one the host registers, and uploads and heavy operations use their own policy. The global
+/// a policy, a policy name is one the host registers, uploads and heavy operations use their own policy, and the Reports
+/// module's rate limited reads use ReportRead. The global
 /// soft limit covers everything else.
 /// </summary>
 public sealed class RateLimitCoverageTests
@@ -57,6 +58,25 @@ public sealed class RateLimitCoverageTests
             .Where(file => file.Expected is not null)
             .Where(file => !file.Text.Contains($"RequireRateLimiting(\"{file.Expected}\")", StringComparison.Ordinal))
             .Select(file => $"{file.Name}: {file.Expected}")
+            .Order()
+            .ToArray();
+
+        Assert.Empty(violations);
+    }
+
+    [Fact]
+    public void ReportReads_UseReportRead()
+    {
+        // One report page sends several reads at once, so the Reports module's rate limited reads count per user
+        // under ReportRead; the shared HeavyOperation budget is for imports, syncs and exports.
+        var violations = EndpointFiles()
+            .Where(path => path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Contains("Reports.Api"))
+            .Select(path => (Name: Path.GetFileName(path), Text: File.ReadAllText(path)))
+            .Where(file => file.Text.Contains("RequireRateLimiting(", StringComparison.Ordinal))
+            .Where(file => file.Text.Contains(".MapGet(", StringComparison.Ordinal)
+                ? !file.Text.Contains("RequireRateLimiting(\"ReportRead\")", StringComparison.Ordinal)
+                : file.Text.Contains("RequireRateLimiting(\"ReportRead\")", StringComparison.Ordinal))
+            .Select(file => file.Name)
             .Order()
             .ToArray();
 

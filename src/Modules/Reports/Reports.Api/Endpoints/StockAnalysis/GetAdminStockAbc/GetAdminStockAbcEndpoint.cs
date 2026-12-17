@@ -7,7 +7,7 @@ internal static class GetAdminStockAbcEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("abc", Handle)
-            .WithName("getAdminStockAbc").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminStockAbc").RequireRateLimiting("ReportRead")
             .WithSummary("Products: importance × stability (ABC over 12 months, stability over 24)")
             .WithDescription("`month`: `YYYY-MM`, default the newest whole movement month. `class`: `A`, `B` or `C`; `stability`: `even`, `jumps` or `rare` (default: all). The 3×3 matrix counts every code. `group`, `search`, `page` from 1, `pageSize` 25, 50 (default) or 100.")
             .Produces<StockAbcDto>()

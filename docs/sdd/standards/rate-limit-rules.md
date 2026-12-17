@@ -10,7 +10,7 @@ Answer this in the feature SDD (design section) and record the answer in the PR:
 Who calls it?
   | anonymous (public site, login, form)   -> needs its own policy: nobody is accountable for the traffic
   | signed in, cheap (a normal read/write) -> the global soft limit is enough; write "global"
-  | signed in, expensive or bulk           -> upload, import, sync, report, export, PDF, snapshot: use Upload or HeavyOperation
+  | signed in, expensive or bulk           -> upload, import, sync, report, export, PDF, snapshot: use Upload or HeavyOperation (admin report reads: ReportRead)
   | sends a message outside (Telegram, e-mail, 1C) -> own policy even for staff, plus an Idempotency-Key
   | credentials or codes (login, refresh, reset) -> own strict policy
 Is a tighter limit than the existing policies needed?
@@ -22,7 +22,7 @@ Is a tighter limit than the existing policies needed?
 
 ## The limits
 
-A request must pass the global limit **and** its named policy. All limits are per calling address and use a fixed one-minute window unless noted. The address is the real client address restored by `TrustedProxyClientIpMiddleware` from the Cloudflare Worker header. Over the limit, the API answers `429` with `Retry-After`.
+A request must pass the global limit **and** its named policy. All limits are per calling address and use a fixed one-minute window unless noted. `ReportRead` counts per signed-in user, so the rate limiter runs after authentication (and before authorization, so a refused request still counts). The address is the real client address restored by `TrustedProxyClientIpMiddleware` from the Cloudflare Worker header. Over the limit, the API answers `429` with `Retry-After`.
 
 | Policy | Default | Used by |
 | --- | --- | --- |
@@ -33,9 +33,10 @@ A request must pass the global limit **and** its named policy. All limits are pe
 | `PublicRead` | 600 per minute | anonymous catalogue and content reads (groups `api/catalog/{lang}`, `api/content`, articles, documents, gallery, contacts, requisites, wholesale, SEO) |
 | `PublicSearch` | 300 per minute | product lists with search and filters (`getPublicProducts`, `getPublicProductsByCategorySlug`) |
 | `Upload` | 60 per minute | file uploads (media, avatars, article cover, attribute swatch, sales report month, stock movement file) |
-| `HeavyOperation` | 20 per minute | mobile snapshots, customer snapshot, work reports, order sync retry, site order Telegram resend, retail price file import and unlock, the public Google Merchant feed, sales by month, sales deviations, the sales overview and the five sales insights (year over year, buyer flow, ABC, seasonality, buyer suggestions), the stock reads that load every movement row (months, code links, codes without product, summary, slow, purchases, forecast, turnover, discrepancies, ABC, product) |
+| `HeavyOperation` | 20 per minute | mobile snapshots, customer snapshot, work reports, order sync retry, site order Telegram resend, retail price file import and unlock, the public Google Merchant feed |
+| `ReportRead` | 120 per minute, per signed-in user (the address when there is none) | the admin «Звіти» reads: sales months (R-17) and sales by month, sales deviations, the sales overview and the five sales insights (year over year, buyer flow, ABC, seasonality, buyer suggestions), the stock reads that load every movement row (months, code links, codes without product, summary, slow, purchases, forecast, turnover, discrepancies, ABC, product). One report page sends several of these at once and the owner switches pages fast, so they have their own budget instead of sharing the 20 of `HeavyOperation` |
 
-The numbers for global, `PublicRead`, `PublicSearch`, `Upload` and `HeavyOperation` come from the `RateLimiting` configuration section (`RateLimiting__GlobalPerMinute` and so on as environment variables on the Cloud Run service), so they can be tuned without code. The defaults are soft: they stop a flood or a runaway script, not a normal buyer or a busy manager.
+The numbers for global, `PublicRead`, `PublicSearch`, `Upload`, `HeavyOperation` and `ReportRead` come from the `RateLimiting` configuration section (`RateLimiting__GlobalPerMinute` and so on as environment variables on the Cloud Run service), so they can be tuned without code. The defaults are soft: they stop a flood or a runaway script, not a normal buyer or a busy manager.
 
 **One address carries the whole site.** The public site (Next.js) calls the API from its server, so every visitor shares the site server's address. The public limits are therefore flood limits, not per-visitor limits; keep them high and put per-visitor protection (bots, scrapers) at the edge.
 
@@ -47,4 +48,4 @@ A rate limiting rule on the zone stops a flood before Cloud Run is billed for it
 
 ## Tests
 
-`tests/ArchitectureTests/Hosts/RateLimitCoverageTests.cs` fails the build when an anonymous endpoint or group names no policy, when a policy name is not registered by the host, or when an upload or a heavy operation (file name `Upload*`, `*Import*`, `*Report*`, `*Pdf*`, `*Export*`, `*Snapshot*`) lacks its policy. Add a new policy to the host, to this table and to the test's expectations in the same change.
+`tests/ArchitectureTests/Hosts/RateLimitCoverageTests.cs` fails the build when an anonymous endpoint or group names no policy, when a policy name is not registered by the host, or when an upload or a heavy operation (file name `Upload*`, `*Import*`, `*Report*`, `*Pdf*`, `*Export*`, `*Snapshot*`) lacks its policy, or when a rate limited read of the Reports module does not use `ReportRead` (and a Reports write does). Add a new policy to the host, to this table and to the test's expectations in the same change.

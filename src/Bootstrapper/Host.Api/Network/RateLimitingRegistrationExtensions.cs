@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 namespace Host.Api.Network;
@@ -5,7 +6,8 @@ namespace Host.Api.Network;
 /// <summary>
 /// Rate limits of the API (docs: security/rate-limiting.md). One soft global limit covers every request; named
 /// policies, chosen on the endpoint with <c>RequireRateLimiting</c>, give a tighter limit where an endpoint is public,
-/// expensive or credential-related. A request must pass both. The calling address is the real client address
+/// expensive or credential-related. A request must pass both. Policies count per calling address, except
+/// <c>ReportRead</c>, which counts per signed-in user. The calling address is the real client address
 /// restored by <c>TrustedProxyClientIpMiddleware</c>.
 /// </summary>
 public static class RateLimitingRegistrationExtensions
@@ -46,6 +48,10 @@ public static class RateLimitingRegistrationExtensions
             options.AddPolicy("PublicSearch", context => ByAddress(context, limits.PublicSearchPerMinute, TimeSpan.FromMinutes(1)));
             options.AddPolicy("Upload", context => ByAddress(context, limits.UploadPerMinute, TimeSpan.FromMinutes(1)));
             options.AddPolicy("HeavyOperation", context => ByAddress(context, limits.HeavyOperationPerMinute, TimeSpan.FromMinutes(1)));
+
+            // Admin report reads: one report page fires several reads at once and the owner switches pages fast, so
+            // they count per signed-in user (the address when there is none), apart from imports and exports.
+            options.AddPolicy("ReportRead", context => ByUser(context, limits.ReportReadPerMinute, TimeSpan.FromMinutes(1)));
         });
 
         return services;
@@ -55,8 +61,19 @@ public static class RateLimitingRegistrationExtensions
         path.StartsWithSegments("/health") || path.StartsWithSegments("/internal");
 
     private static RateLimitPartition<string> ByAddress(HttpContext context, int permits, TimeSpan window) =>
+        FixedWindow(context.Connection.RemoteIpAddress?.ToString() ?? "unknown", permits, window);
+
+    private static RateLimitPartition<string> ByUser(HttpContext context, int permits, TimeSpan window)
+    {
+        var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return string.IsNullOrEmpty(userId)
+            ? ByAddress(context, permits, window)
+            : FixedWindow($"user:{userId}", permits, window);
+    }
+
+    private static RateLimitPartition<string> FixedWindow(string key, int permits, TimeSpan window) =>
         RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            key,
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = permits,

@@ -7,7 +7,7 @@ internal static class GetAdminStockPurchasesEndpoint
 {
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("purchases", Handle)
-            .WithName("getAdminStockPurchases").RequireRateLimiting("HeavyOperation")
+            .WithName("getAdminStockPurchases").RequireRateLimiting("ReportRead")
             .WithSummary("Purchases («Закупки»): overbought, underbought and to-order codes")
             .WithDescription("`month`: `YYYY-MM`, default the newest whole movement month. `kind`: `over` (default), `under` or `toOrder`; the cards count all three, only the chosen list is filled. `group`, `search`, `page` from 1, `pageSize` 25, 50 (default) or 100.")
             .Produces<StockPurchasesDto>()

@@ -33,6 +33,32 @@ public static class StockDataLoader
                 group.Sum(line => line.Currency == usd ? line.Quantity : 0m)))
             .ToListAsync(cancellationToken);
 
+        var (manual, nameLinks) = await LoadLinksAsync(db, cancellationToken);
+
+        return StockDataBuilder.Build(stockMonths, salesMonths, rows, sales, manual, nameLinks);
+    }
+
+    /// <summary>
+    /// S-6 alone, for a read that needs only the code of a sales name (001 R-17): the movement names as a projection
+    /// (the newest month wins, as <see cref="StockDataBuilder"/>), the manual code links and the product name links.
+    /// </summary>
+    public static async Task<CodeResolver> LoadResolverAsync(IReadReportsDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var rows = await db.StockRows.AsNoTracking()
+            .OrderBy(row => row.Month)
+            .Select(row => new { row.Code, row.Name })
+            .ToListAsync(cancellationToken);
+        var movementNames = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var row in rows)
+            movementNames[CodeResolver.MatchKey(row.Name)] = row.Code;
+        var (manual, nameLinks) = await LoadLinksAsync(db, cancellationToken);
+        return new CodeResolver(manual, nameLinks, movementNames);
+    }
+
+    private static async Task<(Dictionary<string, ManualCode> Manual, Dictionary<string, string> NameLinks)>
+        LoadLinksAsync(IReadReportsDbContext db, CancellationToken cancellationToken)
+    {
         var manual = await db.CodeLinks.AsNoTracking()
             .ToDictionaryAsync(link => link.NameKey, link => new ManualCode(link.Code, link.NotProduct),
                 StringComparer.Ordinal, cancellationToken);
@@ -42,6 +68,6 @@ public static class StockDataLoader
             .ToDictionaryAsync(link => link.NameKey, link => link.TargetCode!, StringComparer.Ordinal,
                 cancellationToken);
 
-        return StockDataBuilder.Build(stockMonths, salesMonths, rows, sales, manual, nameLinks);
+        return (manual, nameLinks);
     }
 }

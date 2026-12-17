@@ -51,6 +51,10 @@ public sealed class ReportsApiTests
         var months = Json(await admin.GetStringAsync($"{Base}/months"));
         Assert.Equal(1, months.GetArrayLength());
         Assert.Equal(1, months[0].GetProperty("lines").GetInt32());
+        Assert.Equal(1, months[0].GetProperty("buyers").GetInt32());
+        Assert.Equal(5m, months[0].GetProperty("quantity").GetDecimal());
+        Assert.Equal(1453.50m, months[0].GetProperty("dollars").GetDecimal());
+        Assert.Equal(0, months[0].GetProperty("namesWithoutCode").GetInt32()); // the lock is linked to a product
 
         using var notExcel = await admin.PostAsync($"{Base}/months",
             ReportsTestHost.File("не таблиця"u8.ToArray(), "x.xlsx"));
