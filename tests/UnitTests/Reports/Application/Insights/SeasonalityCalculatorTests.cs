@@ -1,4 +1,5 @@
 using Reports.Application.Features.Insights.Queries.GetSalesSeasonality;
+using Reports.Application.Features.Insights.Shared;
 using Reports.Domain.SalesMonths;
 
 namespace UnitTests.Reports.Application.Insights;
@@ -18,13 +19,13 @@ public sealed class SeasonalityCalculatorTests
         Enumerable.Range(1, last).Select(month => Whole(Month(2025, month))).ToList();
 
     /// <summary>One sum a month of 2025: <paramref name="usual"/>, and the listed months their own value.</summary>
-    private static IEnumerable<SeasonalSum> Sales(string key, decimal usual, params (int Month, decimal Value)[] special) =>
-        Enumerable.Range(1, 12).Select(month => new SeasonalSum(Month(2025, month), key, key.ToUpperInvariant(),
+    private static IEnumerable<KeyMonthSum> Sales(string key, decimal usual, params (int Month, decimal Value)[] special) =>
+        Enumerable.Range(1, 12).Select(month => new KeyMonthSum(Month(2025, month), key, key.ToUpperInvariant(),
             special.Where(item => item.Month == month).Select(item => item.Value).DefaultIfEmpty(usual).First()));
 
-    private static SeasonalityDto Build(IReadOnlyList<ReportPeriod> stored, IEnumerable<SeasonalSum> sums,
+    private static SeasonalityDto Build(IReadOnlyList<ReportPeriod> stored, IEnumerable<KeyMonthSum> sums,
         bool onlySeasonal = true, string? search = null) =>
-        SeasonalityCalculator.Build(stored, sums.ToList(), Codes, onlySeasonal, search, 1, 50);
+        SeasonalityCalculator.Build(stored, new GetSalesSeasonalityQuery(onlySeasonal, search), sums.ToList(), Codes);
 
     [Fact]
     public void Index_IsTheMonthOverTheYearsMean_AndThePeakWrapsDecemberToJanuary()
@@ -50,7 +51,7 @@ public sealed class SeasonalityCalculatorTests
     {
         var stored = Year2025().Append(Whole(Month(2026, 1))).ToList();
         var sums = Sales("p", 10m, (3, 0m)).Where(sum => sum.Month.Month != 3)
-            .Append(new SeasonalSum(Month(2026, 1), "p", "P", 30m));
+            .Append(new KeyMonthSum(Month(2026, 1), "p", "P", 30m));
 
         var row = Assert.Single(Build(stored, sums, onlySeasonal: false).Items);
 
@@ -73,7 +74,7 @@ public sealed class SeasonalityCalculatorTests
         Assert.Empty(notEnough.Soon);
 
         var withRunning = Year2025().Append(ReportPeriod.Create(Month(2026, 1), new DateOnly(2026, 1, 10)).Value).ToList();
-        var flat = Build(withRunning, Sales("flat", 10m).Append(new SeasonalSum(Month(2026, 1), "flat", "FLAT", 900m)),
+        var flat = Build(withRunning, Sales("flat", 10m).Append(new KeyMonthSum(Month(2026, 1), "flat", "FLAT", 900m)),
             onlySeasonal: false);
         Assert.Equal(12, flat.WholeMonths);
         Assert.All(Assert.Single(flat.Items).Index, index => Assert.Equal(1m, index));

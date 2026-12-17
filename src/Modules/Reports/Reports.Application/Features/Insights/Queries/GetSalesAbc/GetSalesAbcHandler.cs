@@ -1,4 +1,5 @@
 using Reports.Application.Features.Comparison;
+using Reports.Application.Features.Insights.Shared;
 
 namespace Reports.Application.Features.Insights.Queries.GetSalesAbc;
 
@@ -10,39 +11,15 @@ public sealed class GetSalesAbcHandler(IReadReportsDbContext db) : IQueryHandler
 {
     public async ValueTask<Result<AbcDto>> Handle(GetSalesAbcQuery query, CancellationToken cancellationToken)
     {
-        var stored = (await db.SalesMonths.AsNoTracking()
-                .Select(month => new { month.PeriodFrom, month.PeriodTo })
-                .ToListAsync(cancellationToken))
-            .Select(month => ReportPeriod.FromStorage(month.PeriodFrom, month.PeriodTo))
-            .ToList();
-        var period = AbcPeriod.Pick(query.From, query.To, stored);
+        var period = await SalesPeriod.LoadAsync(db, query.From, query.To, cancellationToken);
         if (period is null)
             return Result<AbcDto>.NotFound("За цей період ще нічого не завантажено.");
 
-        var months = period.Months.Concat(period.BaseMonths).ToList();
-        var usd = CurrencyCode.Usd;
-        var lines = db.SalesLines.AsNoTracking()
-            .Where(line => line.Currency == usd && months.Contains(line.Month));
-        var buyers = query.Subject == DeviationSubject.Buyers;
-        var sums = buyers
-            ? await lines.GroupBy(line => new { line.Month, line.BuyerKey })
-                .Select(group => new AbcSum(group.Key.Month, group.Key.BuyerKey, group.Max(line => line.BuyerName)!,
-                    group.Sum(line => line.Turnover)))
-                .ToListAsync(cancellationToken)
-            : await lines.GroupBy(line => new { line.Month, line.ProductKey })
-                .Select(group => new AbcSum(group.Key.Month, group.Key.ProductKey, group.Max(line => line.ProductName)!,
-                    group.Sum(line => line.Turnover)))
-                .ToListAsync(cancellationToken);
-
-        // TODO(merge): replace with the Insights/Shared names helper (I-3).
-        var kind = buyers ? NameLinkKind.Buyer : NameLinkKind.Product;
-        var keys = sums.Select(sum => sum.Key).Distinct().ToArray();
-        var codes = await db.NameLinks.AsNoTracking()
-            .Where(link => link.Kind == kind && link.TargetCode != null && keys.Contains(link.NameKey))
-            .Select(link => new { link.NameKey, link.TargetCode })
-            .ToDictionaryAsync(link => link.NameKey, link => link.TargetCode!, cancellationToken);
-
-        return Result.Success(AbcCalculator.Build(period, query.Subject, query.Class, query.Search, query.Page,
-            query.PageSize, sums, codes));
+        var sums = await KeyMonthSum.LoadAsync(db, query.Subject, [.. period.Months, .. period.BaseMonths],
+            cancellationToken);
+        var codes = await InsightNames.CodesAsync(db,
+            query.Subject == DeviationSubject.Buyers ? NameLinkKind.Buyer : NameLinkKind.Product,
+            sums.Select(sum => sum.Key).Distinct().ToList(), cancellationToken);
+        return Result.Success(AbcCalculator.Build(period, query, sums, codes));
     }
 }

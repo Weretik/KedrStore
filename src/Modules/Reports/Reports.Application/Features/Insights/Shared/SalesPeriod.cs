@@ -62,17 +62,20 @@ public sealed class SalesPeriod
         return period.Months.Any(period.IsStored) ? period : null;
     }
 
-    /// <summary>One short read: a row a stored month.</summary>
+    /// <summary>One short read (<see cref="LoadStoredAsync"/>), then <see cref="Create"/>.</summary>
     public static async Task<SalesPeriod?> LoadAsync(IReadReportsDbContext db, DateOnly from, DateOnly to,
-        CancellationToken cancellationToken)
-    {
-        var stored = (await db.SalesMonths.AsNoTracking()
-                .Select(month => new { month.PeriodFrom, month.PeriodTo })
-                .ToListAsync(cancellationToken))
-            .Select(month => ReportPeriod.FromStorage(month.PeriodFrom, month.PeriodTo))
-            .ToList();
-        return Create(from, to, stored);
-    }
+        CancellationToken cancellationToken) =>
+        Create(from, to, await LoadStoredAsync(db, cancellationToken));
+
+    /// <summary>Every stored month, oldest first; one short read, a row a stored month.</summary>
+    public static async Task<IReadOnlyList<ReportPeriod>> LoadStoredAsync(IReadReportsDbContext db,
+        CancellationToken cancellationToken) =>
+        (await db.SalesMonths.AsNoTracking()
+            .Select(month => new { month.PeriodFrom, month.PeriodTo })
+            .ToListAsync(cancellationToken))
+        .Select(month => ReportPeriod.FromStorage(month.PeriodFrom, month.PeriodTo))
+        .OrderBy(period => period.Month)
+        .ToList();
 
     public static DateOnly MonthOf(DateOnly day) => new(day.Year, day.Month, 1);
 

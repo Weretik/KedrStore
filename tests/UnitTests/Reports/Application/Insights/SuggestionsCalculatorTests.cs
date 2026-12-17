@@ -1,4 +1,5 @@
 using Reports.Application.Features.Insights.Queries.GetBuyerSuggestions;
+using Reports.Application.Features.Insights.Shared;
 
 namespace UnitTests.Reports.Application.Insights;
 
@@ -11,21 +12,21 @@ public sealed class SuggestionsCalculatorTests
     private static readonly Dictionary<string, string> Codes = new() { ["x"] = "101" };
 
     /// <summary>The buyer «me» took a, b, c and d in January for 120 each.</summary>
-    private static readonly BuyerMonthSum[] Own =
+    private static readonly KeyMonthSum[] Own =
     [
         new(Window[0], "a", "A", 120m), new(Window[0], "b", "B", 120m), new(Window[0], "c", "C", 120m),
         new(Window[0], "d", "D", 120m),
     ];
 
-    private static IEnumerable<BuyerProductSum> Buyer(string buyer, params (string Product, decimal Turnover)[] products) =>
-        products.Select(product => new BuyerProductSum(buyer, product.Product, product.Product.ToUpperInvariant(),
+    private static IEnumerable<BuyerProductTotal> Buyer(string buyer, params (string Product, decimal Turnover)[] products) =>
+        products.Select(product => new BuyerProductTotal(buyer, product.Product, product.Product.ToUpperInvariant(),
             product.Turnover));
 
-    private static BuyerSuggestionsDto Build(IEnumerable<BuyerProductSum> others, IReadOnlyList<BuyerMonthSum>? own = null)
+    private static BuyerSuggestionsDto Build(IEnumerable<BuyerProductTotal> others, IReadOnlyList<KeyMonthSum>? own = null)
     {
         own ??= Own;
-        var all = own.GroupBy(sum => sum.ProductKey)
-            .Select(group => new BuyerProductSum("me", group.Key, group.First().ProductName, group.Sum(sum => sum.Turnover)))
+        var all = own.GroupBy(sum => sum.Key)
+            .Select(group => new BuyerProductTotal("me", group.Key, group.First().Name, group.Sum(sum => sum.Dollars)))
             .Concat(others)
             .ToList();
         return SuggestionsCalculator.Build("me", "Я", "000001", Window, own, all, Codes);
@@ -72,7 +73,7 @@ public sealed class SuggestionsCalculatorTests
     [Fact]
     public void Stopped_AreProductsOfThreeMonths_WithNothingInTheLastTwo()
     {
-        BuyerMonthSum[] own =
+        KeyMonthSum[] own =
         [
             new(Window[0], "gone", "Пропав", 100m), new(Window[1], "gone", "Пропав", 100m),
             new(Window[2], "gone", "Пропав", 100m),

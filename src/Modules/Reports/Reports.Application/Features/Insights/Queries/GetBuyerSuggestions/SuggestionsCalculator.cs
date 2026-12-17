@@ -1,10 +1,9 @@
+using Reports.Application.Features.Insights.Shared;
+
 namespace Reports.Application.Features.Insights.Queries.GetBuyerSuggestions;
 
-/// <summary>One buyer and one product over the window: its dollars (there was a dollar line).</summary>
-public sealed record BuyerProductSum(string BuyerKey, string ProductKey, string ProductName, decimal Turnover);
-
-/// <summary>One product of the chosen buyer in one month of the window: its dollars.</summary>
-public sealed record BuyerMonthSum(DateOnly Month, string ProductKey, string ProductName, decimal Turnover);
+/// <summary>One buyer and one product over the whole window: its dollars (there was a dollar line).</summary>
+public sealed record BuyerProductTotal(string BuyerKey, string ProductKey, string ProductName, decimal Turnover);
 
 /// <summary>Spec reports/002 R-21: similar buyers, suggestions and stopped products from the grouped sums; pure.</summary>
 public static class SuggestionsCalculator
@@ -17,14 +16,14 @@ public static class SuggestionsCalculator
     public const int QuietMonths = 2;
 
     /// <param name="window">The window's months, oldest first.</param>
-    /// <param name="own">The buyer's dollar sums per product and month; not empty.</param>
+    /// <param name="own">The buyer's dollar sums per product (<c>Key</c>) and month; not empty.</param>
     /// <param name="all">Every buyer's dollar sum per product over the window, the chosen buyer's too.</param>
     public static BuyerSuggestionsDto Build(string buyerKey, string buyerName, string? buyerCode,
-        IReadOnlyList<DateOnly> window, IReadOnlyList<BuyerMonthSum> own, IReadOnlyList<BuyerProductSum> all,
+        IReadOnlyList<DateOnly> window, IReadOnlyList<KeyMonthSum> own, IReadOnlyList<BuyerProductTotal> all,
         IReadOnlyDictionary<string, string> productCodes)
     {
         var months = Math.Max(1, window.Count);
-        var mine = own.Select(sum => sum.ProductKey).ToHashSet();
+        var mine = own.Select(sum => sum.Key).ToHashSet();
 
         var similar = all.Where(sum => sum.BuyerKey != buyerKey)
             .GroupBy(sum => sum.BuyerKey)
@@ -48,18 +47,18 @@ public static class SuggestionsCalculator
             .ToList();
 
         var quiet = window.TakeLast(QuietMonths).ToHashSet();
-        var stopped = own.GroupBy(sum => sum.ProductKey)
+        var stopped = own.GroupBy(sum => sum.Key)
             .Select(group => (Group: group, Months: group.Select(sum => sum.Month).Distinct().ToList()))
             .Where(item => item.Months.Count >= MinStoppedMonths && !item.Months.Any(quiet.Contains))
-            .Select(item => new StoppedProductDto(item.Group.Key, item.Group.MaxBy(sum => sum.Month)!.ProductName,
+            .Select(item => new StoppedProductDto(item.Group.Key, InsightNames.Latest(item.Group),
                 productCodes.GetValueOrDefault(item.Group.Key), item.Months.Max(), item.Months.Count,
-                Math.Round(item.Group.Sum(sum => sum.Turnover) / item.Months.Count, 2)))
+                Math.Round(item.Group.Sum(sum => sum.Dollars) / item.Months.Count, 2)))
             .OrderByDescending(item => item.PerMonth).ThenBy(item => item.Name, StringComparer.Ordinal)
             .Take(StoppedLimit)
             .ToList();
 
         return new BuyerSuggestionsDto(buyerKey, buyerName, buyerCode, window,
-            Math.Round(own.Sum(sum => sum.Turnover) / months, 2), mine.Count, similar.Count,
+            Math.Round(own.Sum(sum => sum.Dollars) / months, 2), mine.Count, similar.Count,
             suggestions.Sum(item => item.UsualPerMonth), suggestions.Take(SuggestionsLimit).ToList(), suggestions.Count,
             stopped);
     }

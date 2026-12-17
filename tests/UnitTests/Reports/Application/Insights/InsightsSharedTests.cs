@@ -3,7 +3,7 @@ using Reports.Domain.SalesMonths;
 
 namespace UnitTests.Reports.Application.Insights;
 
-/// <summary>Spec reports/002 I-1 (period), I-2 (last year, running month), I-3 (search), I-4 (paging).</summary>
+/// <summary>Spec reports/002 I-1 (period), I-2 (last year, running month), I-3 (search), I-4 (paging), percents.</summary>
 public sealed class InsightsSharedTests
 {
     private static ReportPeriod Whole(int year, int month) =>
@@ -69,5 +69,15 @@ public sealed class InsightsSharedTests
 
         Assert.Equal(Enumerable.Range(26, 25), InsightPaging.Page(rows, 2, 25));
         Assert.Empty(InsightPaging.Page(rows, 3, 50));
+    }
+
+    [Fact]
+    public void Percents_AreZeroTo100_WithOneDecimal()
+    {
+        Assert.Equal(33.3m, InsightPercent.Of(1m, 3m));
+        Assert.Equal(0m, InsightPercent.Of(5m, 0m));
+        Assert.Equal(-12.5m, InsightPercent.Change(-1m, 8m));
+        Assert.Null(InsightPercent.Change(5m, 0m));
+        Assert.Equal(69.0m, InsightPercent.Round(68.97m));
     }
 }

@@ -1,11 +1,7 @@
-using BuildingBlocks.Application.Text;
 using Reports.Application.Features.Comparison;
+using Reports.Application.Features.Insights.Shared;
 
 namespace Reports.Application.Features.Insights.Queries.GetSalesAbc;
-
-// TODO(merge): replace with Insights/Shared/KeyMonthSum.
-/// <summary>One product or buyer in one month (of the period or of its base): its dollars.</summary>
-public sealed record AbcSum(DateOnly Month, string Key, string Name, decimal Turnover);
 
 /// <summary>Spec reports/002 R-19: classes, pareto curve and concentration from the grouped sums; pure.</summary>
 public static class AbcCalculator
@@ -20,15 +16,15 @@ public static class AbcCalculator
     private sealed record Ranked(int Rank, string Key, decimal Turnover, decimal Share, decimal CumulativeShare,
         AbcClass Class);
 
-    public static AbcDto Build(AbcPeriod period, DeviationSubject subject, AbcClass? @class, string? search, int page,
-        int pageSize, IReadOnlyList<AbcSum> sums, IReadOnlyDictionary<string, string> codes)
+    /// <param name="sums">One row per key and month of the period and of its base, dollars only.</param>
+    /// <param name="codes">Linked Admin codes by name key.</param>
+    public static AbcDto Build(SalesPeriod period, GetSalesAbcQuery query, IReadOnlyList<KeyMonthSum> sums,
+        IReadOnlyDictionary<string, string> codes)
     {
-        var months = period.Months.ToHashSet();
-        var names = sums.GroupBy(sum => sum.Key)
-            .ToDictionary(group => group.Key, group => group.MaxBy(sum => sum.Month)!.Name);
-        var current = Rank(sums.Where(sum => months.Contains(sum.Month))
+        var names = sums.GroupBy(sum => sum.Key).ToDictionary(group => group.Key, InsightNames.Latest);
+        var current = Rank(sums.Where(sum => period.Contains(sum.Month))
             .GroupBy(sum => sum.Key)
-            .Select(group => (group.Key, group.Sum(sum => sum.Turnover))), names);
+            .Select(group => (group.Key, group.Sum(sum => sum.Dollars))), names);
         var turnover = current.Sum(row => row.Turnover);
 
         IReadOnlyList<Ranked>? lastYear = null;
@@ -37,30 +33,30 @@ public static class AbcCalculator
             var baseMonths = period.BaseMonths.ToHashSet();
             lastYear = Rank(sums.Where(sum => baseMonths.Contains(sum.Month))
                 .GroupBy(sum => sum.Key)
-                .Select(group => (group.Key, group.Sum(sum => sum.Turnover * period.BaseFactor(sum.Month)))), names);
+                .Select(group => (group.Key, group.Sum(sum => period.ScaleBase(sum.Month, sum.Dollars)))), names);
         }
 
         var lastYearClass = lastYear?.ToDictionary(row => row.Key, row => row.Class) ?? [];
-        var words = SearchWords.Words(search);
         var chosen = current
-            .Where(row => @class is null || row.Class == @class)
-            .Where(row => Matches(names[row.Key], codes.GetValueOrDefault(row.Key), words))
+            .Where(row => query.Class is null || row.Class == query.Class)
+            .Where(row => InsightNames.Matches(query.Search, names[row.Key], codes.GetValueOrDefault(row.Key)))
             .ToList();
-        var items = chosen.Skip((page - 1) * pageSize).Take(pageSize)
+        var items = InsightPaging.Page(chosen, query.Page, query.PageSize)
             .Select(row => new AbcRowDto(row.Rank, row.Key, names[row.Key], codes.GetValueOrDefault(row.Key),
-                row.Class.ToString(), row.Turnover, Round(row.Share), Round(row.CumulativeShare),
+                row.Class.ToString(), row.Turnover, InsightPercent.Round(row.Share),
+                InsightPercent.Round(row.CumulativeShare),
                 lastYearClass.TryGetValue(row.Key, out var before) ? before.ToString() : null))
             .ToList();
 
-        return new AbcDto(period.Months[0], period.Months[^1],
-            subject == DeviationSubject.Buyers ? "buyers" : "products",
+        var buyers = query.Subject == DeviationSubject.Buyers;
+        return new AbcDto(period.From, period.To, buyers ? "buyers" : "products",
             period.HasLastYear, turnover, lastYear?.Sum(row => row.Turnover),
             Enum.GetValues<AbcClass>().Select(item => Summary(current, item, turnover)).ToList(),
             SampleRanks(current.Count, ParetoPoints)
-                .Select(rank => new AbcParetoPointDto(rank, Round(current[rank - 1].CumulativeShare)))
+                .Select(rank => new AbcParetoPointDto(rank, InsightPercent.Round(current[rank - 1].CumulativeShare)))
                 .ToList(),
-            subject == DeviationSubject.Buyers ? Concentration(current, lastYear, names, codes) : null,
-            items, page, pageSize, chosen.Count);
+            buyers ? Concentration(current, lastYear, names, codes) : null,
+            items, query.Page, query.PageSize, chosen.Count);
     }
 
     /// <summary>
@@ -106,28 +102,20 @@ public static class AbcCalculator
     {
         var turnover = rows.Where(row => row.Class == @class).Sum(row => row.Turnover);
         return new AbcClassDto(@class.ToString(), rows.Count(row => row.Class == @class), turnover,
-            total == 0m ? 0m : Round(turnover / total * 100m));
+            InsightPercent.Of(turnover, total));
     }
 
     private static AbcConcentrationDto Concentration(IReadOnlyList<Ranked> rows, IReadOnlyList<Ranked>? lastYear,
         IReadOnlyDictionary<string, string> names, IReadOnlyDictionary<string, string> codes)
     {
-        decimal ShareOf(IEnumerable<Ranked> part) => Round(part.Sum(row => row.Share));
+        decimal ShareOf(IEnumerable<Ranked> part) => InsightPercent.Round(part.Sum(row => row.Share));
         return new AbcConcentrationDto(
             ShareOf(rows.Take(Top)), ShareOf(rows.Skip(Top).Take(Next)), ShareOf(rows.Skip(Top + Next)),
             Math.Max(0, rows.Count - Top - Next),
             lastYear is null ? null : ShareOf(lastYear.Take(Top)),
             rows.Take(TopBuyers)
                 .Select(row => new AbcTopBuyerDto(row.Key, names[row.Key], codes.GetValueOrDefault(row.Key),
-                    row.Turnover, Round(row.Share)))
+                    row.Turnover, InsightPercent.Round(row.Share)))
                 .ToList());
     }
-
-    // TODO(merge): replace with the Insights/Shared names helper (I-3).
-    /// <summary>Every word of the search is in the name or in the code, case ignored.</summary>
-    private static bool Matches(string name, string? code, IReadOnlyList<string> words) =>
-        words.All(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)
-            || (code?.Contains(word, StringComparison.OrdinalIgnoreCase) ?? false));
-
-    private static decimal Round(decimal value) => Math.Round(value, 2);
 }

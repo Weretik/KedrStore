@@ -44,7 +44,7 @@ public static class YearOverYearCalculator
             .ToList();
 
         return new YearOverYearDto(period.ToDto(), subject, group,
-            new YearOverYearTurnoverDto(current, baseTotal, current - baseTotal, Percent(current - baseTotal, baseTotal)),
+            new YearOverYearTurnoverDto(current, baseTotal, current - baseTotal, InsightPercent.Change(current - baseTotal, baseTotal)),
             new YearOverYearSummaryDto(Summary(growth), Summary(decline), Summary(fresh)),
             growth.OrderByDescending(row => row.Difference).ThenBy(row => row.Name, StringComparer.Ordinal)
                 .Take(TopLimit).ToList(),
@@ -63,9 +63,6 @@ public static class YearOverYearCalculator
     private static YearOverYearGroupDto Summary(IReadOnlyList<YearOverYearRowDto> rows) =>
         new(rows.Count, rows.Sum(row => row.Difference));
 
-    private static decimal? Percent(decimal difference, decimal baseValue) =>
-        baseValue == 0m ? null : Math.Round(difference / baseValue * 100m, 1);
-
     private static YearOverYearRowDto Row(SalesPeriod period, string key, IReadOnlyList<KeyMonthSum> sums, string? code)
     {
         var months = period.Months.Zip(period.BaseMonths, (month, baseMonth) => new YearOverYearMonthDto(month,
@@ -75,6 +72,6 @@ public static class YearOverYearCalculator
         var baseValue = months.Sum(month => month.Base);
         var current = months.Sum(month => month.Current);
         return new YearOverYearRowDto(key, InsightNames.Latest(sums), code, baseValue, current, current - baseValue,
-            Percent(current - baseValue, baseValue), months);
+            InsightPercent.Change(current - baseValue, baseValue), months);
     }
 }

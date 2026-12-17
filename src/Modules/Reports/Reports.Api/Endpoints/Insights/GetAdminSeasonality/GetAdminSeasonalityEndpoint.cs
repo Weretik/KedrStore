@@ -1,4 +1,5 @@
 using Reports.Application.Features.Insights.Queries.GetSalesSeasonality;
+using Reports.Application.Features.Insights.Shared;
 
 namespace Reports.Api.Endpoints.Insights.GetAdminSeasonality;
 
@@ -16,6 +17,6 @@ internal static class GetAdminSeasonalityEndpoint
         [FromQuery] bool? onlySeasonal = null, [FromQuery] string? search = null, [FromQuery] int? page = null,
         [FromQuery] int? pageSize = null)
         => (await sender.Send(new GetSalesSeasonalityQuery(onlySeasonal ?? true, search, page ?? 1,
-                pageSize ?? GetSalesSeasonalityValidator.DefaultPageSize), cancellationToken))
+                pageSize ?? InsightPaging.DefaultPageSize), cancellationToken))
             .ToHttpResult(http);
 }

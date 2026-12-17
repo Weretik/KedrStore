@@ -17,19 +17,10 @@ public sealed class GetYearOverYearHandler(IReadReportsDbContext db)
         if (period is null)
             return Result<YearOverYearDto>.NotFound("За цей період ще нічого не завантажено.");
 
-        var months = period.Months.Concat(period.BaseMonths).ToArray();
-        var usd = CurrencyCode.Usd;
-        var lines = db.SalesLines.AsNoTracking().Where(line => line.Currency == usd && months.Contains(line.Month));
-        var buyers = query.Subject == DeviationSubject.Buyers;
-        var sums = await (buyers
-                ? lines.Select(line => new { line.Month, Key = line.BuyerKey, Name = line.BuyerName, line.Turnover })
-                : lines.Select(line => new { line.Month, Key = line.ProductKey, Name = line.ProductName, line.Turnover }))
-            .GroupBy(line => new { line.Month, line.Key })
-            .Select(group => new KeyMonthSum(group.Key.Month, group.Key.Key, group.Max(line => line.Name)!,
-                group.Sum(line => line.Turnover)))
-            .ToListAsync(cancellationToken);
-
-        var codes = await InsightNames.CodesAsync(db, buyers ? NameLinkKind.Buyer : NameLinkKind.Product,
+        var sums = await KeyMonthSum.LoadAsync(db, query.Subject, [.. period.Months, .. period.BaseMonths],
+            cancellationToken);
+        var codes = await InsightNames.CodesAsync(db,
+            query.Subject == DeviationSubject.Buyers ? NameLinkKind.Buyer : NameLinkKind.Product,
             sums.Select(sum => sum.Key).Distinct().ToList(), cancellationToken);
         return Result.Success(YearOverYearCalculator.Build(period, query, sums, codes));
     }

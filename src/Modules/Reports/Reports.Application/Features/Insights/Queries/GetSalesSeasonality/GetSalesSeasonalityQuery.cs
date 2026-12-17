@@ -1,3 +1,5 @@
+using Reports.Application.Features.Insights.Shared;
+
 namespace Reports.Application.Features.Insights.Queries.GetSalesSeasonality;
 
 /// <summary>
@@ -8,4 +10,4 @@ public sealed record GetSalesSeasonalityQuery(
     bool OnlySeasonal = true,
     string? Search = null,
     int Page = 1,
-    int PageSize = GetSalesSeasonalityValidator.DefaultPageSize) : IQuery<Result<SeasonalityDto>>;
+    int PageSize = InsightPaging.DefaultPageSize) : IQuery<Result<SeasonalityDto>>, IInsightPageQuery;

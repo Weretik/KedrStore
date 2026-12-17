@@ -35,7 +35,7 @@ public static class BuyerFlowCalculator
         var summary = new BuyerFlowSummaryDto(
             Summary(all, BuyerFlowGroup.New), Summary(all, BuyerFlowGroup.Returned), Summary(all, BuyerFlowGroup.Lost),
             new BuyerFlowGroupDto(regular.Count, regularTurnover,
-                periodTurnover == 0m ? 0m : Math.Round(regularTurnover / periodTurnover * 100m, 1)));
+                InsightPercent.Of(regularTurnover, periodTurnover)));
         var months = period.Months
             .Select(month => new BuyerFlowMonthDto(month,
                 all.Count(buyer => buyer.First == month),

@@ -1,5 +1,6 @@
 using Reports.Application.Features.Comparison;
 using Reports.Application.Features.Insights.Queries.GetSalesAbc;
+using Reports.Application.Features.Insights.Shared;
 using Reports.Domain.SalesMonths;
 
 namespace UnitTests.Reports.Application.Insights;
@@ -15,31 +16,28 @@ public sealed class AbcCalculatorTests
     private static ReportPeriod Whole(DateOnly month) =>
         ReportPeriod.Create(month, month.AddMonths(1).AddDays(-1)).Value;
 
-    private static AbcPeriod Period(params ReportPeriod[] stored) => AbcPeriod.Pick(Oct, Nov, stored)!;
+    private static SalesPeriod Period(params ReportPeriod[] stored) => SalesPeriod.Create(Oct, Nov, stored)!;
 
-    private static AbcDto Build(AbcPeriod period, IReadOnlyList<AbcSum> sums,
+    private static AbcDto Build(SalesPeriod period, IReadOnlyList<KeyMonthSum> sums,
         DeviationSubject subject = DeviationSubject.Products, AbcClass? @class = null, string? search = null,
         int page = 1, int pageSize = 50) =>
-        AbcCalculator.Build(period, subject, @class, search, page, pageSize, sums, Codes);
+        AbcCalculator.Build(period, new GetSalesAbcQuery(period.From, period.To, subject, @class, search, page, pageSize),
+            sums, Codes);
 
     [Fact]
-    public void Period_IsWholeMonths_AndNullWhenNoneIsStored()
+    public void Period_IsTheSharedSalesPeriod_AndNullWhenNoneIsStored()
     {
-        Assert.Equal(2, AbcPeriod.MonthCount(new DateOnly(2026, 10, 31), new DateOnly(2026, 11, 2)));
-        Assert.Equal(24, AbcPeriod.MonthCount(new DateOnly(2025, 1, 15), new DateOnly(2026, 12, 1)));
-        Assert.Null(AbcPeriod.Pick(Oct, Nov, [Whole(LastNov)]));
+        Assert.Null(SalesPeriod.Create(Oct, Nov, [Whole(LastNov)]));
 
-        var period = AbcPeriod.Pick(new DateOnly(2026, 10, 20), new DateOnly(2026, 11, 3), [Whole(Nov), Whole(LastOct)])!;
-        Assert.Equal([Oct, Nov], period.Months);
-        Assert.Equal([LastOct, LastNov], period.BaseMonths);
-        Assert.True(period.HasLastYear);
-        Assert.False(Period(Whole(Nov)).HasLastYear);
+        var abc = Build(Period(Whole(Nov), Whole(LastOct)), [new(Nov, "a", "A", 10m)]);
+        Assert.Equal((Oct, Nov, true), (abc.From, abc.To, abc.HasLastYear));
+        Assert.False(Build(Period(Whole(Nov)), [new(Nov, "a", "A", 10m)]).HasLastYear);
     }
 
     [Fact]
     public void Classes_AreA_Below80Percent_B_Below95_AndC_TheRest()
     {
-        AbcSum[] sums =
+        KeyMonthSum[] sums =
         [
             new(Oct, "a", "A", 30m), new(Nov, "a", "A", 20m), new(Nov, "b", "B", 30m), new(Nov, "c", "C", 10m),
             new(Nov, "d", "D", 6m), new(Nov, "e", "E", 4m), new(Nov, "zero", "Нуль", 0m),
@@ -63,7 +61,7 @@ public sealed class AbcCalculatorTests
     [Fact]
     public void ClassFilter_SearchAndPaging_ChooseTheRows_TheSummaryStaysWhole()
     {
-        AbcSum[] sums =
+        KeyMonthSum[] sums =
         [
             new(Nov, "a", "Замок KOS 50", 50m), new(Nov, "b", "Циліндр ZINK", 30m), new(Nov, "c", "Ручка", 10m),
             new(Nov, "d", "Замок висячий", 6m), new(Nov, "e", "Петля", 4m),
@@ -103,7 +101,7 @@ public sealed class AbcCalculatorTests
     [Fact]
     public void LastYearClass_IsTheClassOverTheSameMonthsAYearEarlier()
     {
-        AbcSum[] sums =
+        KeyMonthSum[] sums =
         [
             new(Nov, "a", "A", 50m), new(Nov, "b", "B", 50m), new(Nov, "new", "Новий", 1m),
             new(LastNov, "a", "A", 4m), new(LastNov, "b", "B", 96m),
@@ -128,9 +126,8 @@ public sealed class AbcCalculatorTests
     public void RunningMonth_ScalesItsMonthOfLastYear_ToTheSameShareOfDays()
     {
         var running = ReportPeriod.Create(Nov, new DateOnly(2026, 11, 15)).Value;
-        var period = AbcPeriod.Pick(Nov, Nov, [running, Whole(LastNov)])!;
+        var period = SalesPeriod.Create(Nov, Nov, [running, Whole(LastNov)])!;
 
-        Assert.Equal(0.5m, period.BaseFactor(LastNov));
         var abc = Build(period, [new(Nov, "a", "A", 10m), new(LastNov, "a", "A", 300m)]);
         Assert.Equal(150m, abc.LastYearTurnover);
     }
@@ -140,18 +137,18 @@ public sealed class AbcCalculatorTests
     {
         // 60 buyers: ten of 10, forty of 1, ten of 0.5: 100 + 40 + 5 = 145.
         var sums = Enumerable.Range(1, 60)
-            .Select(index => new AbcSum(Nov, $"b{index:00}", $"Покупець {index:00}",
+            .Select(index => new KeyMonthSum(Nov, $"b{index:00}", $"Покупець {index:00}",
                 index <= 10 ? 10m : index <= 50 ? 1m : 0.5m))
-            .Append(new AbcSum(LastNov, "b01", "Покупець 01", 100m))
-            .Append(new AbcSum(LastNov, "b99", "Покупець 99", 100m))
+            .Append(new KeyMonthSum(LastNov, "b01", "Покупець 01", 100m))
+            .Append(new KeyMonthSum(LastNov, "b99", "Покупець 99", 100m))
             .ToList();
 
         var abc = Build(Period(Whole(Nov), Whole(LastNov)), sums, DeviationSubject.Buyers);
 
         var concentration = abc.Concentration!;
-        Assert.Equal(68.97m, concentration.Top10Share);
-        Assert.Equal(27.59m, concentration.Next40Share);
-        Assert.Equal(3.45m, concentration.RestShare);
+        Assert.Equal(69.0m, concentration.Top10Share);
+        Assert.Equal(27.6m, concentration.Next40Share);
+        Assert.Equal(3.4m, concentration.RestShare);
         Assert.Equal(10, concentration.RestCount);
         Assert.Equal(100m, concentration.LastYearTop10Share);
         Assert.Equal(5, concentration.TopBuyers.Count);

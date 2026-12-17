@@ -1,7 +1,7 @@
 namespace Reports.Application.Features.Insights.Queries.GetSalesAbc;
 
 /// <summary>
-/// Spec reports/002 R-19 in dollars only. Shares are percents of the period's turnover. <c>Subject</c> is «products» or
+/// Spec reports/002 R-19 in dollars only. Shares are percents (0–100, one decimal) of the period's turnover. <c>Subject</c> is «products» or
 /// «buyers»; <c>Concentration</c> is given for buyers only. The page holds the rows of the chosen class that match the
 /// search; the classes and the pareto curve are always over every row.
 /// </summary>

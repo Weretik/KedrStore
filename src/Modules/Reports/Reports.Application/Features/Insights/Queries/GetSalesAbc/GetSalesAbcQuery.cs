@@ -1,4 +1,5 @@
 using Reports.Application.Features.Comparison;
+using Reports.Application.Features.Insights.Shared;
 
 namespace Reports.Application.Features.Insights.Queries.GetSalesAbc;
 
@@ -14,7 +15,8 @@ public sealed record GetSalesAbcQuery(
     AbcClass? Class = null,
     string? Search = null,
     int Page = 1,
-    int PageSize = GetSalesAbcValidator.DefaultPageSize) : IQuery<Result<AbcDto>>;
+    int PageSize = InsightPaging.DefaultPageSize)
+    : IQuery<Result<AbcDto>>, IInsightPeriodQuery, IInsightPageQuery;
 
 /// <summary>A: the rows that make the first 80 % of the turnover; B: up to 95 %; C: the rest.</summary>
 public enum AbcClass
