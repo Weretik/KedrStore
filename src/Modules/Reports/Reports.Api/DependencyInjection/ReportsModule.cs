@@ -7,6 +7,7 @@ using Reports.Api.Endpoints.NameLinks;
 using Reports.Api.Endpoints.Overview;
 using Reports.Api.Endpoints.SalesMonths;
 using Reports.Api.Endpoints.SalesUploads;
+using Reports.Api.Endpoints.StockAnalysis;
 using Reports.Api.Endpoints.StockData;
 using Reports.Application;
 using Reports.Infrastructure.DependencyInjection;
@@ -33,6 +34,7 @@ public static class ReportsModule
         endpoints.MapInsightsEndpoints();
         endpoints.MapNameLinksEndpoints();
         endpoints.MapStockDataEndpoints();
+        endpoints.MapStockAnalysisEndpoints();
         return endpoints;
     }
 }
