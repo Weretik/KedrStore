@@ -62,4 +62,4 @@ Run a general module, application, or repository test suite, full `restore` and 
 
 ## Agent hooks
 
-The guard hook `.claude/hooks/guard.mjs` (it blocks secret files, force pushes, pushes to the default branch, production migrations and recursive deletes outside build output) has its own tests in `.claude/hooks/guard.test.mjs`. CI runs them with `node --test .claude/hooks/guard.test.mjs`; a change to the hook changes its tests in the same pull request.
+Agent hooks (the guard for secrets and dangerous commands, the commit message check, formatting, a build or typecheck before Claude finishes, protection of generated files, questions before heavy commands, and the documentation map check) ship in the owner's Claude Code plugins `git-workflow`, `dotnet-backend` and `project-docs` (marketplace `weretik-dev`, repository Weretik/obsidian, folder `Hooks/`), with their tests there. This repository keeps only `.claude/hooks/session-start.sh`, which prepares a cloud session, and the matching `enabledPlugins` in `.claude/settings.json`.
