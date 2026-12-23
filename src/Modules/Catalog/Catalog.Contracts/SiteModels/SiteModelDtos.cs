@@ -44,12 +44,13 @@ public sealed record SiteModelProductDto(
 
 /// <summary>
 /// Description and SEO texts of a model in one language (<c>uk</c> or <c>ru</c>); <c>Version</c> (0 until first saved)
-/// goes back with the next save.
+/// goes back with the next save. <c>Description</c> is the plain text of <c>DescriptionHtml</c>.
 /// </summary>
 public sealed record SiteModelTextDto(
     string Language,
     string ShortDescription,
     string Description,
+    string DescriptionHtml,
     string SeoTitle,
     string SeoDescription,
     uint Version);

@@ -23,10 +23,14 @@ public sealed record PublicSiteModelDto(
 
 public sealed record PublicSiteModelCategoryDto(int Id, string Slug, string Name);
 
-/// <summary>Texts of the language; an empty Russian text falls back to the Ukrainian one. Empty when not written.</summary>
+/// <summary>
+/// Texts of the language; an empty Russian text falls back to the Ukrainian one. Empty when not written.
+/// <c>DescriptionHtml</c> is sanitized; <c>Description</c> is its plain text.
+/// </summary>
 public sealed record PublicSiteModelTextDto(
     string ShortDescription,
     string Description,
+    string DescriptionHtml,
     string SeoTitle,
     string SeoDescription);
 

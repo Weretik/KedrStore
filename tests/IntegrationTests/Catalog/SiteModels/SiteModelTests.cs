@@ -1,3 +1,4 @@
+using IntegrationTests.Catalog.ProductMedia;
 using IntegrationTests.Platform.Caching;
 using BuildingBlocks.Domain.Identifiers;
 using System.Security.Claims;
@@ -24,6 +25,7 @@ using global::Catalog.Domain.Attributes;
 using global::Catalog.Domain.Categories;
 using global::Catalog.Domain.Categories.Content;
 using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.Groups.Texts;
 using global::Catalog.Domain.PriceTypes;
 using global::Catalog.Domain.Products;
 using global::Catalog.Domain.Products.Media;
@@ -148,7 +150,7 @@ public sealed class SiteModelTests
         public SetSiteModelAxesHandler SetAxes => new(db, new TestRepository<ProductGroup>(db), Reader);
 
         public SetSiteModelTextHandler SetText => new(db, new TestRepository<ProductGroupText>(db), Reader,
-            TimeProvider.System);
+            new SiteModelDescriptionCleaner(new FakeProductMediaLibrary()), TimeProvider.System);
 
         public FillSiteModelFromNamesHandler Fill => new(db, new TestRepository<ProductAttributeValue>(db),
             State, Changes, Reader, TimeProvider.System, new global::Catalog.Infrastructure.Persistence.CatalogTransaction(db));

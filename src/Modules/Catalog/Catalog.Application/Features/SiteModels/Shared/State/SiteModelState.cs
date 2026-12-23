@@ -1,6 +1,7 @@
 using Catalog.Application.Features.Attributes.Shared.Import;
 using Catalog.Contracts.SiteModels;
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 using Catalog.Domain.Attributes;
 using Catalog.Domain.Attributes.ValueObjects;
 using Catalog.Domain.Attributes.Enums;

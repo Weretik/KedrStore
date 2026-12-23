@@ -4677,7 +4677,7 @@
           "AdminSiteModels"
         ],
         "summary": "Save the model's texts in one language",
-        "description": "All four texts are replaced; a missing or blank text is stored empty.",
+        "description": "All four texts are replaced; a missing or blank text is stored empty. DescriptionHtml keeps paragraphs, headings, lists, links and pictures of the media library.",
         "operationId": "setAdminSiteModelText",
         "parameters": [
           {
@@ -22728,6 +22728,7 @@
         "required": [
           "shortDescription",
           "description",
+          "descriptionHtml",
           "seoTitle",
           "seoDescription"
         ],
@@ -22737,6 +22738,9 @@
             "type": "string"
           },
           "description": {
+            "type": "string"
+          },
+          "descriptionHtml": {
             "type": "string"
           },
           "seoTitle": {
@@ -24764,6 +24768,12 @@
               "string"
             ]
           },
+          "descriptionHtml": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "seoTitle": {
             "type": [
               "null",
@@ -25271,6 +25281,7 @@
           "language",
           "shortDescription",
           "description",
+          "descriptionHtml",
           "seoTitle",
           "seoDescription",
           "version"
@@ -25284,6 +25295,9 @@
             "type": "string"
           },
           "description": {
+            "type": "string"
+          },
+          "descriptionHtml": {
             "type": "string"
           },
           "seoTitle": {

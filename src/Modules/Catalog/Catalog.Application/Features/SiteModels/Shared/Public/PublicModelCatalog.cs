@@ -144,7 +144,7 @@ public sealed class PublicModelCatalog
     public PublicSiteModelTextDto TextsOf(PublicModelFacts model, string language)
     {
         if (model.ModelId is not { } modelId)
-            return new PublicSiteModelTextDto(string.Empty, string.Empty, string.Empty, string.Empty);
+            return new PublicSiteModelTextDto(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty);
 
         var texts = Texts[modelId].ToList();
         var uk = texts.FirstOrDefault(text => text.Language == "uk");
@@ -153,7 +153,7 @@ public sealed class PublicModelCatalog
             => own is not null && field(own).Length > 0 ? field(own) : uk is not null ? field(uk) : string.Empty;
 
         return new PublicSiteModelTextDto(Pick(text => text.ShortDescription), Pick(text => text.Description),
-            Pick(text => text.SeoTitle), Pick(text => text.SeoDescription));
+            Pick(text => text.DescriptionHtml), Pick(text => text.SeoTitle), Pick(text => text.SeoDescription));
     }
 
     /// <summary>An accepted model has one name; a product of its own shows the product name of the language.</summary>

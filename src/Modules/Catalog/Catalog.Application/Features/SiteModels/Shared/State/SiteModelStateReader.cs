@@ -4,6 +4,7 @@ using Catalog.Domain.Attributes;
 using Catalog.Domain.Attributes.ValueObjects;
 using Catalog.Domain.Attributes.Enums;
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 
 namespace Catalog.Application.Features.SiteModels.Shared.State;
 
@@ -91,7 +92,8 @@ public sealed class SiteModelStateReader(IReadCatalogDbContext db, IReadCache ca
                 .Where(text => modelIds == null || modelIds.Contains(text.GroupId))
                 .ToListAsync(cancellationToken))
             .Select(text => new SiteModelSnapshot.TextRow(text.GroupId.Value, text.Language, text.ShortDescription,
-                text.Description, text.SeoTitle, text.SeoDescription, text.Version, text.IsComplete))
+                text.Description, text.DescriptionHtml, text.SeoTitle, text.SeoDescription, text.Version,
+                text.IsComplete))
             .ToList();
         var values = (await db.ProductAttributeValues.AsNoTracking()
                 .Where(value => value.IsConfirmed && (value.ValueId != null || value.NumberValue != null))

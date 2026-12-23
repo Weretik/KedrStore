@@ -52,11 +52,13 @@ public sealed record AddSiteModelProductsRequest
 /// <summary>
 /// All four texts of one language; a missing or blank text is stored empty. <c>Version</c> is the one the form read:
 /// when the texts changed since, the save answers 409; without it the save is not checked.
+/// <c>DescriptionHtml</c> is the formatted description; the plain <c>Description</c> is read only without it.
 /// </summary>
 public sealed record SetSiteModelTextRequest
 {
     public string? ShortDescription { get; init; }
     public string? Description { get; init; }
+    public string? DescriptionHtml { get; init; }
     public string? SeoTitle { get; init; }
     public string? SeoDescription { get; init; }
     public uint? Version { get; init; }

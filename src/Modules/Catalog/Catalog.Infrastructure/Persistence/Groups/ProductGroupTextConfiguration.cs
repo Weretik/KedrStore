@@ -1,4 +1,5 @@
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 
 namespace Catalog.Infrastructure.Persistence.Groups;
 
@@ -13,7 +14,8 @@ public sealed class ProductGroupTextConfiguration : IEntityTypeConfiguration<Pro
         builder.Property(x => x.GroupId).HasConversion(ProductGroupConfiguration.GroupIdConvert);
         builder.Property(x => x.Language).HasMaxLength(2);
         builder.Property(x => x.ShortDescription).HasMaxLength(ProductGroupText.ShortDescriptionMaxLength).IsRequired();
-        builder.Property(x => x.Description).HasMaxLength(ProductGroupText.DescriptionMaxLength).IsRequired();
+        builder.Property(x => x.Description).HasMaxLength(ProductGroupDescription.MaxLength).IsRequired();
+        builder.Property(x => x.DescriptionHtml).HasMaxLength(ProductGroupDescription.MaxLength).IsRequired();
         builder.Property(x => x.SeoTitle).HasMaxLength(ProductGroupText.SeoTitleMaxLength).IsRequired();
         builder.Property(x => x.SeoDescription).HasMaxLength(ProductGroupText.SeoDescriptionMaxLength).IsRequired();
 

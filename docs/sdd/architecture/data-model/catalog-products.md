@@ -19,7 +19,7 @@
 | `CatalogProductAttributeReviews` | `ProductId` | Recognition state: `BaseName`, `State` (0 clear, 1 needs review, 2 accepted), `Reasons` (jsonb list of code and text), `AcceptedBy`, `AcceptedAt`. |
 | `CatalogProductGroups` | `Id` (identity) | Site model (variant group): `CategoryId` (FK), `Name`, `GroupKey` (normalized base name, unique per category; empty for a model a person created or accepted), `Slug` (unique; history in slug history as type 3), `MainProductId` (FK, set null), `IsMainManual`, `IsCreatedManually`, `Status` (0 proposed, 1 accepted), `AcceptedAt`, `AcceptedBy`. |
 | `CatalogProductGroupAxes` | `GroupId`, `AttributeId` | Model axis (switcher): `GroupId` (FK, cascade), `AttributeId` (FK to `CatalogAttributes`, restrict), `Position`. |
-| `CatalogProductGroupTexts` | `GroupId`, `Language` | Model texts per language (`uk`, `ru`): `ShortDescription`, `Description`, `SeoTitle`, `SeoDescription`, `UpdatedAt`. |
+| `CatalogProductGroupTexts` | `GroupId`, `Language` | Model texts per language (`uk`, `ru`): `ShortDescription`, `DescriptionHtml` (sanitized) with its plain text `Description` (≤ 20000 each), `SeoTitle`, `SeoDescription`, `UpdatedAt`. |
 | `CatalogProductGroupMembers` | `ProductId` | Group of a product (at most one): `GroupId` (FK, cascade; empty for a product kept out of groups), `IsPinned` (a person set it; automation leaves it). |
 
 ```mermaid

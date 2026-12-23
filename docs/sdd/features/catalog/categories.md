@@ -52,7 +52,7 @@ src/
     │   └── SlugHistoryEntry.cs  # former slugs
     └── Catalog.Infrastructure/
         ├── Configurations/  # CategoryContent, SlugHistoryEntry, ProductCategory mappings
-        └── Content/HtmlSanitizerService.cs  # allow-list sanitizer
+        └── Integrations/Html/HtmlSanitizerService.cs  # allow-list sanitizer; HtmlSanitizerFactory is shared with model descriptions
 ```
 
 ## Structure diagram
