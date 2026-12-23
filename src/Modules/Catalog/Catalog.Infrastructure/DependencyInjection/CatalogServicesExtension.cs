@@ -30,6 +30,7 @@ public static class CatalogServicesExtension
         services.AddScoped<SiteModelDescriptionPictures>();
         services.AddScoped<IMediaFileChangeListener, SiteModelMediaFileChangeListener>();
         services.AddSingleton<IRetailPriceSheetReader, ClosedXmlRetailPriceSheetReader>();
+        services.AddSingleton<IProductExportWriter, ClosedXmlProductExportWriter>();
         services.AddCatalogContracts();
         services.AddProductMediaServices();
 
