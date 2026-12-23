@@ -4,6 +4,7 @@ using Identity.Contracts.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 
+using Catalog.Api.Endpoints.Products.ExportAdminProducts;
 using Catalog.Api.Endpoints.Products.GetAdminProducts;
 
 using Catalog.Api.Endpoints.Products.GetProducts;
@@ -29,6 +30,7 @@ public static class ProductsEndpoints
             .RequirePermission(PermissionCodes.Sections.CatalogProducts, PermissionCodes.Sections.CatalogShowcase, PermissionCodes.Sections.CatalogCategories);
         GetAdminProductsEndpoint.Map(adminProducts);
         GetAllAdminProductsEndpoint.Map(adminProducts);
+        ExportAdminProductsEndpoint.Map(adminProducts);
         GetAdminProductBySlugEndpoint.Map(adminProducts);
         ChangeAdminProductSlugEndpoint.Map(adminProducts);
         GetAdminProductMediaEndpoint.Map(adminProducts);
