@@ -1,5 +1,6 @@
 ﻿using Catalog.Domain.Attributes;
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 using Catalog.Domain.Attributes.Aliases;
 using Catalog.Domain.Groups.Members;
 using Catalog.Domain.Attributes.ProductValues;

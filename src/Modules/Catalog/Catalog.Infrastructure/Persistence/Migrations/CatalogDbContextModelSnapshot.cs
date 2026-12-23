@@ -18,7 +18,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("catalog")
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "ltree");
@@ -748,7 +748,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.ToTable("CatalogProductGroups", "catalog");
                 });
 
-            modelBuilder.Entity("Catalog.Domain.Groups.ProductGroupText", b =>
+            modelBuilder.Entity("Catalog.Domain.Groups.Texts.ProductGroupText", b =>
                 {
                     b.Property<int>("GroupId")
                         .HasColumnType("integer");
@@ -759,8 +759,13 @@ namespace Catalog.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(8000)
-                        .HasColumnType("character varying(8000)");
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
+
+                    b.Property<string>("DescriptionHtml")
+                        .IsRequired()
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
 
                     b.Property<string>("SeoDescription")
                         .IsRequired()
@@ -1255,7 +1260,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
-            modelBuilder.Entity("Catalog.Domain.Groups.ProductGroupText", b =>
+            modelBuilder.Entity("Catalog.Domain.Groups.Texts.ProductGroupText", b =>
                 {
                     b.HasOne("Catalog.Domain.Groups.ProductGroup", null)
                         .WithMany()

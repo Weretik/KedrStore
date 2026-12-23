@@ -9,6 +9,7 @@ using Catalog.Domain.Products.Prices;
 using Catalog.Domain.Slugs;
 using Catalog.Domain.Attributes;
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 using Catalog.Domain.Attributes.ProductValues;
 using Catalog.Domain.Groups.Members;
 using Catalog.Domain.Attributes.Aliases;

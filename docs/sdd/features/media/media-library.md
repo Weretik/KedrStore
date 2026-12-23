@@ -67,4 +67,4 @@ Tables `media."MediaFolders"` and `media."MediaFiles"`; see the [database map](.
 - [Specification](../../specs/media/001-media-library/README.md)
 - [Contract](../../contracts/openapi.json)
 - [CDN sync runbook](../../operations/jobs/media-cdn-sync-runbook.md)
-- Used by [product photos and schemes](../catalog/product-media.md) through `Media.Contracts` (`IMediaFileDirectory`, `IMediaFileChangeListener`); replace and delete call the listeners after the save.
+- Used by [product photos and schemes](../catalog/product-media.md) through `Media.Contracts` (`IMediaFileDirectory`, `IMediaFileChangeListener`); replace and delete call the listeners after the save. Pictures inside [model descriptions](../catalog/public-site-models.md) follow the same listener contract.

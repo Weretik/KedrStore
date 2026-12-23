@@ -2,6 +2,7 @@ using Catalog.Domain.Attributes;
 using Catalog.Domain.Attributes.Enums;
 using Catalog.Domain.Attributes.ValueObjects;
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 
 namespace Catalog.Application.Features.SiteModels.Shared.State;
 
@@ -28,6 +29,7 @@ public sealed record SiteModelTextFacts(
     string Language,
     string ShortDescription,
     string Description,
+    string DescriptionHtml,
     string SeoTitle,
     string SeoDescription,
     uint Version,

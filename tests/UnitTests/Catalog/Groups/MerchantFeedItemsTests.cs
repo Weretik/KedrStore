@@ -70,8 +70,8 @@ public sealed class MerchantFeedItemsTests
     {
         var catalog = Catalog(texts:
         [
-            new PublicModelTextFacts(ModelId, "uk", "Короткий опис", "Повний опис", "", ""),
-            new PublicModelTextFacts(ModelId, "ru", "", "", "", "")
+            new PublicModelTextFacts(ModelId, "uk", "Короткий опис", "Повний опис", "<p>Повний опис</p>", "", ""),
+            new PublicModelTextFacts(ModelId, "ru", "", "", "", "", "")
         ]);
 
         Assert.Equal("Короткий опис", MerchantFeedItems.Build(catalog, "ru").First(item => item.Id == 101).Description);
@@ -136,7 +136,7 @@ public sealed class MerchantFeedItemsTests
                 [Closed] = new(Closed, Root, "vyvedeni", "Виведені", "Выведенные", IsClosedFromSearch: true)
             },
             CategoryFilters = Array.Empty<PublicCategoryFilterFacts>().ToLookup(filter => filter.CategoryId),
-            Texts = (texts ?? [new PublicModelTextFacts(ModelId, "uk", "Короткий опис", "Повний опис", "", "Опис для пошуку")])
+            Texts = (texts ?? [new PublicModelTextFacts(ModelId, "uk", "Короткий опис", "Повний опис", "<p>Повний опис</p>", "", "Опис для пошуку")])
                 .ToLookup(text => text.ModelId)
         };
     }

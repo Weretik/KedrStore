@@ -21,6 +21,7 @@ using global::Catalog.Domain.Attributes;
 using global::Catalog.Domain.Categories;
 using global::Catalog.Domain.Categories.Content;
 using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.Groups.Texts;
 using global::Catalog.Domain.PriceTypes;
 using global::Catalog.Domain.Products;
 using global::Catalog.Domain.Products.Media;
@@ -124,10 +125,11 @@ public sealed class PublicSiteModelTests
                 CancellationToken.None);
         Assert.True(accepted.IsSuccess);
         await new SetSiteModelTextHandler(db, new TestRepository<ProductGroupText>(db), new SiteModelReader(state),
-                TimeProvider.System)
+                new SiteModelDescriptionCleaner(new FakeProductMediaLibrary()), TimeProvider.System)
             .Handle(new SetSiteModelTextCommand(hinges.Value, "uk", new SetSiteModelTextRequest
             {
-                ShortDescription = "Завіса для дверей", SeoTitle = "Завіса KEDR"
+                ShortDescription = "Завіса для дверей", SeoTitle = "Завіса KEDR",
+                DescriptionHtml = "<h2>Переваги</h2><p>Тиха робота</p>"
             }), CancellationToken.None);
         db.ChangeTracker.Clear();
         return db;
@@ -242,6 +244,8 @@ public sealed class PublicSiteModelTests
         Assert.Equal(("Завіса", true, "katehoriia-11"), (page.Name, page.IsAccepted, page.Category.Slug));
         Assert.Equal(["katehoriia-10", "katehoriia-11"], page.Breadcrumbs.Select(item => item.Slug));
         Assert.Equal(("Завіса для дверей", "Завіса KEDR"), (page.Texts.ShortDescription, page.Texts.SeoTitle));
+        Assert.Equal(("<h2>Переваги</h2><p>Тиха робота</p>", "Переваги\n\nТиха робота"),
+            (page.Texts.DescriptionHtml, page.Texts.Description));
         var axis = Assert.Single(page.Axes);
         Assert.Equal((side.Attribute, "button"), (axis.Slug, axis.Display));
         Assert.Equal([side.Left, side.Right], axis.Values.Select(value => value.Key));

@@ -83,12 +83,13 @@ public sealed record PublicCategoryFacts(
 /// <summary>An attribute a category offers as a filter, in its order.</summary>
 public sealed record PublicCategoryFilterFacts(ProductCategoryId CategoryId, AttributeId AttributeId, int SortOrder);
 
-/// <summary>The four model texts of one language.</summary>
+/// <summary>The model texts of one language.</summary>
 public sealed record PublicModelTextFacts(
     ProductGroupId ModelId,
     string Language,
     string ShortDescription,
     string Description,
+    string DescriptionHtml,
     string SeoTitle,
     string SeoDescription,
     DateTimeOffset? UpdatedAt = null);

@@ -39,7 +39,7 @@ Models and attributes are a layer for the site only. The 1C products, their name
 - **R-04.** A person creates a model in a final category (a category without children) with a name and products; it is accepted at once. Adding a product to a model checks the category and that the product is not in another accepted model (a proposed one gives it up). Removing a product pins it out of models.
 - **R-05.** A model's axes are an ordered list of shared attributes (M-06). A proposed model without saved axes offers the attributes among color, size, and side whose confirmed values differ between its products; accepting saves the offered axes when none are saved.
 - **R-06.** «Заповнити з назв» copies, for each product of the model and each axis without a value a person set, the confirmed automatic value the recognizer stored, as a manual value (spec 006 R-13). The person's click is the confirmation; codes nobody decoded or confirmed stay empty (spec 006 D-03).
-- **R-07.** Model texts are stored per language (`uk`, `ru`): short description (≤ 500), full description (≤ 8000), SEO title (≤ 120), SEO description (≤ 320). Empty strings are stored as empty values.
+- **R-07.** Model texts are stored per language (`uk`, `ru`): short description (≤ 500), full description, SEO title (≤ 120), SEO description (≤ 320). Empty strings are stored as empty values. The full description is formatted (owner, 2026-12-23): sanitized HTML (`DescriptionHtml`, ≤ 20000) with the category text tags (paragraphs, line breaks, bold, italic, H2, H3, lists, links) plus pictures of the media library (`img` with `data-media-file-id`; the backend writes `src` from the library and removes a picture without a library file; a replaced or deleted library file is updated or removed in every description), and its plain text (`Description`) made on each save for the meta description and the Merchant feed. Texts typed before that became paragraphs by the migration; a request without `descriptionHtml` still takes the plain `description`.
 - **R-08.** Health of the site, counted only for on-site, not deleted products:
   - `no_model` — in no model at all, proposed or accepted (hard error, M-04; stage 4c: a product of a proposed model waits for review and is counted in `proposed_waiting`);
   - `no_attributes` — in a model, but without a confirmed attribute value;
@@ -69,7 +69,7 @@ Migration `CatalogSiteModels`:
 | --- | --- |
 | `CatalogProductGroups` | `Status` (int, not null, default 0 = proposed; 1 = accepted, set for `IsCreatedManually`), `AcceptedAt` (timestamptz null), `AcceptedBy` (varchar 256 null) |
 | `CatalogProductGroupAxes` (new) | `GroupId` (FK cascade), `AttributeId` (FK restrict to `CatalogAttributes`), `Position`; key (`GroupId`, `AttributeId`) |
-| `CatalogProductGroupTexts` (new) | `GroupId` (FK cascade), `Language` (varchar 2), `ShortDescription`, `Description`, `SeoTitle`, `SeoDescription`, `UpdatedAt`; key (`GroupId`, `Language`) |
+| `CatalogProductGroupTexts` (new) | `GroupId` (FK cascade), `Language` (varchar 2), `ShortDescription`, `Description`, `DescriptionHtml` (added 2026-12-23), `SeoTitle`, `SeoDescription`, `UpdatedAt`; key (`GroupId`, `Language`) |
 
 Rollback: the migration's `Down` drops the two tables and the three columns; nothing else reads them before stage 4.
 

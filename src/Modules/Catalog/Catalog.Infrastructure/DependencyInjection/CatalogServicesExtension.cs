@@ -12,6 +12,7 @@ using Catalog.Infrastructure.Contracts.Reference;
 using Catalog.Application.Abstractions.Media;
 using Catalog.Application.Features.ProductMedia.Shared;
 using Catalog.Application.Features.ProductMedia.Jobs;
+using Catalog.Application.Features.SiteModels.Shared;
 using Catalog.Infrastructure.Adapters.Media;
 using Media.Contracts.Files;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -25,6 +26,9 @@ public static class CatalogServicesExtension
     {
         services.AddScoped<ICatalogProductListReader, CatalogProductListReader>();
         services.AddSingleton<IHtmlSanitizerService, HtmlSanitizerService>();
+        services.AddScoped<ISiteModelDescriptionCleaner, SiteModelDescriptionCleaner>();
+        services.AddScoped<SiteModelDescriptionPictures>();
+        services.AddScoped<IMediaFileChangeListener, SiteModelMediaFileChangeListener>();
         services.AddSingleton<IRetailPriceSheetReader, ClosedXmlRetailPriceSheetReader>();
         services.AddSingleton<IProductExportWriter, ClosedXmlProductExportWriter>();
         services.AddCatalogContracts();

@@ -1,6 +1,7 @@
 using BuildingBlocks.Domain.Identifiers;
 using UnitTests.BuildingBlocks.Results;
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 using Catalog.Domain.Attributes;
 using Catalog.Domain.Groups;
 using Catalog.Domain.Products.Media;
@@ -61,12 +62,26 @@ public sealed class SiteModelDomainTests
         var text = ProductGroupText.Create(ProductGroupId.Create(1), "uk", Now);
         Assert.False(text.IsComplete);
 
-        Assert.True(text.Update("  Ручка ", null, "", "Опис для пошуку", Now).Value);
+        Assert.True(text.Update("  Ручка ", ProductGroupDescription.Empty, "", "Опис для пошуку", Now).Value);
         Assert.Equal(("Ручка", string.Empty), (text.ShortDescription, text.Description));
         Assert.True(text.IsComplete);
-        Assert.False(text.Update("Ручка", " ", null, "Опис для пошуку", Now).Value);
+        Assert.False(text.Update("Ручка", ProductGroupDescription.Create(" ", null).Value, null, "Опис для пошуку", Now)
+            .Value);
 
-        DomainAssert.Fails(text.Update(new string('x', 501), null, null, null, Now));
+        DomainAssert.Fails(text.Update(new string('x', 501), ProductGroupDescription.Empty, null, null, Now));
         Assert.Throws<ArgumentOutOfRangeException>(() => ProductGroupText.Create(ProductGroupId.Create(1), "en", Now));
+    }
+
+    [Fact]
+    public void Description_KeepsHtmlWithItsPlainText_AndChangesWhenOnlyTheFormattingDoes()
+    {
+        var text = ProductGroupText.Create(ProductGroupId.Create(1), "uk", Now);
+        Assert.True(text.Update(null, ProductGroupDescription.Create("<p>Ручка</p>", "Ручка").Value, null, null, Now).Value);
+        Assert.Equal(("<p>Ручка</p>", "Ручка"), (text.DescriptionHtml, text.Description));
+
+        Assert.True(text.Update(null, ProductGroupDescription.Create("<h2>Ручка</h2>", "Ручка").Value, null, null, Now)
+            .Value);
+        Assert.Equal("<h2>Ручка</h2>", text.DescriptionHtml);
+        DomainAssert.Fails(ProductGroupDescription.Create(new string('x', ProductGroupDescription.MaxLength + 1), "x"));
     }
 }

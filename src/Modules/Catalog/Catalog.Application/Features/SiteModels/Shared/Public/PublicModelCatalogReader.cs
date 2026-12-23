@@ -3,6 +3,7 @@ using Catalog.Application.Abstractions.Persistence;
 using Catalog.Application.Features.OneCSync.Mapping;
 using Catalog.Domain.Attributes;
 using Catalog.Domain.Groups;
+using Catalog.Domain.Groups.Texts;
 using Catalog.Domain.Attributes.ValueObjects;
 using Catalog.Domain.Attributes.Enums;
 
@@ -114,7 +115,7 @@ public sealed class PublicModelCatalogReader(
         var texts = (await db.ProductGroupTexts.AsNoTracking()
                 .Where(text => acceptedIds.Contains(text.GroupId))
                 .Select(text => new PublicModelTextFacts(text.GroupId, text.Language, text.ShortDescription,
-                    text.Description, text.SeoTitle, text.SeoDescription, text.UpdatedAt))
+                    text.Description, text.DescriptionHtml, text.SeoTitle, text.SeoDescription, text.UpdatedAt))
                 .ToListAsync(cancellationToken))
             .ToLookup(text => text.ModelId);
 

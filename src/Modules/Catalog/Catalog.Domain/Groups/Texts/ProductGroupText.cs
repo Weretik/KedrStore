@@ -1,18 +1,19 @@
-namespace Catalog.Domain.Groups;
+namespace Catalog.Domain.Groups.Texts;
 
 /// <summary>Description and SEO texts of a model in one language (spec catalog/007): one text for all its products.</summary>
 public class ProductGroupText : IAggregateRoot
 {
     public static readonly IReadOnlyList<string> Languages = ["uk", "ru"];
     public const int ShortDescriptionMaxLength = 500;
-    public const int DescriptionMaxLength = 8000;
     public const int SeoTitleMaxLength = 120;
     public const int SeoDescriptionMaxLength = 320;
 
     public ProductGroupId GroupId { get; private set; }
     public string Language { get; private set; } = null!;
     public string ShortDescription { get; private set; } = string.Empty;
+    /// <summary>Plain text of <see cref="DescriptionHtml"/>.</summary>
     public string Description { get; private set; } = string.Empty;
+    public string DescriptionHtml { get; private set; } = string.Empty;
     public string SeoTitle { get; private set; } = string.Empty;
     public string SeoDescription { get; private set; } = string.Empty;
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -34,23 +35,40 @@ public class ProductGroupText : IAggregateRoot
     }
 
     /// <summary>Replaces all four texts; blanks are stored as empty. Returns whether anything changed.</summary>
-    public DomainResult<bool> Update(string? shortDescription, string? description, string? seoTitle,
-        string? seoDescription, DateTimeOffset now)
+    public DomainResult<bool> Update(string? shortDescription, ProductGroupDescription description,
+        string? seoTitle, string? seoDescription, DateTimeOffset now)
     {
         var checks = new DomainChecks();
         var values = (
             checks.Take(Text(shortDescription, ShortDescriptionMaxLength, nameof(ShortDescription))),
-            checks.Take(Text(description, DescriptionMaxLength, nameof(Description))),
+            description,
             checks.Take(Text(seoTitle, SeoTitleMaxLength, nameof(SeoTitle))),
             checks.Take(Text(seoDescription, SeoDescriptionMaxLength, nameof(SeoDescription))));
         if (checks.Error is { } error)
             return error;
-        if (values == (ShortDescription, Description, SeoTitle, SeoDescription))
+        if (values == (ShortDescription, FullDescription, SeoTitle, SeoDescription))
             return false;
 
-        (ShortDescription, Description, SeoTitle, SeoDescription) = values;
+        (ShortDescription, FullDescription, SeoTitle, SeoDescription) = values;
         UpdatedAt = now;
         return true;
+    }
+
+    /// <summary>Replaces only the description (its pictures changed in the media library). Returns whether it changed.</summary>
+    public bool ChangeDescription(ProductGroupDescription description, DateTimeOffset now)
+    {
+        if (description == FullDescription)
+            return false;
+
+        FullDescription = description;
+        UpdatedAt = now;
+        return true;
+    }
+
+    private ProductGroupDescription FullDescription
+    {
+        get => ProductGroupDescription.FromStorage(DescriptionHtml, Description);
+        set => (DescriptionHtml, Description) = (value.Html, value.Text);
     }
 
     private static DomainResult<string> Text(string? value, int maxLength, string field)

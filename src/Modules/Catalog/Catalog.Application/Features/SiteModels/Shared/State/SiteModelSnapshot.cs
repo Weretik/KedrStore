@@ -55,8 +55,8 @@ public sealed record SiteModelSnapshot(
                     AttributeId.FromStorage(axis.AttributeId), axis.Position))
                 .ToLookup(axis => axis.GroupId),
             Texts = Texts.Select(text => new SiteModelTextFacts(ProductGroupId.FromStorage(text.ModelId), text.Language,
-                    text.ShortDescription, text.Description, text.SeoTitle, text.SeoDescription, text.Version,
-                    text.IsComplete))
+                    text.ShortDescription, text.Description, text.DescriptionHtml, text.SeoTitle,
+                    text.SeoDescription, text.Version, text.IsComplete))
                 .ToLookup(text => text.GroupId),
             Values = Values.ToLookup(value => ProductId.FromStorage(value.ProductId), value => new SiteModelValueFacts(
                 AttributeId.FromStorage(value.AttributeId), value.Position,
@@ -90,7 +90,7 @@ public sealed record SiteModelSnapshot(
 
     /// <summary><c>IsComplete</c> is the domain rule of the model text, taken when the row is read.</summary>
     public sealed record TextRow(int ModelId, string Language, string ShortDescription, string Description,
-        string SeoTitle, string SeoDescription, uint Version, bool IsComplete);
+        string DescriptionHtml, string SeoTitle, string SeoDescription, uint Version, bool IsComplete);
 
     /// <summary>A confirmed value; <c>Number</c> holds a number attribute's value as text.</summary>
     public sealed record ValueRow(int ProductId, int AttributeId, short Position, int? ValueId, string Number,

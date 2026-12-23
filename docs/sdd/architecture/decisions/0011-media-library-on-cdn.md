@@ -17,7 +17,7 @@ Product photos, schemes, article covers and avatars must load fast on the site a
 
 - The Media module owns a library of file records (CDN key, name, type, size, dimensions) and virtual folders that live only in the database, in schema `media`.
 - Files are stored unchanged at `library/<yyyy>/<MM>/<guid>.<ext>` over FTP; moving or renaming a folder never changes a CDN URL.
-- Other modules store only a `MediaFileId` and read URLs through `Media.Contracts` (`IMediaFileLookup`, `IMediaFileUploader`, `IMediaFolderArranger`).
+- Other modules store only a `MediaFileId` and read URLs through `Media.Contracts` (`IMediaFileLookup`, `IMediaFileUploader`, `IMediaFolderArranger`). A saved copy of the URL (product photos, pictures inside model descriptions) always stands next to the file id and is refreshed by `IMediaFileChangeListener`.
 - A job (`--job=media-cdn-sync`) registers files that already sit on the CDN.
 
 ## Why

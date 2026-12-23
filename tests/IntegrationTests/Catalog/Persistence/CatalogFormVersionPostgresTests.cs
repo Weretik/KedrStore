@@ -16,6 +16,7 @@ using global::Catalog.Domain.Attributes.Enums;
 using global::Catalog.Domain.Categories;
 using global::Catalog.Domain.Categories.Content;
 using global::Catalog.Domain.Groups;
+using global::Catalog.Domain.Groups.Texts;
 using global::Catalog.Infrastructure.Integrations.Html;
 using global::Catalog.Infrastructure.Persistence;
 using IntegrationTests.Catalog.ProductMedia;
@@ -126,7 +127,8 @@ public sealed class CatalogFormVersionPostgresTests(CatalogPostgresFixture postg
     {
         await using var db = postgres.CreateContext();
         return await new SetSiteModelTextHandler(db, new TestRepository<ProductGroupText>(db),
-                new SiteModelReader(new SiteModelStateReader(db, NoReadCache.Instance)), TimeProvider.System)
+                new SiteModelReader(new SiteModelStateReader(db, NoReadCache.Instance)),
+                new SiteModelDescriptionCleaner(new FakeProductMediaLibrary()), TimeProvider.System)
             .Handle(new SetSiteModelTextCommand(modelId, "uk",
                 new SetSiteModelTextRequest { ShortDescription = description, Version = version }),
                 CancellationToken.None);

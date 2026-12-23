@@ -1,6 +1,7 @@
 using Catalog.Application.Abstractions.Persistence;
 using Catalog.Application.Features.SiteModels.Shared.Public;
 using Catalog.Contracts.Overview;
+using Catalog.Domain.Groups.Texts;
 
 namespace Catalog.Application.Features.Overview.Queries.GetCatalogSeoReview;
 
@@ -30,7 +31,7 @@ public sealed class GetCatalogSeoReviewHandler(IReadCatalogDbContext db, PublicM
             .ToDictionary(content => (content.CategoryId, content.Language));
         var modelTexts = (await db.ProductGroupTexts.AsNoTracking()
                 .Where(text => modelIds.Contains(text.GroupId))
-                .Select(text => new { text.GroupId, text.Language, text.SeoTitle, text.SeoDescription, text.Description })
+                .Select(text => new { text.GroupId, text.Language, text.SeoTitle, text.SeoDescription, text.DescriptionHtml })
                 .ToListAsync(cancellationToken))
             .ToDictionary(text => (text.GroupId, text.Language));
 
@@ -48,7 +49,7 @@ public sealed class GetCatalogSeoReviewHandler(IReadCatalogDbContext db, PublicM
             {
                 var text = modelTexts.GetValueOrDefault((model.ModelId!.Value, language));
                 pages.Add(new CatalogSeoPage("model", model.ModelId.Value.Value, model.Name, language, text?.SeoTitle,
-                    text?.SeoDescription, !string.IsNullOrWhiteSpace(text?.Description)));
+                    text?.SeoDescription, !string.IsNullOrWhiteSpace(text?.DescriptionHtml)));
             }
         }
 
