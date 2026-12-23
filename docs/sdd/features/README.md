@@ -9,7 +9,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 - [Catalog categories](catalog/categories.md) — public list and details by slug, admin reads, and managing the tree by hand (manual categories, move, order, models).
 - [Public products](catalog/public-products.md) — anonymous lists by language/category and details by slug.
 - [Public site models](catalog/public-site-models.md) — anonymous model cards with filters, search, the model page, old product addresses (spec 007 stage 5), and the Google Merchant feed products (spec 013).
-- [Admin products](catalog/admin-products.md) — paged lists with server filters (including `withoutPhoto` and `hasStock`), full list, product details by slug, and «Показувати на сайті» that wins over 1C.
+- [Admin products](catalog/admin-products.md) — paged lists with server filters (including `withoutPhoto` and `hasStock`), full list, product details by slug, «Показувати на сайті» that wins over 1C, and the Excel export.
 - [Product photos and schemes](catalog/product-media.md) — photos in order and a scheme linked from the media library, auto-link in the CDN sync run.
 - [1C catalog import](catalog/one-c-import.md) — background import of categories, product details, prices, price types, and stock.
 - [Price types and their currency](catalog/price-types.md) — admin «Типи цін»: the 1C price types with the currency staff set (`UAH` or `USD`), re-stamping the type's prices (spec sales/010).

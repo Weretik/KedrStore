@@ -26,6 +26,7 @@ public static class CatalogServicesExtension
         services.AddScoped<ICatalogProductListReader, CatalogProductListReader>();
         services.AddSingleton<IHtmlSanitizerService, HtmlSanitizerService>();
         services.AddSingleton<IRetailPriceSheetReader, ClosedXmlRetailPriceSheetReader>();
+        services.AddSingleton<IProductExportWriter, ClosedXmlProductExportWriter>();
         services.AddCatalogContracts();
         services.AddProductMediaServices();
 

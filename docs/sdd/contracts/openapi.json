@@ -2909,6 +2909,61 @@
         }
       }
     },
+    "/api/admin/products/export": {
+      "get": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Download products as an Excel file",
+        "description": "An .xlsx workbook with the ID, the Ukrainian name and the marks «На сайті» (the result, a manual choice wins over 1C), «Новинка» and «Акція». Repeat `categoryIds` for several categories, each with its subcategories; without it every product is exported. 400 when a category does not exist.",
+        "operationId": "exportAdminProducts",
+        "parameters": [
+          {
+            "name": "categoryIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/products/by-slug/{productSlug}": {
       "get": {
         "tags": [
