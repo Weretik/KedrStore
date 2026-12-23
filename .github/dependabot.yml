@@ -1,20 +1,65 @@
-# Dependency updates (security rules: known vulnerabilities in packages).
-# One grouped pull request per ecosystem a month keeps the review load small;
-# security updates arrive separately as soon as GitHub publishes an advisory.
+# Dependency updates.
+# Once a month: one grouped pull request with minor and patch updates, one with GitHub Actions updates.
+# Major versions of the framework, the ORM and the database driver are ignored here and upgraded by hand as separate tasks;
+# a major version of any other package gets its own pull request.
+# Security updates do not follow this schedule: GitHub opens them as soon as an advisory is published.
+# Every `ignore` entry must keep `update-types`: it limits only version updates, while an entry
+# without it would also block security updates of that package.
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 3
+      time: '06:00'
+      timezone: Europe/Kyiv
+    # A fresh release waits a week, so a broken or malicious version is withdrawn before it reaches us.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    open-pull-requests-limit: 5
     groups:
       nuget-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # .NET itself: these packages follow the .NET version.
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.Extensions.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.Bcl.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: Microsoft.OpenApi
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'System.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: Serilog.AspNetCore
+        update-types: ['version-update:semver-major']
+      - dependency-name: Serilog.Settings.Configuration
+        update-types: ['version-update:semver-major']
+      # ORM and the database driver.
+      - dependency-name: 'Microsoft.EntityFrameworkCore*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: dotnet-ef
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Npgsql*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Ardalis.Specification*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+      time: '06:00'
+      timezone: Europe/Kyiv
+    # A fresh release waits a week, so a broken or malicious version is withdrawn before it reaches us.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
     groups:
       github-actions:
         patterns: ['*']
