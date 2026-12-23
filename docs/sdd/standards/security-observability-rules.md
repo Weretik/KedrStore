@@ -11,7 +11,7 @@ Do not log tokens, passwords, connection strings, personal data, or sensitive pa
 ## Package vulnerabilities
 
 - CI (`verify` job in `.github/workflows/deploy-cloudrun.yml`) runs `dotnet list package --vulnerable --include-transitive` after restore; a High or Critical advisory in any direct or transitive NuGet package fails the build and so blocks the deploy. Fix it by updating the package (or pinning the transitive one in `Directory.Packages.props`), never by skipping the step.
-- Dependabot (`.github/dependabot.yml`) opens one grouped pull request a month for NuGet minor and patch updates and one for GitHub Actions; security updates arrive on their own. They go through the same CI and review as any change.
+- Dependabot (`.github/dependabot.yml`) opens one grouped pull request a month for NuGet minor and patch updates and one for GitHub Actions. Major versions of .NET, EF Core, Npgsql, and the packages tied to them are ignored there and upgraded by hand as a separate task; a major version of any other package gets its own pull request. Security updates arrive on their own as soon as an advisory is published; an `ignore` entry always keeps `update-types`, because without it the entry would also block security updates. They go through the same CI and review as any change.
 
 ## Logging and diagnostics
 
