@@ -119,7 +119,8 @@ public sealed class MediaApiTests
         using var response = await manager.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("Сесія застаріла, оновіть сторінку.", await response.Content.ReadAsStringAsync());
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("invalid_csrf_token", problem.RootElement.GetProperty("code").GetString());
     }
 
     [Fact]
