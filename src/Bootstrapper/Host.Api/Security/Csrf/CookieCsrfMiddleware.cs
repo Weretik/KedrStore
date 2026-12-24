@@ -1,3 +1,4 @@
+using BuildingBlocks.Api.Results;
 using Identity.Api.Endpoints.Auth;
 using Identity.Infrastructure.DependencyInjection;
 using Identity.Infrastructure.Sessions;
@@ -41,7 +42,8 @@ public sealed class CookieCsrfMiddleware(
             return next(context);
         }
 
-        context.Response.StatusCode = StatusCodes.Status400BadRequest;
-        return context.Response.WriteAsync("Сесія застаріла, оновіть сторінку.");
+        var problem = ResultProblems.Create(context, StatusCodes.Status400BadRequest, ProblemCodes.InvalidCsrfToken,
+            "Сесія застаріла, оновіть сторінку.");
+        return Results.Problem(problem).ExecuteAsync(context);
     }
 }

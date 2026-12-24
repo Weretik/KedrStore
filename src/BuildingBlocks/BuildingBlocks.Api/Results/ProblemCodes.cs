@@ -10,6 +10,8 @@ public static class ProblemCodes
 {
     public const string Validation = "validation";
     public const string InvalidRequest = "invalid_request";
+    /// <summary>A cookie session request without a valid CSRF header: the page is stale and needs a reload.</summary>
+    public const string InvalidCsrfToken = "invalid_csrf_token";
     public const string Unauthorized = "unauthorized";
     public const string Forbidden = "forbidden";
     public const string NotFound = "not_found";

@@ -25,7 +25,7 @@ ResultStatus.Unavailable   → 503 problem, code "unavailable"
 Error / CriticalError      → 500 problem, code "unexpected"
 ~~~
 
-Every problem is `application/problem+json` with `type`, `title` (Ukrainian), `status`, `detail` (the first message, Ukrainian), `code` and `traceId`. A FluentValidation built-in error code (`NotEmptyValidator` and the like) is not a client code, so such a 400 says `validation`.
+Every problem is `application/problem+json` with `type`, `title` (Ukrainian), `status`, `detail` (the first message, Ukrainian), `code` and `traceId`. A FluentValidation built-in error code (`NotEmptyValidator` and the like) is not a client code, so such a 400 says `validation`. A middleware that refuses a request itself builds the body with `ResultProblems.Create` and its own `ProblemCodes` word (the CSRF check: 400 `invalid_csrf_token`), never plain text.
 
 ## Rule
 
