@@ -28,7 +28,8 @@ public sealed class DeleteRoleHandler(
             var replacement = replacementId == command.RoleId
                 ? null
                 : await roles.FindAsync(StaffRoleId.FromStorage(replacementId), cancellationToken);
-            if (replacement is null)
+            // An administrator role is given only on «Користувачі», where the actor is checked (spec identity/004 R-5).
+            if (replacement is null || replacement.IsLocked)
                 return StaffRoleErrors.ReplacementInvalid().ToResult();
             await roles.MoveUsersAsync(role, replacement, cancellationToken);
         }

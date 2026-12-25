@@ -54,6 +54,10 @@ public class ProductGroupText : IAggregateRoot
         return true;
     }
 
+    /// <summary>Whether these SEO texts differ from the stored ones; blanks count as empty.</summary>
+    public bool ChangesSeo(string? seoTitle, string? seoDescription) =>
+        (seoTitle?.Trim() ?? string.Empty) != SeoTitle || (seoDescription?.Trim() ?? string.Empty) != SeoDescription;
+
     /// <summary>Replaces only the description (its pictures changed in the media library). Returns whether it changed.</summary>
     public bool ChangeDescription(ProductGroupDescription description, DateTimeOffset now)
     {

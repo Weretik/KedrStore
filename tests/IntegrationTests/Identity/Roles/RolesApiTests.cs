@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Identity.Contracts.Authorization;
+using Identity.Domain.Roles.Catalog;
 using IntegrationTests.Identity.Api;
 using IntegrationTests.TestSupport.Database;
 using static IntegrationTests.Identity.Roles.RolesApiClient;
@@ -13,21 +14,50 @@ namespace IntegrationTests.Identity.Roles;
 public sealed class RolesApiTests(IdentityPostgresFixture fixture)
 {
     [SkippableFact]
-    public async Task Admin_SeesTheSeededRoles_LockedAdministratorFirst_AndTheCatalog()
+    public async Task Admin_SeesTheSeededRoles_LockedAdministratorsFirst_AndTheCatalog()
     {
         fixture.SkipIfUnavailable();
         await using var factory = new IdentityApiFactory(fixture);
         using var admin = await SignInAsync(factory, RoleNames.Admin);
 
         var roles = await admin.GetFromJsonAsync<JsonElement>(RolesRoute);
-        var first = roles.EnumerateArray().First();
-        Assert.Equal(RoleNames.Admin, first.GetProperty("key").GetString());
-        Assert.True(first.GetProperty("isLocked").GetBoolean());
+        var locked = roles.EnumerateArray().TakeWhile(role => role.GetProperty("isLocked").GetBoolean())
+            .Select(role => role.GetProperty("key").GetString());
+        Assert.Equal([RoleNames.Admin, RoleNames.SeoAdmin], locked.Order());
         var manager = await FindAsync(admin, RoleNames.Manager);
         Assert.Contains("extra.mobile-app", manager.GetProperty("permissions").EnumerateArray().Select(c => c.GetString()));
 
         var catalog = await admin.GetFromJsonAsync<JsonElement>($"{RolesRoute}/catalog");
         Assert.True(catalog.GetProperty("groups").GetArrayLength() > 0);
+    }
+
+    /// <summary>Spec identity/004: an administrator gives «SEO-адмін»; only that account then holds the SEO changes.</summary>
+    [SkippableFact]
+    public async Task SeoAdministrator_HoldsTheSeoChanges_AndStaysAnAdministrator()
+    {
+        fixture.SkipIfUnavailable();
+        await using var factory = new IdentityApiFactory(fixture);
+        using var admin = await SignInAsync(factory, RoleNames.Admin);
+        var user = await factory.CreateUserAsync(RoleNames.Admin);
+        using var given = await admin.PutAsJsonAsync($"/api/admin/users/{user.Id}/role", new { role = RoleNames.SeoAdmin });
+        using var seoAdmin = await SignInAsync(factory, RoleNames.SeoAdmin);
+
+        var seoCodes = await PermissionsAsync(seoAdmin);
+        var adminCodes = await PermissionsAsync(admin);
+        using var manage = await seoAdmin.PutAsJsonAsync($"/api/admin/users/{user.Id}/role", new { role = RoleNames.Admin });
+        var role = await CreateAsync(admin, UniqueTitle("SEO"));
+        using var reserved = await ChangeAsync(admin, role, "site.page-seo:edit");
+
+        Assert.True(given.IsSuccessStatusCode);
+        Assert.True(manage.IsSuccessStatusCode);
+        Assert.Equal(PermissionCatalog.SeoCodes.Order(), seoCodes.Except(adminCodes).Order());
+        Assert.Equal(HttpStatusCode.BadRequest, reserved.StatusCode);
+    }
+
+    private static async Task<string[]> PermissionsAsync(HttpClient client)
+    {
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/auth/session/me");
+        return me.GetProperty("permissions").EnumerateArray().Select(code => code.GetString()!).ToArray();
     }
 
     [SkippableFact]

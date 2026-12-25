@@ -2,7 +2,7 @@
 
 **Static code check:** 2026-11-12. **Module:** Content.
 
-One set of site-wide SEO codes that every site page carries: the Google Analytics 4 measurement id, the Google Tag Manager container id, the Google Search Console and Bing Webmaster verification codes, and the picture shown when a page without its own picture is shared. Every value is optional; an empty one adds nothing to the site. The SEO specialist connects the services; staff with the «SEO сайту» permission paste the codes in the admin «Налаштування SEO сайту», and the site reads them anonymously.
+One set of site-wide SEO codes that every site page carries: the Google Analytics 4 measurement id, the Google Tag Manager container id, the Google Search Console and Bing Webmaster verification codes, and the picture shown when a page without its own picture is shared. Every value is optional; an empty one adds nothing to the site. The SEO specialist connects the services; only «SEO-адмін» pastes the codes (spec identity/004) in the admin «Налаштування SEO сайту», and the site reads them anonymously.
 
 ## Structure and relationships
 

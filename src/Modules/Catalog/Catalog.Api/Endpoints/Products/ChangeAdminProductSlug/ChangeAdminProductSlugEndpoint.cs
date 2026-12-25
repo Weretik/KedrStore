@@ -13,7 +13,7 @@ internal static class ChangeAdminProductSlugEndpoint
             .WithName("changeAdminProductSlug")
             .WithSummary("Set or regenerate a product slug")
             .WithDescription("The previous slug moves to history and keeps resolving to this product. A slug used now or before by another product is rejected. Repeating the same request is safe.")
-            .RequireAnyPermission(PermissionCodes.Specials.SiteStructure)
+            .RequireAnyPermission(PermissionCodes.Specials.Seo)
             .Produces<ChangeSlugResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)

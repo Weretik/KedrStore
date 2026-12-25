@@ -19,8 +19,11 @@ public static class StaffRoleErrors
     public static DomainError UnknownPermission(string code) =>
         new("Identity.StaffRole.UnknownPermission", $"Невідоме право «{code}».", Field: "permissions");
 
+    public static DomainError SeoReserved() =>
+        new("Identity.StaffRole.SeoReserved", "Змінювати SEO може лише роль «SEO-адмін».", Field: "permissions");
+
     public static DomainError Locked() =>
-        DomainError.Forbidden("Identity.StaffRole.Locked", "Роль «Адміністратор» не можна змінити чи видалити.");
+        DomainError.Forbidden("Identity.StaffRole.Locked", "Цю роль не можна змінити чи видалити.");
 
     public static DomainError NotFound() =>
         DomainError.NotFound("Identity.StaffRole.NotFound", "Такої ролі немає.");

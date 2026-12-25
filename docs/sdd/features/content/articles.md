@@ -2,7 +2,7 @@
 
 **Static code check:** 2026-11-26. **Module:** Content.
 
-Articles of the public site in Ukrainian and Russian: the site reads published ones, Managers and Admins write them in the admin. The six articles the site kept in code were moved into the database with their ids, slugs, and covers.
+Articles of the public site in Ukrainian and Russian: the site reads published ones, Managers and Admins write them in the admin; the address, SEO title and meta description change only for «SEO-адмін» ([identity/004](../../specs/identity/004-seo-administrator/README.md)). The six articles the site kept in code were moved into the database with their ids, slugs, and covers.
 
 ## Structure and relationships
 

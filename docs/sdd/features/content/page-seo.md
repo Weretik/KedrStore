@@ -2,7 +2,7 @@
 
 **Static code check:** 2026-11-05. **Module:** Content.
 
-The search title and description, in Ukrainian and Russian, of the site pages that exist once: home, catalog, «Співпраця», delivery, returns, contacts, gallery, articles, requisites, offer, and privacy. Every value is optional; where none is set the site keeps the text it has in code. Managers and Admins save one page at a time; the site reads one language anonymously.
+The search title and description, in Ukrainian and Russian, of the site pages that exist once: home, catalog, «Співпраця», delivery, returns, contacts, gallery, articles, requisites, offer, and privacy. Every value is optional; where none is set the site keeps the text it has in code. Staff read them, only «SEO-адмін» saves one page at a time (spec identity/004); the site reads one language anonymously.
 
 ## Structure and relationships
 

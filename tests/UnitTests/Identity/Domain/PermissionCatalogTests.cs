@@ -36,6 +36,8 @@ public sealed class PermissionCatalogTests
         Assert.Contains("work.tasks:delete", manager);
         Assert.DoesNotContain("catalog.media:delete", manager);
         Assert.DoesNotContain("extra.site-structure", manager);
+        Assert.Contains("site.page-seo:view", manager);
+        Assert.DoesNotContain(manager, PermissionCatalog.SeoCodes.Contains);
         Assert.DoesNotContain(manager, code => code.StartsWith("system.", StringComparison.Ordinal));
         Assert.DoesNotContain(manager, code => code.StartsWith("reports.", StringComparison.Ordinal));
         Assert.All(manager, code => Assert.True(PermissionCatalog.IsKnown(code)));
@@ -44,4 +46,13 @@ public sealed class PermissionCatalogTests
     [Fact]
     public void Seo_IsManagerWithSiteStructure() =>
         Assert.Equal(StaffRoleDefaults.Manager.Append("extra.site-structure").Order(), StaffRoleDefaults.Seo.Order());
+
+    [Fact]
+    public void SeoCodes_AreKnown_AndNoRoleCanBeGivenThem()
+    {
+        Assert.All(PermissionCatalog.SeoCodes, code => Assert.True(PermissionCatalog.IsKnown(code)));
+        Assert.All(PermissionCatalog.SeoCodes, code => Assert.False(PermissionCatalog.IsAssignable(code)));
+        Assert.Equal(PermissionCatalog.AllCodes.Count,
+            PermissionCatalog.AssignableCodes.Count + PermissionCatalog.SeoCodes.Count);
+    }
 }

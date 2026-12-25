@@ -9,4 +9,12 @@ internal static class ArticleTexts
         => texts.Select(text => new ArticleText(text.Language, text.Title, text.Excerpt, sanitizer.Sanitize(text.BodyHtml),
             text.SeoTitle, text.MetaDescription))
             .ToList();
+
+    /// <summary>Whether any language has its own search title or description.</summary>
+    public static bool HaveSeo(IEnumerable<ArticleTextInput> texts)
+        => texts.Any(text => !string.IsNullOrWhiteSpace(text.SeoTitle) || !string.IsNullOrWhiteSpace(text.MetaDescription));
+
+    /// <summary>Whether the input gives the article another address, search title or description.</summary>
+    public static bool ChangeSeo(Article article, string slug, IEnumerable<ArticleTextInput> texts)
+        => slug != article.Slug || texts.Any(text => article.Text(text.Language).ChangesSeo(text.SeoTitle, text.MetaDescription));
 }

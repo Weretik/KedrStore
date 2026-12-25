@@ -28,12 +28,28 @@ public sealed class SiteRedirectsApiTests
         Assert.Equal(expected, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("Manager")]
+    [InlineData("Admin")]
+    public async Task Changes_AreForTheSeoAdministratorOnly(string role)
+    {
+        await using var db = CreateDb();
+        using var factory = CreateFactory(db);
+        using var client = factory.CreateClientWithRole(role);
+
+        using var create = await client.PostAsJsonAsync(Admin, new { fromPath = "/a", toPath = "/b" });
+        using var delete = await client.DeleteAsync($"{Admin}/1");
+
+        Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, delete.StatusCode);
+    }
+
     [Fact]
     public async Task Create_StoresTheLookupPath_AndTheSiteReadsItAnonymously()
     {
         await using var db = CreateDb();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
 
         using var created = await manager.PostAsJsonAsync(Admin,
             new { from = "https://classkedr.com.ua/UK/Stara-Storinka/?utm=1", to = "/uk/catalog/ruchky" });
@@ -53,7 +69,7 @@ public sealed class SiteRedirectsApiTests
     {
         await using var db = CreateDb();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
         using var first = await manager.PostAsJsonAsync(Admin, new { from = "/uk/a", to = "/uk/b" });
 
         using var duplicate = await manager.PostAsJsonAsync(Admin, new { from = "/UK/A/", to = "/uk/c" });
@@ -77,7 +93,7 @@ public sealed class SiteRedirectsApiTests
     {
         await using var db = CreateDb();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
         using var created = await manager.PostAsJsonAsync(Admin, new { from = "/uk/a", to = "/uk/b" });
         using var body = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
         var id = body.RootElement.GetProperty("id").GetInt64();
@@ -98,7 +114,7 @@ public sealed class SiteRedirectsApiTests
     {
         await using var db = CreateDb();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
         using var created = await manager.PostAsJsonAsync(Admin, new { from = "/uk/a", to = "/uk/b" });
         var id = JsonDocument.Parse(await created.Content.ReadAsStringAsync()).RootElement.GetProperty("id").GetInt64();
 

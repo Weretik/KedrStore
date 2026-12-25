@@ -45,6 +45,11 @@ public sealed class ArticleTranslation
         };
     }
 
+    /// <summary>Whether these search texts differ from the stored ones; blanks count as empty.</summary>
+    public bool ChangesSeo(string? seoTitle, string? metaDescription) =>
+        (seoTitle?.Trim() ?? string.Empty) != (SeoTitle ?? string.Empty) ||
+        (metaDescription?.Trim() ?? string.Empty) != (MetaDescription ?? string.Empty);
+
     private static DomainResult<string?> Optional(string? value, int maxLength, string field)
     {
         if (string.IsNullOrWhiteSpace(value))

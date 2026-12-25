@@ -44,7 +44,7 @@ public sealed class CatalogSeoReviewApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
 
         var before = await ItemsAsync(admin);
         using var save = await admin.PutAsJsonAsync("/api/categories/2/content/uk",
@@ -63,7 +63,7 @@ public sealed class CatalogSeoReviewApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
 
         using var close = await admin.PutAsJsonAsync("/api/categories/1/search-settings", new { isClosedFromSearch = true });
         var items = await ItemsAsync(admin);

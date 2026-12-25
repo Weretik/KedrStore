@@ -10,10 +10,13 @@ public readonly record struct Permission
 
     public string Code { get; }
 
-    public static DomainResult<Permission> Create(string? code) =>
-        code is not null && PermissionCatalog.IsKnown(code)
-            ? new Permission(code)
-            : StaffRoleErrors.UnknownPermission(code ?? string.Empty);
+    /// <summary>A permission a role can be given; the SEO changes stay with «SEO-адмін» (spec identity/004 R-3).</summary>
+    public static DomainResult<Permission> Create(string? code)
+    {
+        if (code is null || !PermissionCatalog.IsKnown(code))
+            return StaffRoleErrors.UnknownPermission(code ?? string.Empty);
+        return PermissionCatalog.IsAssignable(code) ? new Permission(code) : StaffRoleErrors.SeoReserved();
+    }
 
     public static Permission Of(PermissionSection section, PermissionAction action) =>
         new(PermissionCatalog.CodeOf(section.Code, action));

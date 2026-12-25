@@ -29,7 +29,7 @@ namespace Catalog.Api.Endpoints.SiteModels;
 
 /// <summary>
 /// Site models (spec catalog/007): the models the public site is built from, their axes, products, and texts.
-/// Manager and Admin edit them; the model slug keeps its spec 006 route, where only Admin and Seo change it. The
+/// Manager and Admin edit them; the model slug keeps its spec 006 route, where only the SEO administrator changes it. The
 /// public site's models (spec catalog/007 stage 5): category lists with filters, the search, the model page, and
 /// the model address of an old product address, and the Google Merchant feed (spec catalog/013).
 /// </summary>

@@ -100,13 +100,13 @@ public sealed class ArticlesApiTests
     }
 
     [Fact]
-    public async Task Manager_SavesSeoTitleAndDescription_AndTheSiteReadsThemPerLanguage_SpecContent012()
+    public async Task SeoAdmin_SavesSeoTitleAndDescription_AndTheSiteReadsThemPerLanguage_SpecContent012()
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var seoAdmin = factory.CreateClientWithRole("SeoAdmin");
 
-        using var create = await manager.PostAsJsonAsync("/api/admin/articles", new
+        using var create = await seoAdmin.PostAsJsonAsync("/api/admin/articles", new
         {
             slug = "seo-stattia",
             publishedOn = "2026-11-05",
@@ -133,6 +133,39 @@ public sealed class ArticlesApiTests
         Assert.Equal("Поради з вибору петель.", ukPage.RootElement.GetProperty("metaDescription").GetString());
         using var ruPage = JsonDocument.Parse(await client.GetStringAsync("/api/content/ru/articles/seo-stattia"));
         Assert.Equal(JsonValueKind.Null, ruPage.RootElement.GetProperty("seoTitle").ValueKind);
+    }
+
+    /// <summary>Spec identity/004 R-4: others write the article, but not its address and search texts.</summary>
+    [Fact]
+    public async Task Admin_WritesAnArticle_ButNotItsAddressOrSeoTexts()
+    {
+        await using var db = Seed();
+        using var factory = CreateFactory(db);
+        using var admin = factory.CreateClientWithRole("Admin");
+
+        using var withSlug = await admin.PostAsJsonAsync("/api/admin/articles", Body("moia-adresa", null));
+        using var withSeo = await admin.PostAsJsonAsync("/api/admin/articles", Body(null, "SEO"));
+        using var plain = await admin.PostAsJsonAsync("/api/admin/articles", Body(null, null));
+        using var created = JsonDocument.Parse(await plain.Content.ReadAsStringAsync());
+        var url = $"/api/admin/articles/{created.RootElement.GetProperty("id").GetInt64()}";
+        var slug = created.RootElement.GetProperty("slug").GetString();
+        using var moved = await admin.PutAsJsonAsync(url, Body("insha-adresa", null));
+        using var seoChanged = await admin.PutAsJsonAsync(url, Body(slug, "SEO"));
+        using var kept = await admin.PutAsJsonAsync(url, Body(slug, " "));
+
+        Assert.All([withSlug, withSeo, moved, seoChanged],
+            response => Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode));
+        Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
+
+        static object Body(string? slug, string? seoTitle) => new
+        {
+            slug, publishedOn = "2026-12-25", isPublished = false,
+            texts = new[] { "uk", "ru" }.Select(language => new
+            {
+                language, title = "Нова стаття", excerpt = "Коротко.", bodyHtml = "<p>Текст</p>", seoTitle
+            })
+        };
     }
 
     private static ContentDbContext Seed()

@@ -37,7 +37,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 - [Page «Співпраця»](content/wholesale-page.md) — the wholesale offer texts in uk/ru: hero, company, three steps, questions.
 - [Search texts of the site pages](content/page-seo.md) — optional uk/ru search title and description of eleven site pages; the site keeps its own otherwise.
 - [Site SEO settings](content/site-seo-settings.md) — Google Analytics, Tag Manager, Search Console and Bing codes and the link-preview picture every site page carries.
-- [Site redirects](content/site-redirects.md) — «Переадресації»: old address → new address, which the site answers with a 301; Manager, Seo and Admin edit.
+- [Site redirects](content/site-redirects.md) — «Переадресації»: old address → new address, which the site answers with a 301; staff read, only «SEO-адмін» edits.
 - [Refresh the site now](content/site-refresh.md) — «Оновити сайт зараз»: asks the public site to drop its cached content and catalog.
 
 ## Media
@@ -62,7 +62,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 
 - [User session](identity/session.md) — browser cookie login, mobile token login and refresh, logout, and me.
 - [Staff accounts](identity/staff-accounts.md) — administrators create, block, and give any staff role to staff accounts.
-- [Staff roles and permissions](identity/staff-roles.md) — «Ролі та доступ»: roles with view, edit and delete per admin section and special actions, checked on every staff endpoint.
+- [Staff roles and permissions](identity/staff-roles.md) — «Ролі та доступ»: roles with view, edit and delete per admin section and special actions, checked on every staff endpoint; only «SEO-адмін» changes SEO.
 - [Staff profile and avatars](identity/staff-profile.md) — own profile (name, avatar; admins also email and password), avatars on the CDN, manager edits on the Users page.
 
 ## Platform

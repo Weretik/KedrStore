@@ -7,8 +7,9 @@ namespace Identity.Domain.Roles;
 
 /// <summary>
 /// A staff role and the permissions it gives (spec identity/003). The permissions change only through the root,
-/// which keeps them closed (R-2: edit includes view, delete includes edit) and in catalog order. The locked role
-/// «Адміністратор» has every permission, now and for sections added later, and cannot be changed or deleted (R-4).
+/// which keeps them closed (R-2: edit includes view, delete includes edit) and in catalog order. The locked roles
+/// «Адміністратор» and «SEO-адмін» open every section, now and later, and cannot be changed or deleted (R-4); only
+/// «SEO-адмін» changes SEO (spec identity/004).
 /// </summary>
 public sealed class StaffRole : BaseAuditableEntity<StaffRoleId>, IAggregateRoot
 {
@@ -29,10 +30,13 @@ public sealed class StaffRole : BaseAuditableEntity<StaffRoleId>, IAggregateRoot
 
     public bool IsLocked { get; private set; }
 
-    public IReadOnlyList<Permission> Permissions => _permissions.Select(Permission.FromStorage).ToArray();
+    /// <summary>The stored permissions without the SEO changes, which a role saved before spec identity/004 may still hold.</summary>
+    public IReadOnlyList<Permission> Permissions => StoredCodes.Select(Permission.FromStorage).ToArray();
 
-    /// <summary>The codes the role actually gives: every catalog code for a locked role.</summary>
-    public IReadOnlyList<string> EffectiveCodes => IsLocked ? PermissionCatalog.AllCodes : _permissions;
+    /// <summary>The codes the role actually gives: a locked role has a fixed set.</summary>
+    public IReadOnlyList<string> EffectiveCodes => IsLocked ? StaffRoleDefaults.LockedCodes(Key) : StoredCodes;
+
+    private string[] StoredCodes => _permissions.Where(PermissionCatalog.IsAssignable).ToArray();
 
     /// <summary>A key for a new role: claims keep it while the title changes.</summary>
     public static string NewKey() => KeyPrefix + Guid.NewGuid().ToString("N");
@@ -49,7 +53,7 @@ public sealed class StaffRole : BaseAuditableEntity<StaffRoleId>, IAggregateRoot
         return role;
     }
 
-    /// <summary>R-4: the administrator role, created once by the seeder.</summary>
+    /// <summary>R-4: an administrator role, created once by the seeder.</summary>
     public static StaffRole CreateLocked(StaffRoleId id, string key, RoleTitle title, string description,
         DateTimeOffset now)
     {
@@ -75,12 +79,12 @@ public sealed class StaffRole : BaseAuditableEntity<StaffRoleId>, IAggregateRoot
         return DomainResult.Success();
     }
 
-    /// <summary>R-4: the locked role stays.</summary>
+    /// <summary>R-4: a locked role stays.</summary>
     public DomainResult EnsureCanDelete() => IsLocked ? StaffRoleErrors.Locked() : DomainResult.Success();
 
-    public bool Allows(Permission permission) => IsLocked || _permissions.Contains(permission.Code, StringComparer.Ordinal);
+    public bool Allows(Permission permission) => EffectiveCodes.Contains(permission.Code, StringComparer.Ordinal);
 
-    /// <summary>R-2: adds the actions each section action includes, drops repeats, keeps catalog order.</summary>
+    /// <summary>R-2: adds the actions each section action includes, drops repeats and SEO changes, keeps catalog order.</summary>
     private static List<string> Close(IEnumerable<Permission> permissions)
     {
         var given = new HashSet<string>(permissions.Select(permission => permission.Code), StringComparer.Ordinal);
@@ -99,6 +103,6 @@ public sealed class StaffRole : BaseAuditableEntity<StaffRoleId>, IAggregateRoot
         foreach (var special in PermissionCatalog.Specials.Where(special => given.Contains(special.Code)))
             closed.Add(special.Code);
 
-        return PermissionCatalog.AllCodes.Where(closed.Contains).ToList();
+        return PermissionCatalog.AssignableCodes.Where(closed.Contains).ToList();
     }
 }

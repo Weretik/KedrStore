@@ -18,7 +18,7 @@ public static class AuthorizationPoliciesRegistrationExtensions
                 .Build();
 
             options.AddPolicy(PolicyNames.RequireAdminRole, policy =>
-                policy.RequireRole(RoleNames.Admin));
+                policy.RequireRole(RoleNames.Administrators));
 
             options.AddPolicy(PolicyNames.Staff, policy =>
                 policy.RequireAuthenticatedUser().AddRequirements(PermissionRequirement.ForStaff()));

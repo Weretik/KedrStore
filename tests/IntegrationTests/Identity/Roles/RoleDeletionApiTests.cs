@@ -23,11 +23,15 @@ public sealed class RoleDeletionApiTests(IdentityPostgresFixture fixture)
         var user = await factory.CreateUserAsync(role.GetProperty("key").GetString()!);
         var manager = await FindAsync(admin, RoleNames.Manager);
 
+        var seoAdmin = await FindAsync(admin, RoleNames.SeoAdmin);
+
         using var refused = await admin.DeleteAsync($"{RolesRoute}/{id}");
+        using var promoted = await admin.DeleteAsync($"{RolesRoute}/{id}?replacementRoleId={seoAdmin.GetProperty("id").GetGuid()}");
         using var deleted = await admin.DeleteAsync($"{RolesRoute}/{id}?replacementRoleId={manager.GetProperty("id").GetGuid()}");
         var users = await admin.GetFromJsonAsync<JsonElement>("/api/admin/users");
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, promoted.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         var moved = users.EnumerateArray().Single(row => row.GetProperty("id").GetGuid() == user.Id);
         Assert.Equal(RoleNames.Manager, moved.GetProperty("role").GetString());

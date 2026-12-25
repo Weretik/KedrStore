@@ -295,7 +295,7 @@ public sealed class StaffAccountService(
     }
 
     /// <summary>
-    /// Spec identity/003 R-9: the role must be a stored staff role, and only an administrator may give the
+    /// Spec identity/003 R-9: the role must be a stored staff role, and only an administrator may give an
     /// administrator role.
     /// </summary>
     private async Task<(Result? Failure, string Title)> CheckAssignableAsync(string role, CancellationToken cancellationToken)
@@ -310,7 +310,7 @@ public sealed class StaffAccountService(
     }
 
     private bool ActorIsAdministrator() =>
-        httpContextAccessor.HttpContext?.User.IsInRole(RoleNames.Admin) ?? false;
+        httpContextAccessor.HttpContext?.User is { } actor && RoleNames.Administrators.Any(actor.IsInRole);
 
     private Guid? CurrentUserId() =>
         Guid.TryParse(httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
