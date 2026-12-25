@@ -41,7 +41,7 @@ Set-Cookie: kedr.csrf
 
 - `SignInManager` writes the session cookie; its lifetime is `Identity:CookieSession:LifetimeDays` (sliding).
 - The cookie carries the security stamp. Every `SecurityStampValidationMinutes` (default 5) the stamp is checked, so a password change, a role change, or blocking ends the session within that interval.
-- [CookieCsrfMiddleware](../../../../../src/Bootstrapper/Host.Api/Security/Csrf/CookieCsrfMiddleware.cs) applies to requests that carry the session cookie and no bearer header. A `GET`, `HEAD`, or `OPTIONS` request passes and gets a fresh `kedr.csrf` cookie if the old one is gone. Any other request must send `X-CSRF-Token` equal to the `kedr.csrf` cookie, otherwise `400`. Cookie login is exempt, so a stale cookie cannot block signing in; SameSite=Lax covers it.
+- [CookieCsrfMiddleware](../../../../../src/Bootstrapper/Host.Api/Security/Csrf/CookieCsrfMiddleware.cs) applies to requests that carry the session cookie and no bearer header. A `GET`, `HEAD`, or `OPTIONS` request passes and gets a fresh `kedr.csrf` cookie if the old one is gone. Any other request must send `X-CSRF-Token` equal to the `kedr.csrf` cookie, otherwise `400` `ProblemDetails` with `code` `invalid_csrf_token`. Cookie login is exempt, so a stale cookie cannot block signing in; SameSite=Lax covers it.
 - The CSRF cookie uses `Identity:SessionCookies:CsrfCookieDomain` (production: `classkedr.com.ua`), so the frontends on other subdomains can read it.
 - Local frontend development over plain HTTP needs `Identity:CookieSession:RequireSecure=false` and a `CookieName` without the `__Host-` prefix; the options validation rejects any other combination.
 

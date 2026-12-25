@@ -6,7 +6,7 @@ The versioned OpenAPI entry point is [openapi.json](openapi.json). Generate type
 
 Each client signs in its own way; see the session operations in [openapi.json](openapi.json).
 
-**Admin and storefront (browser).** Call `POST /api/auth/cookie/login` with `credentials: 'include'`. The API sets the HttpOnly session cookie `__Host-kedr.session` and the readable `kedr.csrf` cookie; no token reaches JavaScript. Send every request with `credentials: 'include'`. Every request that is not `GET`, `HEAD`, or `OPTIONS` must carry `X-CSRF-Token` equal to the current `kedr.csrf` cookie, otherwise `400`. `GET /api/auth/session/me` returns the user and reissues a missing CSRF cookie. Sign out with `POST /api/auth/cookie/logout`.
+**Admin and storefront (browser).** Call `POST /api/auth/cookie/login` with `credentials: 'include'`. The API sets the HttpOnly session cookie `__Host-kedr.session` and the readable `kedr.csrf` cookie; no token reaches JavaScript. Send every request with `credentials: 'include'`. Every request that is not `GET`, `HEAD`, or `OPTIONS` must carry `X-CSRF-Token` equal to the current `kedr.csrf` cookie, otherwise `400` with `code` `invalid_csrf_token`: ask the user to reload the page. `GET /api/auth/session/me` returns the user and reissues a missing CSRF cookie. Sign out with `POST /api/auth/cookie/logout`.
 
 **Mobile.** Call `POST /api/auth/mobile/login`; keep `accessToken` and `refreshToken` in the device secure store. Send `Authorization: Bearer <accessToken>`. On `401`, call `POST /api/auth/mobile/refresh` with `{ refreshToken }` once and retry; each refresh returns a new pair and the old refresh token stops working. Sign out with `POST /api/auth/mobile/logout` and `{ refreshToken }`. Bearer requests need no CSRF header.
 
@@ -18,7 +18,7 @@ The host has a fallback policy that requires authentication. Public endpoints ar
 
 - JSON property names use ASP.NET Core camelCase.
 - Lists have the shape `{ pagedInfo, value }`. `pagedInfo` contains `pageNumber`, `pageSize`, `totalPages`, and `totalRecords`; `value` is an array of rows.
-- Every error is `application/problem+json` (RFC 9457): `title`, `status`, `detail` (the first message, Ukrainian), `traceId`, and `code`: the rule's own code (for example `invalid_lines`) or `validation`, `invalid_request` (unreadable body), `unauthorized`, `forbidden`, `not_found`, `conflict`, `unavailable`, `unexpected`. Branch on `code`, not on the localized text.
+- Every error is `application/problem+json` (RFC 9457): `title`, `status`, `detail` (the first message, Ukrainian), `traceId`, and `code`: the rule's own code (for example `invalid_lines`) or `validation`, `invalid_request` (unreadable body), `invalid_csrf_token` (stale browser session), `unauthorized`, `forbidden`, `not_found`, `conflict`, `unavailable`, `unexpected`. Branch on `code`, not on the localized text.
 - A `400` with field errors also has `errors`: `{ field: [messages] }`.
 - The order checkout `409` keeps `code` (`quote_changed` or `idempotency_conflict`) and `quote` at the top level. `401` means authentication is missing/invalid; `403` means an authenticated user lacks permission.
 - Decimal values are JSON numbers. Identifiers are integers unless the schema explicitly defines `uuid` or `string`.
