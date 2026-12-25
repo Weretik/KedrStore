@@ -13,7 +13,7 @@ internal sealed class MediaFileLookup(MediaDbContext db, IMediaUrlBuilder urls) 
 
         var fileIds = ids.Distinct().Where(id => id > 0).Select(MediaFileId.FromStorage).ToList();
         var files = await db.MediaFiles.AsNoTracking()
-            .Where(file => fileIds.Contains(file.Id))
+            .Where(file => fileIds.Contains(file.Id) && file.ContentType != MediaFile.PdfContentType)
             .Select(file => new { file.Id, file.FileName, file.StorageKey, file.Width, file.Height })
             .ToListAsync(cancellationToken);
 

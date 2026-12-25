@@ -9,6 +9,7 @@ public sealed class GetMediaFolderTreeHandler(IReadMediaDbContext db)
         CancellationToken cancellationToken)
     {
         var counts = await db.MediaFiles.AsNoTracking()
+            .Where(file => file.ContentType != MediaFile.PdfContentType)
             .GroupBy(file => file.FolderId)
             .Select(group => new { FolderId = group.Key, Count = group.Count() })
             .ToListAsync(cancellationToken);

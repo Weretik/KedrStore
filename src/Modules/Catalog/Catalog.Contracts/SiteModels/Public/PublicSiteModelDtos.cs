@@ -19,7 +19,16 @@ public sealed record PublicSiteModelDto(
 {
     /// <summary>The model's category is closed from search (spec catalog/011 R-01): the page gets <c>noindex</c>.</summary>
     public bool IsClosedFromSearch { get; init; }
+
+    /// <summary>Files to download, in order (spec catalog/016); empty when the model has none.</summary>
+    public IReadOnlyList<PublicSiteModelDocumentDto> Documents { get; init; } = [];
 }
+
+/// <summary>
+/// A PDF of the model. <c>Id</c> stays when the file is replaced; <c>Title</c> is in the requested language, the
+/// Ukrainian one when Russian is not written.
+/// </summary>
+public sealed record PublicSiteModelDocumentDto(int Id, string Title, long SizeBytes, string Url);
 
 public sealed record PublicSiteModelCategoryDto(int Id, string Slug, string Name);
 

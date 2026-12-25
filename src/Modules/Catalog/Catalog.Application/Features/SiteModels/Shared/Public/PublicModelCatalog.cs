@@ -26,6 +26,8 @@ public sealed class PublicModelCatalog
     public required IReadOnlyDictionary<ProductCategoryId, PublicCategoryFacts> Categories { get; init; }
     public required ILookup<ProductCategoryId, PublicCategoryFilterFacts> CategoryFilters { get; init; }
     public required ILookup<ProductGroupId, PublicModelTextFacts> Texts { get; init; }
+    /// <summary>Documents of the models in site order, only those whose file exists (spec catalog/016).</summary>
+    public required ILookup<ProductGroupId, PublicModelDocumentFacts> Documents { get; init; }
 
     private ILookup<ProductCategoryId, ProductCategoryId>? children;
 
@@ -61,12 +63,14 @@ public sealed class PublicModelCatalog
     }
 
     /// <summary>
-    /// When an accepted model or one of its texts last changed, for the sitemap's <c>lastmod</c> (spec catalog/011
+    /// When an accepted model, one of its texts, or its document list last changed, for the sitemap's <c>lastmod</c> (spec catalog/011
     /// R-04); <c>null</c> for a product shown as a model of its own.
     /// </summary>
     public DateTimeOffset? UpdatedAtOf(PublicModelFacts model)
         => model.ModelId is { } id
-            ? Texts[id].Select(text => text.UpdatedAt).Append(model.UpdatedAt).Max()
+            ? Texts[id].Select(text => text.UpdatedAt)
+                .Concat(Documents[id].Select(document => document.UpdatedAt))
+                .Append(model.UpdatedAt).Max()
             : null;
 
     /// <summary>The root first, the category last.</summary>

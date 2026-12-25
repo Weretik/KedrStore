@@ -11,6 +11,7 @@ using Catalog.Api.Endpoints.ProductAttributes;
 using Catalog.Api.Endpoints.Products;
 using Catalog.Api.Endpoints.RetailPrices;
 using Catalog.Api.Endpoints.SiteModels;
+using Catalog.Api.Endpoints.SiteModelDocuments;
 using Catalog.Infrastructure.DependencyInjection;
 using Microsoft.AspNetCore.Routing;
 
@@ -39,6 +40,7 @@ public static class CatalogModule
         endpoints.MapProductsEndpoints();
         endpoints.MapRetailPricesEndpoints();
         endpoints.MapSiteModelsEndpoints();
+        endpoints.MapSiteModelDocumentsEndpoints();
         return endpoints;
     }
 }

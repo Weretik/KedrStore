@@ -240,6 +240,39 @@ public sealed class MediaPostgresTests(MediaPostgresFixture postgres)
         await ResetAsync();
     }
 
+    /// <summary>Spec catalog/016 R-08: PDF documents of other modules stay apart from the pictures.</summary>
+    [SkippableFact]
+    public async Task DocumentStore_KeepsPdfsOfItsDirectory_AndDeletesOnlyThem()
+    {
+        postgres.SkipIfUnavailable();
+        await ResetAsync();
+        var cdn = new FakeMediaStorage();
+        cdn.Files["products/731.jpg"] = [1, 2, 3];
+        await using var provider = BuildProvider(cdn);
+        await RunSync(provider, dryRun: false);
+        long pictureId;
+        await using (var db = postgres.CreateContext())
+            pictureId = (await db.MediaFiles.SingleAsync()).Id.Value;
+        await using var scope = provider.CreateAsyncScope();
+        var store = scope.ServiceProvider.GetRequiredService<IMediaDocumentStore>();
+
+        var stored = (await store.UploadAsync("model-documents", "Інструкція.pdf", "%PDF-1.7"u8.ToArray(), default)).File!;
+
+        Assert.Equal(("Інструкція.pdf", 8L), (stored.FileName, stored.SizeBytes));
+        Assert.Equal([stored.Id], (await store.GetAsync("model-documents", [stored.Id, pictureId], default)).Keys);
+        Assert.Empty(await store.GetAsync("contracts", [stored.Id], default));
+        // A picture field of another module cannot take a PDF.
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<IMediaFileLookup>().GetFilesAsync([stored.Id], default));
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<IMediaFileDirectory>().GetByIdsAsync([stored.Id], default));
+        var sync = await RunSync(provider, dryRun: false);
+        Assert.Equal((0, 0), (sync.Registered, sync.MissingOnCdn));
+
+        await store.DeleteAsync("model-documents", [stored.Id, pictureId], default);
+        await store.DeleteAsync("model-documents", [stored.Id], default);
+        Assert.Equal(["products/731.jpg"], cdn.Files.Keys);
+        await ResetAsync();
+    }
+
     private async Task ResetAsync()
     {
         await using var db = postgres.CreateContext();

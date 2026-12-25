@@ -14,7 +14,7 @@ internal sealed class MediaFileDirectory(IReadMediaDbContext db, IMediaUrlBuilde
 
         var fileIds = ids.Where(id => id > 0).Distinct().Select(MediaFileId.Create).ToArray();
         var rows = await db.MediaFiles.AsNoTracking()
-            .Where(file => fileIds.Contains(file.Id))
+            .Where(file => fileIds.Contains(file.Id) && file.ContentType != MediaFile.PdfContentType)
             .Select(file => new { file.Id, file.StorageKey, file.FileName })
             .ToListAsync(cancellationToken);
 

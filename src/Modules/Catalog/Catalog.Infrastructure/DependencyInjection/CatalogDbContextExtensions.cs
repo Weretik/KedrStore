@@ -1,3 +1,6 @@
+using Catalog.Application.Features.SiteModelDocuments.Commands.SetSiteModelDocuments;
+using Catalog.Infrastructure.Persistence.Groups.Documents;
+using Catalog.Application.Features.SiteModelDocuments.Shared;
 using Catalog.Application.Features.SiteModels.Shared.Public;
 using Catalog.Application.Features.SiteModels.Shared;
 using Catalog.Application.Features.Attributes.Shared;
@@ -41,6 +44,8 @@ public static class CatalogDbContextExtensions
         services.AddScoped<CatalogAttributeReader>();
         services.AddScoped<SiteModelStateReader>();
         services.AddScoped<SiteModelReader>();
+        services.AddScoped<SiteModelDocumentsReader>();
+        services.AddScoped<IProductGroupDocumentListStore, ProductGroupDocumentListStore>();
         services.AddScoped<PublicModelCatalogReader>();
         services.AddSingleton<PublicModelCatalogCache>();
         services.AddScoped<SiteModelChanges>();

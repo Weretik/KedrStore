@@ -5,12 +5,14 @@ namespace Media.Domain.Files;
 /// <summary>
 /// A picture on the CDN, registered in the library. <see cref="StorageKey"/> is the CDN path from its root;
 /// the public URL is built from it at read time. Replacing the picture keeps <see cref="Id"/>, so links stay.
+/// A PDF (<see cref="PdfContentType"/>) is a document of another module: the picture library never shows it.
 /// </summary>
 public sealed class MediaFile : IAggregateRoot
 {
     public const int StorageKeyMaxLength = 500;
     public const int FileNameMaxLength = 200;
     public const int ContentTypeMaxLength = 100;
+    public const string PdfContentType = "application/pdf";
 
     public MediaFileId Id { get; private set; }
     public MediaFolderId? FolderId { get; private set; }

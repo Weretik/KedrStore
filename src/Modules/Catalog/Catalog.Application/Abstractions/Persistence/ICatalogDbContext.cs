@@ -1,6 +1,7 @@
 ﻿using Catalog.Domain.Attributes;
 using Catalog.Domain.Groups;
 using Catalog.Domain.Groups.Texts;
+using Catalog.Domain.Groups.Documents;
 using Catalog.Domain.Attributes.Aliases;
 using Catalog.Domain.Groups.Members;
 using Catalog.Domain.Attributes.ProductValues;
@@ -29,4 +30,6 @@ public interface IReadCatalogDbContext
     DbSet<ProductGroupMember> ProductGroupMembers { get; }
     DbSet<ProductGroupAxis> ProductGroupAxes { get; }
     DbSet<ProductGroupText> ProductGroupTexts { get; }
+    DbSet<ProductGroupDocumentList> ProductGroupDocumentLists { get; }
+    DbSet<ProductGroupDocument> ProductGroupDocuments { get; }
 }
