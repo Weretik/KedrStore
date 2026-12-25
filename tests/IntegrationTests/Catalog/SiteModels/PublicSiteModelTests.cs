@@ -130,7 +130,7 @@ public sealed class PublicSiteModelTests
             {
                 ShortDescription = "Завіса для дверей", SeoTitle = "Завіса KEDR",
                 DescriptionHtml = "<h2>Переваги</h2><p>Тиха робота</p>"
-            }), CancellationToken.None);
+            }, CanEditSeo: true), CancellationToken.None);
         db.ChangeTracker.Clear();
         return db;
     }

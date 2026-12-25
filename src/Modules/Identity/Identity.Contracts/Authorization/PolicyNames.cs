@@ -6,7 +6,7 @@ namespace Identity.Contracts.Authorization;
 /// </summary>
 public static class PolicyNames
 {
-    /// <summary>The «Адміністратор» role itself: own email and password of the administrator account.</summary>
+    /// <summary>The administrator roles («Адміністратор», «SEO-адмін»): own email and password of the administrator account.</summary>
     public const string RequireAdminRole = "RequireAdminRole";
 
     /// <summary>Any staff role, whatever its permissions: the staff member's own profile.</summary>

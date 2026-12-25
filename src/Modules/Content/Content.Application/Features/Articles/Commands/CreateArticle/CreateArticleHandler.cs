@@ -22,6 +22,8 @@ public sealed class CreateArticleHandler(
     {
         var input = command.Input;
         var slug = input.Slug?.Trim();
+        if (!command.CanEditSeo && (!string.IsNullOrEmpty(slug) || ArticleTexts.HaveSeo(input.Texts)))
+            return ArticleErrors.SeoNotAllowed().ToResult<AdminArticleDetails>();
         if (string.IsNullOrEmpty(slug))
         {
             var ukTitle = input.Texts.First(text => text.Language == "uk").Title;

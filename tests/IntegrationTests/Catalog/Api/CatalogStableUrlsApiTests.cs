@@ -55,12 +55,30 @@ public sealed class CatalogStableUrlsApiTests
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    /// <summary>Spec identity/004: addresses, category texts and search settings belong to the SEO administrator.</summary>
+    [Theory]
+    [InlineData("/api/categories/2/content/uk")]
+    [InlineData("/api/categories/2/slug")]
+    [InlineData("/api/categories/2/search-settings")]
+    [InlineData("/api/admin/products/20/slug")]
+    [InlineData("/api/admin/product-groups/1/slug")]
+    public async Task Admin_IsForbiddenFromSeoChanges(string url)
+    {
+        await using var db = Seed();
+        using var factory = CreateFactory(db);
+        using var client = factory.CreateClientWithRole("Admin");
+
+        using var response = await client.PutAsJsonAsync(url, new { slug = "nova-adresa" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     [Fact]
     public async Task Admin_HidesCategory_ThenItsPublicPageIsNotFound_SC_M14()
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
 
         using var hide = await admin.PutAsJsonAsync("/api/categories/2/site-visibility", new { isShownOnSite = false });
         Assert.Equal(HttpStatusCode.OK, hide.StatusCode);
@@ -77,7 +95,7 @@ public sealed class CatalogStableUrlsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
         var site = factory.CreateClient();
 
         using var before = JsonDocument.Parse(await site.GetStringAsync("/api/catalog/uk/categories/by-slug/furnitura"));
@@ -95,7 +113,7 @@ public sealed class CatalogStableUrlsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
         using var manager = factory.CreateClientWithRole("Manager");
 
         using var save = await admin.PutAsJsonAsync("/api/categories/2/content/uk", new
@@ -132,7 +150,7 @@ public sealed class CatalogStableUrlsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
 
         using var invalid = await admin.PutAsJsonAsync("/api/categories/2/slug", new { slug = "Bad Slug" });
         using var taken = await admin.PutAsJsonAsync("/api/categories/2/slug", new { slug = "zamky-stari" });

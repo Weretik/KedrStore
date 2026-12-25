@@ -266,7 +266,7 @@ public sealed class ArticlesPostgresTests(ContentPostgresFixture postgres)
                 scope.ServiceProvider.GetRequiredService<IArticleHtmlSanitizer>(),
                 new TestContentEditor(),
                 TimeProvider.System)
-            .Handle(new CreateArticleCommand(input), default);
+            .Handle(new CreateArticleCommand(input, true), default);
     }
 
     private async Task<Result<AdminArticleDetails>> SendUpdate(ServiceProvider provider, long id, ArticleInput input)
@@ -279,7 +279,7 @@ public sealed class ArticlesPostgresTests(ContentPostgresFixture postgres)
                 scope.ServiceProvider.GetRequiredService<IArticleHtmlSanitizer>(),
                 new TestContentEditor(),
                 TimeProvider.System)
-            .Handle(new UpdateArticleCommand(id, input), default);
+            .Handle(new UpdateArticleCommand(id, input, true), default);
     }
 
     private async Task ResetAsync()

@@ -2,7 +2,7 @@
 
 **Static code check:** 2026-11-26. **Module:** Content.
 
-The admin «Переадресації»: old site address → new address. The site answers each old address with a permanent 301 before rendering anything. Managers, SEO specialists and Admins edit; the site reads the whole list anonymously and keeps it in memory for five minutes.
+The admin «Переадресації»: old site address → new address. The site answers each old address with a permanent 301 before rendering anything. Staff read it, only «SEO-адмін» edits (spec identity/004); the site reads the whole list anonymously and keeps it in memory for five minutes.
 
 ## Structure and relationships
 

@@ -18,7 +18,7 @@ The active admin list also carries `productCount` (all active products of the ca
 
 **Cache** ([read cache](../platform/read-cache.md), ADR-0016): the public tree is kept in memory for 2 minutes per language as [CategoryTreeSnapshot](../../../../src/Modules/Catalog/Catalog.Application/Features/Categories/Shared/Tree/CategoryTreeSnapshot.cs) ([CategoryTreeCache](../../../../src/Modules/Catalog/Catalog.Application/Features/Categories/Shared/Tree/CategoryTreeCache.cs)). The «show on site» mark and a category slug change drop it on their instance at once; product counts from the 1C import show within 2 minutes.
 
-Access: reads need `catalog.categories:view` (or the view of «Товари» or «Моделі»); slug edit, content save, the «show on site» mark, the search settings, the site names, and `deleted=true` need `extra.site-structure` (spec identity/003).
+Access: reads need `catalog.categories:view` (or the view of «Товари» or «Моделі»); the «show on site» mark, the site names, and `deleted=true` need `extra.site-structure` (spec identity/003); slug edit, content save and the search settings need `extra.seo`, «SEO-адмін» only (spec identity/004).
 
 ## Code structure
 

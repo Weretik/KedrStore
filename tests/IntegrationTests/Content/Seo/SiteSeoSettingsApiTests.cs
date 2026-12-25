@@ -45,10 +45,11 @@ public sealed class SiteSeoSettingsApiTests
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
     [InlineData("User", HttpStatusCode.Forbidden)]
-    [InlineData("Manager", HttpStatusCode.OK)]
-    [InlineData("Seo", HttpStatusCode.OK)]
-    [InlineData("Admin", HttpStatusCode.OK)]
-    public async Task AdminUpdate_IsForContentEditors(string? role, HttpStatusCode expected)
+    [InlineData("Manager", HttpStatusCode.Forbidden)]
+    [InlineData("Seo", HttpStatusCode.Forbidden)]
+    [InlineData("Admin", HttpStatusCode.Forbidden)]
+    [InlineData("SeoAdmin", HttpStatusCode.OK)]
+    public async Task AdminUpdate_IsForTheSeoAdministratorOnly(string? role, HttpStatusCode expected)
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
@@ -64,7 +65,7 @@ public sealed class SiteSeoSettingsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var seo = factory.CreateClientWithRole("Seo");
+        using var seo = factory.CreateClientWithRole("SeoAdmin");
 
         using var update = await seo.PutAsJsonAsync(AdminUrl, ValidBody);
         Assert.Equal(HttpStatusCode.OK, update.StatusCode);
@@ -89,7 +90,7 @@ public sealed class SiteSeoSettingsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
 
         using var response = await manager.PutAsJsonAsync(AdminUrl, new { shareImageMediaFileId = 99 });
 
@@ -103,7 +104,7 @@ public sealed class SiteSeoSettingsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
 
         using var response = await manager.PutAsJsonAsync(AdminUrl, new { googleAnalyticsId = "UA-12345-1" });
 
@@ -116,7 +117,7 @@ public sealed class SiteSeoSettingsApiTests
     {
         await using var db = Seed(shareImageMediaFileId: 99);
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
 
         using var admin = JsonDocument.Parse(await manager.GetStringAsync(AdminUrl));
         Assert.True(admin.RootElement.GetProperty("shareImage").GetProperty("missing").GetBoolean());

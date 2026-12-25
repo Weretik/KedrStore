@@ -44,7 +44,8 @@ public static class PermissionCatalog
     public static IReadOnlyList<SpecialPermission> Specials { get; } =
     [
         new("extra.mobile-app", "Мобільний застосунок «Кедр Менеджер»"),
-        new("extra.site-structure", "Адреси сторінок і структура каталогу на сайті"),
+        new("extra.site-structure", "Структура каталогу на сайті"),
+        new("extra.seo", "Редагування SEO"),
         new("extra.retail-prices", "Роздрібні ціни з Excel"),
     ];
 
@@ -53,9 +54,28 @@ public static class PermissionCatalog
         [.. Sections.SelectMany(section => section.Actions.Select(action => CodeOf(section.Code, action))),
          .. Specials.Select(special => special.Code)];
 
+    /// <summary>
+    /// Spec identity/004 R-1: every SEO change. Only the role «SEO-адмін» holds these; no other role can be given them.
+    /// </summary>
+    public static IReadOnlyList<string> SeoCodes { get; } =
+    [
+        CodeOf("site.page-seo", PermissionAction.Edit),
+        CodeOf("site.seo-settings", PermissionAction.Edit),
+        CodeOf("site.redirects", PermissionAction.Edit),
+        CodeOf("site.redirects", PermissionAction.Delete),
+        "extra.seo",
+    ];
+
+    /// <summary>The codes a role other than «SEO-адмін» can hold, in catalog order.</summary>
+    public static IReadOnlyList<string> AssignableCodes { get; } = [.. AllCodes.Except(SeoCodes, StringComparer.Ordinal)];
+
     private static readonly HashSet<string> Known = new(AllCodes, StringComparer.Ordinal);
 
+    private static readonly HashSet<string> Assignable = new(AssignableCodes, StringComparer.Ordinal);
+
     public static bool IsKnown(string code) => Known.Contains(code);
+
+    public static bool IsAssignable(string code) => Assignable.Contains(code);
 
     public static PermissionSection? FindSection(string code) =>
         Sections.FirstOrDefault(section => section.Code == code);

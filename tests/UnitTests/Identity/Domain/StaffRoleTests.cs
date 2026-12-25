@@ -3,7 +3,7 @@ using Identity.Domain.Roles.Catalog;
 
 namespace UnitTests.Identity.Domain;
 
-/// <summary>Spec identity/003 R-2, R-3, R-4.</summary>
+/// <summary>Spec identity/003 R-2, R-3, R-4; spec identity/004 R-1, R-2, R-3.</summary>
 public sealed class StaffRoleTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 16, 10, 0, 0, TimeSpan.Zero);
@@ -48,16 +48,39 @@ public sealed class StaffRoleTests
     }
 
     [Fact]
-    public void LockedRole_AllowsEverything_AndCannotChangeOrBeDeleted()
+    public void Administrator_AllowsEverythingButSeoChanges_AndCannotChangeOrBeDeleted()
     {
         var admin = StaffRole.CreateLocked(StaffRoleId.New(), "Admin", RoleTitle.Create("Адміністратор").Value,
             "Усі розділи", Now);
 
-        Assert.All(PermissionCatalog.AllCodes, code => Assert.True(admin.Allows(P(code))));
-        Assert.Equal(PermissionCatalog.AllCodes, admin.EffectiveCodes);
+        Assert.Equal(PermissionCatalog.AssignableCodes, admin.EffectiveCodes);
+        Assert.True(admin.Allows(P("site.page-seo:view")));
+        Assert.All(PermissionCatalog.SeoCodes, code => Assert.False(admin.Allows(Permission.FromStorage(code))));
         Assert.Equal("Identity.StaffRole.Locked",
             admin.Change(RoleTitle.Create("Інша").Value, null, [], Now).Error!.Code);
         Assert.Equal("Identity.StaffRole.Locked", admin.EnsureCanDelete().Error!.Code);
+    }
+
+    [Fact]
+    public void SeoAdministrator_AllowsEverything()
+    {
+        var seoAdmin = StaffRole.CreateLocked(StaffRoleId.New(), StaffRoleDefaults.SeoAdminKey,
+            RoleTitle.Create("SEO-адмін").Value, "Усі розділи та зміни SEO", Now);
+
+        Assert.Equal(PermissionCatalog.AllCodes, seoAdmin.EffectiveCodes);
+        Assert.Equal("Identity.StaffRole.Locked", seoAdmin.EnsureCanDelete().Error!.Code);
+    }
+
+    [Fact]
+    public void SeoChanges_CannotBeGivenToARole_AndACopyLeavesThemOut()
+    {
+        Assert.All(PermissionCatalog.SeoCodes,
+            code => Assert.Equal("Identity.StaffRole.SeoReserved", Permission.Create(code).Error!.Code));
+
+        var copy = StaffRole.Create(StaffRoleId.New(), "role-copy", RoleTitle.Create("Копія").Value, null,
+            PermissionCatalog.AllCodes.Select(Permission.FromStorage), Now).Value;
+
+        Assert.Equal(PermissionCatalog.AssignableCodes, copy.EffectiveCodes);
     }
 
     [Fact]

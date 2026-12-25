@@ -43,7 +43,7 @@ public sealed class CategorySearchSettingsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db, new FakeProductMediaLibrary());
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
 
         using var close = await admin.PutAsJsonAsync("/api/categories/1/search-settings", new { isClosedFromSearch = true });
         Assert.Equal(HttpStatusCode.OK, close.StatusCode);
@@ -68,7 +68,7 @@ public sealed class CategorySearchSettingsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db, new FakeProductMediaLibrary());
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
 
         using var set = await admin.PutAsJsonAsync("/api/categories/2/site-names",
             new { nameUk = "Дверні замки", nameRu = "Дверные замки" });
@@ -99,7 +99,7 @@ public sealed class CategorySearchSettingsApiTests
         var media = new FakeProductMediaLibrary();
         media.Add(70, "seo/zamky.webp");
         using var factory = CreateFactory(db, media);
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
 
         using var missing = await admin.PutAsJsonAsync("/api/categories/2/search-settings",
             new { isClosedFromSearch = false, shareImageMediaFileId = 99 });
@@ -123,7 +123,7 @@ public sealed class CategorySearchSettingsApiTests
     {
         await using var db = Seed();
         using var factory = CreateFactory(db, new FakeProductMediaLibrary());
-        using var admin = factory.CreateClientWithRole("Admin");
+        using var admin = factory.CreateClientWithRole("SeoAdmin");
         using var save = await admin.PutAsJsonAsync("/api/categories/2/content/uk", new { seoTitle = "Замки" });
         Assert.Equal(HttpStatusCode.OK, save.StatusCode);
         var textChange = (await db.CategoryContents.AsNoTracking().SingleAsync()).UpdatedAt;

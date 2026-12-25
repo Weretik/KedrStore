@@ -14,7 +14,7 @@ using Catalog.Api.Endpoints.Groups.RenameAdminProductGroup;
 namespace Catalog.Api.Endpoints.Groups;
 
 /// <summary>
-/// Variant groups (spec catalog/006): Manager and Admin edit them; only Admin and Seo change a group slug.
+/// Variant groups (spec catalog/006): Manager and Admin edit them; only the SEO administrator changes a group slug.
 /// </summary>
 public static class GroupsEndpoints
 {

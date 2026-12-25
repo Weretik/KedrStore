@@ -37,6 +37,8 @@ public sealed class SetSiteModelTextHandler(
             return RowVersions.Changed<SiteModelDto>();
         var isNew = text is null;
         text ??= ProductGroupText.Create(modelId, command.Language, now);
+        if (!command.CanEditSeo && text.ChangesSeo(request.SeoTitle, request.SeoDescription))
+            return ProductGroupErrors.SeoNotAllowed().ToResult<SiteModelDto>();
         var updated = text.Update(request.ShortDescription, description.Value, request.SeoTitle,
             request.SeoDescription, now);
         if (updated.IsFailure)

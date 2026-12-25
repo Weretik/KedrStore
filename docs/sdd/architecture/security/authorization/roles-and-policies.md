@@ -8,7 +8,7 @@ Authentication answers **who is calling**; authorization answers **whether that 
 
 ## Endpoint access
 
-Checked 2026-12-16, after [role permissions](../../../specs/identity/003-role-permissions/README.md) ([ADR-0020](../../decisions/0020-permissions-per-section-from-the-database.md)). Every staff area is checked by a **permission** the administrator edits in the admin «Система → Ролі та доступ», never by a fixed role.
+Checked 2026-12-25, after [role permissions](../../../specs/identity/003-role-permissions/README.md) ([ADR-0020](../../decisions/0020-permissions-per-section-from-the-database.md)). Every staff area is checked by a **permission** the administrator edits in the admin «Система → Ролі та доступ», never by a fixed role.
 
 A permission is `<section>:<action>` or a special action `extra.<name>`. The action comes from the HTTP method: `GET`/`HEAD` view, `DELETE` delete, every other method edit; a `DELETE` that only undoes an edit says so with `.WithPermissionAction("edit")`. A read also passes with the view of a **reader** section, a page that shows that data (for example «Моделі» reads products). A permission on a group and one on an endpoint must both pass.
 
@@ -16,13 +16,13 @@ A permission is `<section>:<action>` or a special action `extra.<name>`. The act
 | --- | --- | --- |
 | Overview («Огляд») | `/api/admin/catalog/overview`, `/api/admin/content/overview`, `GET /api/admin/order-workspace/overview` | `overview` |
 | Sales: order workspace, history, site orders, customers | `/api/admin/order-workspace`, `/api/admin/orders`, `/api/admin/quick-orders`, `/api/admin/customers` | `sales.orders`, `sales.history`, `sales.site-orders`, `sales.customers` |
-| Catalog: products and groups | `/api/admin/products`, `/api/admin/product-groups` | `catalog.products` (readers «Моделі», «Категорії»); slugs, «show on site», and `deleted=true` also need `extra.site-structure` |
-| Catalog: site models, attributes, product attributes | `/api/admin/site-models`, `/api/admin/catalog-attributes`, product attribute routes | `catalog.showcase`; attribute and filter changes also need `extra.site-structure` |
-| Catalog: categories | `/api/categories` | `catalog.categories` (readers «Товари», «Моделі»); slug, content, site names, search settings, visibility, placement and `deleted=true` need `extra.site-structure` |
+| Catalog: products and groups | `/api/admin/products`, `/api/admin/product-groups` | `catalog.products` (readers «Моделі», «Категорії»); «show on site» and `deleted=true` also need `extra.site-structure`, slugs `extra.seo` |
+| Catalog: site models, attributes, product attributes | `/api/admin/site-models`, `/api/admin/catalog-attributes`, product attribute routes | `catalog.showcase`; attribute and filter changes also need `extra.site-structure`; a changed SEO title or description of a model needs `extra.seo` |
+| Catalog: categories | `/api/categories` | `catalog.categories` (readers «Товари», «Моделі»); site names, visibility, placement and `deleted=true` need `extra.site-structure`; slug, content and search settings need `extra.seo` |
 | Catalog: price types | `/api/admin/price-types` | `catalog.price-types` |
 | Catalog: retail price file | `/api/admin/retail-prices` | `catalog.products`; import and unlock also `extra.retail-prices` |
 | Media library | `/api/admin/media/folders`, `/api/admin/media/files` | `catalog.media` (readers: the pages that pick pictures) |
-| Site content | `/api/admin/content/home`, `…/wholesale`, `/api/admin/articles`, `…/contacts`, `…/documents`, `…/gallery`, `…/page-seo`, `…/seo-settings`, `…/redirects` | `site.home`, `site.wholesale`, `site.articles`, `site.contacts`, `site.documents`, `site.gallery`, `site.page-seo`, `site.seo-settings`, `site.redirects` |
+| Site content | `/api/admin/content/home`, `…/wholesale`, `/api/admin/articles`, `…/contacts`, `…/documents`, `…/gallery`, `…/page-seo`, `…/seo-settings`, `…/redirects` | `site.home`, `site.wholesale`, `site.articles`, `site.contacts`, `site.documents`, `site.gallery`, `site.page-seo`, `site.seo-settings`, `site.redirects`; edits of the last three belong to «SEO-адмін» only; a changed address or SEO text of an article needs `extra.seo` |
 | SEO review | `/api/admin/catalog/seo-review`, `/api/admin/content/seo-review` | `site.seo-review` |
 | Site refresh | `POST /api/admin/content/site-refresh` | the edit of any site section |
 | Own tasks | `/api/work` | `work.tasks` |
@@ -48,7 +48,8 @@ Staff roles are rows of `identity."StaffRoles"` (title, description, permission 
 
 | Role | Key | Rights | Created by `Host.Jobs --job=migrate` |
 | --- | --- | --- | --- |
-| «Адміністратор» | `Admin` | every permission; locked: never edited or deleted | yes |
+| «Адміністратор» | `Admin` | every permission except the SEO changes ([identity/004](../../../specs/identity/004-seo-administrator/README.md)); locked: never edited or deleted | yes |
+| «SEO-адмін» | `SeoAdmin` | every permission; the only role that changes SEO; locked | yes |
 | «SEO-спеціаліст» | `Seo` | the manager's rights and `extra.site-structure` (seeded once, editable) | yes |
 | «Менеджер» | `Manager` | every section outside «Звіти» and «Система» without media delete, `extra.mobile-app`, `extra.retail-prices` (seeded once, editable) | yes |
 | new roles | `role-<guid>` | what the administrator ticks | no |
@@ -65,7 +66,7 @@ Policies in `Identity.Contracts/Authorization/PolicyNames.cs`, registered by `Ho
 | Policy | Meaning |
 | --- | --- |
 | fallback | signed in |
-| `RequireAdminRole` | the «Адміністратор» role itself (own email and password of the admin account) |
+| `RequireAdminRole` | the administrator roles, «Адміністратор» and «SEO-адмін» (own email and password of the admin account) |
 | `Staff` | any staff role, whatever its rights |
 
 ## Protecting endpoints

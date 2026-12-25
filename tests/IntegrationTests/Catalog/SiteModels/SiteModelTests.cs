@@ -339,7 +339,7 @@ public sealed class SiteModelTests
         foreach (var language in ProductGroupText.Languages)
         {
             var saved = await handlers.SetText.Handle(new SetSiteModelTextCommand(modelId, language,
-                new SetSiteModelTextRequest { ShortDescription = "Опис", SeoDescription = "Опис для пошуку" }),
+                new SetSiteModelTextRequest { ShortDescription = "Опис", SeoDescription = "Опис для пошуку" }, CanEditSeo: true),
                 CancellationToken.None);
             Assert.True(saved.IsSuccess);
         }

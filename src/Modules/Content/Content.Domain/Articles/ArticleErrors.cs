@@ -18,6 +18,10 @@ public static class ArticleErrors
     public static DomainError CoverInvalid() =>
         new("Content.Article.Cover.Invalid", "Оберіть зображення з медіатеки.", Field: "CoverMediaFileId");
 
+    /// <summary>Spec identity/004 R-4: the address and the search texts belong to the SEO administrator.</summary>
+    public static DomainError SeoNotAllowed() =>
+        DomainError.Forbidden("Content.Article.SeoNotAllowed", "Змінювати SEO може лише роль «SEO-адмін».");
+
     public static DomainError Required(string field) =>
         new($"Content.Article.{field}.Required", "Заповніть це поле.", Field: field);
 

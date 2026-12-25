@@ -57,7 +57,7 @@ public sealed class SiteModelDescriptionMigrationPostgresTests(CatalogPostgresFi
                     new SiteModelReader(new SiteModelStateReader(db, NoReadCache.Instance)),
                     new SiteModelDescriptionCleaner(new FakeProductMediaLibrary()), TimeProvider.System)
                 .Handle(new SetSiteModelTextCommand(modelId, "ru",
-                    new SetSiteModelTextRequest { Description = SavedText }), CancellationToken.None);
+                    new SetSiteModelTextRequest { Description = SavedText }, CanEditSeo: true), CancellationToken.None);
             Assert.Equal(ExpectedHtml, saved.Value.Texts.Single(text => text.Language == "ru").DescriptionHtml);
         }
         finally

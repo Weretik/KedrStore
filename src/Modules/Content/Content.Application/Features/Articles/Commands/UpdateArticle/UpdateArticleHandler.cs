@@ -29,6 +29,8 @@ public sealed class UpdateArticleHandler(
         if (RowVersions.IsStale(input.Version, article.Version))
             return RowVersions.Changed<AdminArticleDetails>();
         var slug = input.Slug!.Trim();
+        if (!command.CanEditSeo && ArticleTexts.ChangeSeo(article, slug, input.Texts))
+            return ArticleErrors.SeoNotAllowed().ToResult<AdminArticleDetails>();
         if (await ArticleSlugs.IsTakenAsync(db, slug, id, cancellationToken))
             return ArticleSlugs.TakenResult(slug);
 

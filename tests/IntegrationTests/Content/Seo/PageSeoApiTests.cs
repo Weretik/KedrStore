@@ -32,9 +32,10 @@ public sealed class PageSeoApiTests
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
     [InlineData("User", HttpStatusCode.Forbidden)]
-    [InlineData("Manager", HttpStatusCode.OK)]
-    [InlineData("Admin", HttpStatusCode.OK)]
-    public async Task AdminUpdate_IsForManagersAndAdmins(string? role, HttpStatusCode expected)
+    [InlineData("Manager", HttpStatusCode.Forbidden)]
+    [InlineData("Admin", HttpStatusCode.Forbidden)]
+    [InlineData("SeoAdmin", HttpStatusCode.OK)]
+    public async Task AdminUpdate_IsForTheSeoAdministratorOnly(string? role, HttpStatusCode expected)
     {
         await using var db = CreateDb();
         using var factory = CreateFactory(db);
@@ -51,7 +52,7 @@ public sealed class PageSeoApiTests
     {
         await using var db = CreateDb();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
 
         using var first = await manager.PutAsJsonAsync("/api/admin/content/page-seo/Wholesale",
             new { titleUk = "  Фурнітура оптом  ", descriptionUk = "Опис", titleRu = "Фурнитура оптом" });
@@ -80,7 +81,7 @@ public sealed class PageSeoApiTests
     {
         await using var db = CreateDb();
         using var factory = CreateFactory(db);
-        using var manager = factory.CreateClientWithRole("Manager");
+        using var manager = factory.CreateClientWithRole("SeoAdmin");
 
         using var page = await manager.PutAsJsonAsync("/api/admin/content/page-seo/Checkout", new { titleUk = "x" });
         using var tooLong = await manager.PutAsJsonAsync("/api/admin/content/page-seo/Home",

@@ -98,7 +98,7 @@ public sealed class AdminSiteModelsApiTests
         using var renamed = await manager.PutAsJsonAsync($"{Base}/{id}", new { name = "Ручка KEDR" });
         Assert.Equal(HttpStatusCode.OK, renamed.StatusCode);
         using var texts = await manager.PutAsJsonAsync($"{Base}/{id}/texts/uk",
-            new { shortDescription = "Ручка для дверей", seoDescription = "Ручка KEDR для міжкімнатних дверей" });
+            new { shortDescription = "Ручка для дверей" });
         Assert.Equal(HttpStatusCode.OK, texts.StatusCode);
         using var badLanguage = await manager.PutAsJsonAsync($"{Base}/{id}/texts/en", new { shortDescription = "x" });
         Assert.Equal(HttpStatusCode.BadRequest, badLanguage.StatusCode);
@@ -116,6 +116,29 @@ public sealed class AdminSiteModelsApiTests
         Assert.Equal(HttpStatusCode.Forbidden,
             (await manager.PutAsJsonAsync($"/api/admin/product-groups/{id}/slug", new { slug = "ruchka-kedr" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await manager.GetAsync($"{Base}/999")).StatusCode);
+    }
+
+    /// <summary>Spec identity/004 R-4: one form, but its SEO texts change only for the SEO administrator.</summary>
+    [Fact]
+    public async Task OnlyTheSeoAdministrator_ChangesTheSeoTexts()
+    {
+        await using var db = await SeedAsync();
+        using var factory = CreateFactory(db);
+        using var admin = factory.CreateClientWithRole("Admin");
+        using var seoAdmin = factory.CreateClientWithRole("SeoAdmin");
+        using var list = JsonDocument.Parse(await admin.GetStringAsync(Base));
+        var url = $"{Base}/{list.RootElement.GetProperty("items")[0].GetProperty("id").GetInt32()}/texts/uk";
+
+        using var refused = await admin.PutAsJsonAsync(url, new { shortDescription = "Опис", seoTitle = "Мій" });
+        using var saved = await seoAdmin.PutAsJsonAsync(url, new { shortDescription = "Опис", seoTitle = "Ручка KEDR" });
+        using var cleared = await admin.PutAsJsonAsync(url, new { shortDescription = "Новий опис" });
+        using var kept = await admin.PutAsJsonAsync(url, new { shortDescription = "Новий опис", seoTitle = "Ручка KEDR" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Contains("SEO-адмін", JsonDocument.Parse(await refused.Content.ReadAsStringAsync()).RootElement.ToString());
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, cleared.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, kept.StatusCode);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(CatalogDbContext db)

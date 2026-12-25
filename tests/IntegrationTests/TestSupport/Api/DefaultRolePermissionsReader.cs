@@ -13,7 +13,7 @@ internal sealed class DefaultRolePermissionsReader : IRolePermissionsReader
 {
     private static readonly Dictionary<string, HashSet<string>> ByKey = StaffRoleDefaults.All.ToDictionary(
         role => role.Key,
-        role => new HashSet<string>(role.Codes ?? PermissionCatalog.AllCodes, StringComparer.Ordinal),
+        role => new HashSet<string>(role.Codes ?? StaffRoleDefaults.LockedCodes(role.Key), StringComparer.Ordinal),
         StringComparer.Ordinal);
 
     public Task<StaffAccess> GetAsync(IEnumerable<string> roleKeys, CancellationToken cancellationToken)

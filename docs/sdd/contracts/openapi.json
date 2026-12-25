@@ -2089,7 +2089,7 @@
           "AdminProductGroups"
         ],
         "summary": "Change a group slug",
-        "description": "Admin or Seo only. The old slug goes to the slug history and is never given to another group.",
+        "description": "The SEO administrator only. The old slug goes to the slug history and is never given to another group.",
         "operationId": "changeAdminProductGroupSlug",
         "parameters": [
           {
@@ -4732,7 +4732,7 @@
           "AdminSiteModels"
         ],
         "summary": "Save the model's texts in one language",
-        "description": "All four texts are replaced; a missing or blank text is stored empty. DescriptionHtml keeps paragraphs, headings, lists, links and pictures of the media library.",
+        "description": "All four texts are replaced; a missing or blank text is stored empty. DescriptionHtml keeps paragraphs, headings, lists, links and pictures of the media library. Changing the SEO title or description takes the SEO administrator; anyone else sends them as they are stored.",
         "operationId": "setAdminSiteModelText",
         "parameters": [
           {
@@ -5318,7 +5318,7 @@
           "AdminArticles"
         ],
         "summary": "Create an article",
-        "description": "An empty `slug` is generated from the Ukrainian title (KMU-2010 transliteration, `-2`, `-3`… on a clash). `bodyHtml` is sanitized to p, br, strong, em, ul, ol, li, h2, h3, blockquote, and a[href] (http, https, or a path starting with `/`). Not idempotent: repeating the request creates another article.",
+        "description": "An empty `slug` is generated from the Ukrainian title (KMU-2010 transliteration, `-2`, `-3`… on a clash). `bodyHtml` is sanitized to p, br, strong, em, ul, ol, li, h2, h3, blockquote, and a[href] (http, https, or a path starting with `/`). Only the SEO administrator sends `slug`, `seoTitle` and `metaDescription`; anyone else leaves them empty. Not idempotent: repeating the request creates another article.",
         "operationId": "createAdminArticle",
         "requestBody": {
           "content": {
@@ -5343,6 +5343,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5401,7 +5411,7 @@
           "AdminArticles"
         ],
         "summary": "Replace an article's slug, date, publication flag, and both texts",
-        "description": "Full replacement; `slug` is required and must not belong to another article. Repeating it is safe.",
+        "description": "Full replacement; `slug` is required and must not belong to another article. Changing `slug`, `seoTitle` or `metaDescription` takes the SEO administrator; anyone else sends them as they are stored. Repeating it is safe.",
         "operationId": "updateAdminArticle",
         "parameters": [
           {
@@ -5438,6 +5448,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {

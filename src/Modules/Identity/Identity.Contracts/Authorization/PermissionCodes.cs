@@ -41,6 +41,8 @@ public static class PermissionCodes
     {
         public const string MobileApp = "extra.mobile-app";
         public const string SiteStructure = "extra.site-structure";
+        /// <summary>SEO texts, page addresses and search settings; only the role «SEO-адмін» holds it (spec identity/004).</summary>
+        public const string Seo = "extra.seo";
         public const string RetailPrices = "extra.retail-prices";
     }
 }

@@ -130,7 +130,7 @@ public sealed class CatalogFormVersionPostgresTests(CatalogPostgresFixture postg
                 new SiteModelReader(new SiteModelStateReader(db, NoReadCache.Instance)),
                 new SiteModelDescriptionCleaner(new FakeProductMediaLibrary()), TimeProvider.System)
             .Handle(new SetSiteModelTextCommand(modelId, "uk",
-                new SetSiteModelTextRequest { ShortDescription = description, Version = version }),
+                new SetSiteModelTextRequest { ShortDescription = description, Version = version }, CanEditSeo: true),
                 CancellationToken.None);
     }
 
