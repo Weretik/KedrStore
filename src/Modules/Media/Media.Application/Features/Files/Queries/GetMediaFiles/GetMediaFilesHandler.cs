@@ -10,7 +10,7 @@ public sealed class GetMediaFilesHandler(IReadMediaDbContext db, IMediaUrlBuilde
 {
     public async ValueTask<Result<MediaFilePage>> Handle(GetMediaFilesQuery query, CancellationToken cancellationToken)
     {
-        var files = db.MediaFiles.AsNoTracking();
+        var files = db.MediaFiles.AsNoTracking().Where(file => file.ContentType != MediaFile.PdfContentType);
         if (query.FolderId is { } folderId)
         {
             var id = MediaFolderId.Create(folderId);

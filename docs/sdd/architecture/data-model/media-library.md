@@ -27,4 +27,4 @@ erDiagram
     }
 ```
 
-Indexes: `MediaFolders(ParentId)`, `MediaFiles(StorageKey)` unique, `MediaFiles(FolderId, FileName)` for folder pages ordered by name. Folders are virtual: the CDN path in `StorageKey` never changes when a file or folder moves. The public URL is built at read time from `MediaStorage:PublicBaseUrl`.
+Indexes: `MediaFolders(ParentId)`, `MediaFiles(StorageKey)` unique, `MediaFiles(FolderId, FileName)` for folder pages ordered by name. Rows with `ContentType` `application/pdf` are documents of other modules (`FolderId` null, key `model-documents/…`), which the picture library skips. Folders are virtual: the CDN path in `StorageKey` never changes when a file or folder moves. The public URL is built at read time from `MediaStorage:PublicBaseUrl`.

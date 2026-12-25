@@ -25,6 +25,7 @@ using Catalog.Domain.Products;
 using Catalog.Domain.Products.Media;
 using Catalog.Domain.Slugs;
 using IntegrationTests.Catalog.ProductMedia;
+using IntegrationTests.Catalog.SiteModels.Documents;
 using IntegrationTests.TestSupport.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -83,7 +84,7 @@ public sealed class PublicSiteModelPostgresTests(CatalogPostgresFixture postgres
         }
 
         await using var context = postgres.CreateContext();
-        var reader = new PublicModelCatalogReader(context, new FakeProductMediaLibrary(), Options.Create(new RootCategoryId
+        var reader = new PublicModelCatalogReader(context, new FakeProductMediaLibrary(), new FakeModelDocumentFiles(), Options.Create(new RootCategoryId
         {
             DoorsRootCategoryId = "000007226", HardwareRootCategoryId = Root, CosmosRootCategoryId = "Космос",
             CosmosCategoryId = 920000

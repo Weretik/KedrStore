@@ -38,7 +38,7 @@ Layers: Media.Api, Media.Application, Media.Contracts, Media.Domain, Media.Infra
 
 Aggregates: `MediaFile`, `MediaFolder`.
 
-Owns the picture library on the CDN: virtual folders, file records with CDN keys, uploads over FTP, and the CDN sync job. Its tables live in the PostgreSQL schema `media` with their own migration history; it does not reference other modules. Other modules link to library files by `MediaFileId` and read them through `IMediaFileLookup` in Media.Contracts (URL, file name, size), implemented by Media.Infrastructure.
+Owns the picture library on the CDN: virtual folders, file records with CDN keys, uploads over FTP, and the CDN sync job. Its tables live in the PostgreSQL schema `media` with their own migration history; it does not reference other modules. Other modules link to library files by `MediaFileId` and read them through `IMediaFileLookup` in Media.Contracts (URL, file name, size), implemented by Media.Infrastructure. PDF documents other modules offer for download are stored through `IMediaDocumentStore` and stay out of the picture library.
 
 ## Work
 

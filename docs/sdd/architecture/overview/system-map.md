@@ -12,7 +12,7 @@ The first page to open for "where does this live". It lists every host and every
 - Catalog owns categories, products, translations, prices, attributes, site models, the product-list read table, and catalog synchronization with 1C.
 - Sales owns customers and sales counterparties, pricing policy, manager and site orders, the order workspace, and sending orders to 1C and Telegram.
 - Content owns the site texts written in the admin: articles, contacts, requisites, site documents, gallery, home blocks, page search texts, and SEO settings.
-- Media owns the picture library on the CDN: folders, file records, uploads, and the CDN sync job.
+- Media owns the picture library on the CDN: folders, file records, uploads, and the CDN sync job; it also stores the PDF documents of Catalog models.
 - Work owns the staff members' own tasks and the automatic log of their admin changes.
 - Reports owns the owner's reports from uploaded 1C reports: the queue of uploaded files that the background task processes, sales by month, sagging and over-the-norm products, stock and purchase analysis from the 1C movement report (slow stock, purchases, what to buy, turnover, discrepancies), sales insights over two years (year over year, buyer flow, ABC, seasonality, what to offer a buyer), and report names linked with Admin products and clients.
 - Scheduling owns the background task schedules, the scheduler tick, the outbox run, and the run journal.

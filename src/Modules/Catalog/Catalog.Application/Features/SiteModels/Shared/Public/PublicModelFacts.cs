@@ -94,6 +94,14 @@ public sealed record PublicModelTextFacts(
     string SeoDescription,
     DateTimeOffset? UpdatedAt = null);
 
+/// <summary>A document of a model with its file.</summary>
+public sealed record PublicModelDocumentFacts(
+    ProductGroupId ModelId, int Id, string TitleUk, string TitleRu, long SizeBytes, string Url,
+    DateTimeOffset? UpdatedAt = null)
+{
+    public string Title(string language) => PublicText.Localized(language, TitleUk, TitleRu);
+}
+
 internal static class PublicText
 {
     public static string Localized(string language, string uk, string? ru)

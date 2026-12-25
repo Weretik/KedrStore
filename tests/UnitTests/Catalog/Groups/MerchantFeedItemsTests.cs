@@ -137,7 +137,8 @@ public sealed class MerchantFeedItemsTests
             },
             CategoryFilters = Array.Empty<PublicCategoryFilterFacts>().ToLookup(filter => filter.CategoryId),
             Texts = (texts ?? [new PublicModelTextFacts(ModelId, "uk", "Короткий опис", "Повний опис", "<p>Повний опис</p>", "", "Опис для пошуку")])
-                .ToLookup(text => text.ModelId)
+                .ToLookup(text => text.ModelId),
+            Documents = Array.Empty<PublicModelDocumentFacts>().ToLookup(document => document.ModelId)
         };
     }
 

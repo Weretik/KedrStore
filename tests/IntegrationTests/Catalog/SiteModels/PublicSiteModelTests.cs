@@ -65,6 +65,7 @@ using global::Catalog.Infrastructure.Persistence.Products.Prices;
 using global::Catalog.Infrastructure.Persistence.Slugs;
 using global::Infrastructure;
 using IntegrationTests.Catalog.ProductMedia;
+using IntegrationTests.Catalog.SiteModels.Documents;
 using static IntegrationTests.Catalog.Attributes.AttributeImportTestSupport;
 using static IntegrationTests.Catalog.Import.CatalogImportTestSupport;
 using Catalog.Application.Features.SiteModels.Shared.State;
@@ -136,7 +137,7 @@ public sealed class PublicSiteModelTests
     }
 
     private static PublicModelCatalogReader Reader(CatalogDbContext db)
-        => new(db, new FakeProductMediaLibrary(), Options.Create(new RootCategoryId
+        => new(db, new FakeProductMediaLibrary(), new FakeModelDocumentFiles(), Options.Create(new RootCategoryId
         {
             DoorsRootCategoryId = "000007226", HardwareRootCategoryId = Root, CosmosRootCategoryId = "Космос",
             CosmosCategoryId = 920000

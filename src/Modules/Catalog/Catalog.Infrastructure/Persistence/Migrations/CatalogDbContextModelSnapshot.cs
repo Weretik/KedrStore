@@ -636,6 +636,64 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductCategories", "catalog");
                 });
 
+            modelBuilder.Entity("Catalog.Domain.Groups.Documents.ProductGroupDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("FileId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("TitleRu")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("TitleUk")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CatalogProductGroupDocuments_FileId");
+
+                    b.HasIndex("GroupId")
+                        .HasDatabaseName("IX_CatalogProductGroupDocuments_GroupId");
+
+                    b.ToTable("CatalogProductGroupDocuments", "catalog");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.Documents.ProductGroupDocumentList", b =>
+                {
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("GroupId");
+
+                    b.ToTable("CatalogProductGroupDocumentLists", "catalog");
+                });
+
             modelBuilder.Entity("Catalog.Domain.Groups.Members.ProductGroupAxis", b =>
                 {
                     b.Property<int>("GroupId")
@@ -1217,6 +1275,24 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.Navigation("Faq");
                 });
 
+            modelBuilder.Entity("Catalog.Domain.Groups.Documents.ProductGroupDocument", b =>
+                {
+                    b.HasOne("Catalog.Domain.Groups.Documents.ProductGroupDocumentList", null)
+                        .WithMany("Documents")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.Documents.ProductGroupDocumentList", b =>
+                {
+                    b.HasOne("Catalog.Domain.Groups.ProductGroup", null)
+                        .WithOne()
+                        .HasForeignKey("Catalog.Domain.Groups.Documents.ProductGroupDocumentList", "GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Catalog.Domain.Groups.Members.ProductGroupAxis", b =>
                 {
                     b.HasOne("Catalog.Domain.Attributes.CatalogAttribute", null)
@@ -1338,6 +1414,11 @@ namespace Catalog.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Catalog.Domain.Attributes.CatalogAttribute", b =>
                 {
                     b.Navigation("Values");
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Groups.Documents.ProductGroupDocumentList", b =>
+                {
+                    b.Navigation("Documents");
                 });
 
             modelBuilder.Entity("Catalog.Domain.Groups.ProductGroup", b =>

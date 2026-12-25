@@ -18,6 +18,7 @@ namespace Catalog.Application.Features.SiteModels.Shared.Public;
 public sealed class PublicModelCatalogReader(
     IReadCatalogDbContext db,
     IProductMediaLibrary media,
+    IModelDocumentFiles documentFiles,
     IOptions<RootCategoryId> roots,
     PublicModelCatalogCache cache)
 {
@@ -130,8 +131,29 @@ public sealed class PublicModelCatalogReader(
             Dictionary = dictionary,
             Categories = categories,
             CategoryFilters = categoryFilters,
-            Texts = texts
+            Texts = texts,
+            Documents = await ReadDocumentsAsync(acceptedIds, cancellationToken)
         };
+    }
+
+    private async Task<ILookup<ProductGroupId, PublicModelDocumentFacts>> ReadDocumentsAsync(
+        List<ProductGroupId> modelIds, CancellationToken cancellationToken)
+    {
+        var rows = await (from document in db.ProductGroupDocuments.AsNoTracking()
+                where modelIds.Contains(document.GroupId)
+                join list in db.ProductGroupDocumentLists.AsNoTracking() on document.GroupId equals list.GroupId
+                orderby document.Position
+                select new
+                {
+                    document.Id, document.GroupId, document.FileId, document.TitleUk, document.TitleRu, list.UpdatedAt
+                })
+            .ToListAsync(cancellationToken);
+        var files = await documentFiles.GetAsync(rows.Select(row => row.FileId.Value).ToList(), cancellationToken);
+        return rows.Where(row => files.ContainsKey(row.FileId.Value))
+            .Select(row => (Row: row, File: files[row.FileId.Value]))
+            .ToLookup(item => item.Row.GroupId, item => new PublicModelDocumentFacts(item.Row.GroupId,
+                item.Row.Id.Value, item.Row.TitleUk, item.Row.TitleRu, item.File.SizeBytes, item.File.Url,
+                item.Row.UpdatedAt));
     }
 
     /// <summary>Active categories shown on the site, outside the hidden import root, and not under a hidden one.</summary>

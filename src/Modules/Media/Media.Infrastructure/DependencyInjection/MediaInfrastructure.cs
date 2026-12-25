@@ -36,6 +36,7 @@ public static class MediaInfrastructure
         services.AddScoped<IMediaFileDirectory, MediaFileDirectory>();
         services.AddScoped<IMediaFolderArranger, MediaFolderArranger>();
         services.AddScoped<IMediaFileUploader, MediaFileUploader>();
+        services.AddScoped<IMediaDocumentStore, MediaDocumentStore>();
         services.AddScoped<MediaFileChangeNotifier>();
         // Without CDN credentials (local runs, tests) writes answer 503 instead of failing at startup.
         var storage = storageSection.Get<MediaStorageOptions>() ?? new MediaStorageOptions();
