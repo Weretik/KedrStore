@@ -13,7 +13,7 @@ This project is the platform built around 1C:
 | --- | --- |
 | ![Home page](docs/screenshots/site-home.png) | ![Product page](docs/screenshots/site-product.png) |
 
-**In numbers:** 6 modules · ~180 endpoints · ~50 tables · ~1,070 tests (backend and frontends). It replaced the company's old desktop app, and managers now work **about 25% faster**.
+**In numbers:** 6 modules · ~180 endpoints · ~50 tables. It replaced the company's old desktop app, and managers now work **about 25% faster**.
 
 The whole system was designed and built by one developer: backend, web, mobile, CI/CD and cloud setup. AI coding assistants (Claude Code, Codex) were used for coding, reviews and documentation.
 
