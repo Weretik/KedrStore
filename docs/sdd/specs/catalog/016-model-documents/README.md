@@ -44,7 +44,7 @@ Access: the same permissions as the other `api/admin/site-models` operations (`c
 
 ## Data
 
-Schema `catalog`, additive migration `20261225181525_ProductGroupDocuments`; the previous release ignores both tables. Rollback drops them; the PDF files stay in Media.
+Schema `catalog`, additive migration `20261225181525_ProductGroupDocuments`; the previous release ignores both tables. Rollback drops them; the PDF files stay in Media. Release order: this backend first, then kedr-web. The site reads a missing `documents` field as no files, so either side can be rolled back alone.
 
 - `CatalogProductGroupDocumentLists`: `GroupId` (PK, FK to the model, cascade), `UpdatedAt`, `xmin`.
 - `CatalogProductGroupDocuments`: `Id` (int identity), `GroupId` (FK to the list, cascade), `FileId` (Media file ID, no FK across modules, unique), `TitleUk`, `TitleRu`, `Position`; index on `GroupId`.
