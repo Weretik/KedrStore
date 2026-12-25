@@ -7,7 +7,7 @@ Every module keeps its tables and its migration history in its own schema; nothi
 ```text
 KedrStore PostgreSQL
 └── schema catalog
-    └── Catalog / CatalogDbContext — 22 tables
+    └── Catalog / CatalogDbContext — 24 tables
         ├── Categories
         │   ├── ProductCategories          # category tree, slug, names, site names, search mark, soft delete
         │   ├── CategoryContents           # SEO text per category and language
@@ -31,6 +31,8 @@ KedrStore PostgreSQL
         ├── Models (product groups)
         │   ├── CatalogProductGroups       # a model
         │   ├── CatalogProductGroupTexts   # localized model texts
+        │   ├── CatalogProductGroupDocumentLists # a model's document list, its version
+        │   ├── CatalogProductGroupDocuments # PDF files of a model
         │   ├── CatalogProductGroupAxes    # axes that tell members apart
         │   └── CatalogProductGroupMembers # products of a model
         ├── List projection

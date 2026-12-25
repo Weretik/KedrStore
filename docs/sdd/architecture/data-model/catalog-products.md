@@ -20,6 +20,8 @@
 | `CatalogProductGroups` | `Id` (identity) | Site model (variant group): `CategoryId` (FK), `Name`, `GroupKey` (normalized base name, unique per category; empty for a model a person created or accepted), `Slug` (unique; history in slug history as type 3), `MainProductId` (FK, set null), `IsMainManual`, `IsCreatedManually`, `Status` (0 proposed, 1 accepted), `AcceptedAt`, `AcceptedBy`. |
 | `CatalogProductGroupAxes` | `GroupId`, `AttributeId` | Model axis (switcher): `GroupId` (FK, cascade), `AttributeId` (FK to `CatalogAttributes`, restrict), `Position`. |
 | `CatalogProductGroupTexts` | `GroupId`, `Language` | Model texts per language (`uk`, `ru`): `ShortDescription`, `DescriptionHtml` (sanitized) with its plain text `Description` (≤ 20000 each), `SeoTitle`, `SeoDescription`, `UpdatedAt`. |
+| `CatalogProductGroupDocumentLists` | `GroupId` | Document list of a model (spec catalog/016): `GroupId` (FK, cascade), `UpdatedAt`; `xmin` is the version of the admin form. |
+| `CatalogProductGroupDocuments` | `Id` (identity) | A PDF of a model: `GroupId` (FK to the list, cascade), `FileId` (unique; `media.MediaFiles.Id` by ID only), `TitleUk`, `TitleRu` (≤ 150 each), `Position`. |
 | `CatalogProductGroupMembers` | `ProductId` | Group of a product (at most one): `GroupId` (FK, cascade; empty for a product kept out of groups), `IsPinned` (a person set it; automation leaves it). |
 
 ```mermaid
@@ -43,6 +45,8 @@ erDiagram
     CatalogProductGroups ||--o{ CatalogProductGroupAxes : "GroupId FK, cascade"
     CatalogAttributes ||--o{ CatalogProductGroupAxes : "AttributeId FK"
     CatalogProductGroups ||--o{ CatalogProductGroupTexts : "GroupId FK, cascade"
+    CatalogProductGroups ||--o| CatalogProductGroupDocumentLists : "GroupId FK, cascade"
+    CatalogProductGroupDocumentLists ||--o{ CatalogProductGroupDocuments : "GroupId FK, cascade"
     Products ||--o| CatalogProductGroupMembers : "ProductId FK, cascade"
 ```
 

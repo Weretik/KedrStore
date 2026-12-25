@@ -5290,6 +5290,211 @@
         }
       }
     },
+    "/api/admin/site-models/{id}/documents": {
+      "get": {
+        "tags": [
+          "AdminSiteModelDocuments"
+        ],
+        "summary": "Get the model's documents in site order",
+        "operationId": "getAdminSiteModelDocuments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteModelDocumentsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdminSiteModelDocuments"
+        ],
+        "summary": "Save the model's documents",
+        "description": "Replaces the whole list in the sent order: titles, added, replaced and removed files. The file of a removed or replaced document is deleted. Only an accepted model has documents (409 for a proposed one); up to 10.",
+        "operationId": "setAdminSiteModelDocuments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSiteModelDocumentsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteModelDocumentsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/site-models/document-files": {
+      "post": {
+        "tags": [
+          "AdminSiteModelDocuments"
+        ],
+        "summary": "Upload a PDF for a model document",
+        "description": "A PDF (checked by content) up to 20 MB. Nothing on the site changes: send `fileId` with the save of the model's documents.",
+        "operationId": "uploadAdminSiteModelDocumentFile",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteModelDocumentFileDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/admin/articles": {
       "get": {
         "tags": [
@@ -22518,6 +22723,31 @@
           }
         }
       },
+      "PublicSiteModelDocumentDto": {
+        "required": [
+          "id",
+          "title",
+          "sizeBytes",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
       "PublicSiteModelDto": {
         "required": [
           "slug",
@@ -22530,7 +22760,8 @@
           "axes",
           "products",
           "characteristics",
-          "isClosedFromSearch"
+          "isClosedFromSearch",
+          "documents"
         ],
         "type": "object",
         "properties": {
@@ -22581,6 +22812,12 @@
           },
           "isClosedFromSearch": {
             "type": "boolean"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicSiteModelDocumentDto"
+            }
           }
         }
       },
@@ -24828,6 +25065,49 @@
           }
         }
       },
+      "SetSiteModelDocumentItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fileId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "titleUk": {
+            "type": "string"
+          },
+          "titleRu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SetSiteModelDocumentsRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "uint32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetSiteModelDocumentItem"
+            }
+          }
+        }
+      },
       "SetSiteModelTextRequest": {
         "type": "object",
         "properties": {
@@ -25004,6 +25284,88 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "SiteModelDocumentDto": {
+        "required": [
+          "id",
+          "fileId",
+          "titleUk",
+          "titleRu",
+          "fileName",
+          "sizeBytes",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fileId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "titleUk": {
+            "type": "string"
+          },
+          "titleRu": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "SiteModelDocumentFileDto": {
+        "required": [
+          "fileId",
+          "fileName",
+          "sizeBytes",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "SiteModelDocumentsDto": {
+        "required": [
+          "version",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteModelDocumentDto"
             }
           }
         }
@@ -29378,6 +29740,9 @@
     },
     {
       "name": "SiteModels"
+    },
+    {
+      "name": "AdminSiteModelDocuments"
     },
     {
       "name": "AdminArticles"

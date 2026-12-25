@@ -10,6 +10,7 @@ using Catalog.Domain.Slugs;
 using Catalog.Domain.Attributes;
 using Catalog.Domain.Groups;
 using Catalog.Domain.Groups.Texts;
+using Catalog.Domain.Groups.Documents;
 using Catalog.Domain.Attributes.ProductValues;
 using Catalog.Domain.Groups.Members;
 using Catalog.Domain.Attributes.Aliases;
@@ -42,6 +43,8 @@ public class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<ProductGroupMember> ProductGroupMembers => Set<ProductGroupMember>();
     public DbSet<ProductGroupAxis> ProductGroupAxes => Set<ProductGroupAxis>();
     public DbSet<ProductGroupText> ProductGroupTexts => Set<ProductGroupText>();
+    public DbSet<ProductGroupDocumentList> ProductGroupDocumentLists => Set<ProductGroupDocumentList>();
+    public DbSet<ProductGroupDocument> ProductGroupDocuments => Set<ProductGroupDocument>();
     public void DiscardChanges() => ChangeTracker.Clear();
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

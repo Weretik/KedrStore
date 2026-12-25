@@ -51,7 +51,8 @@ public sealed class PublicModelCatalogCacheTests
         Dictionary = new Dictionary<AttributeValueId, PublicValueFacts>(),
         Categories = new Dictionary<ProductCategoryId, PublicCategoryFacts>(),
         CategoryFilters = Array.Empty<PublicCategoryFilterFacts>().ToLookup(filter => filter.CategoryId),
-        Texts = Array.Empty<PublicModelTextFacts>().ToLookup(text => text.ModelId)
+        Texts = Array.Empty<PublicModelTextFacts>().ToLookup(text => text.ModelId),
+        Documents = Array.Empty<PublicModelDocumentFacts>().ToLookup(document => document.ModelId)
     };
 
     private sealed class ManualClock : TimeProvider

@@ -13,4 +13,13 @@ public static class ProductGroupErrors
 
     public static DomainError TooLong(string field, int maxLength, int length) =>
         new($"Catalog.ProductGroup.{field}.TooLong", $"Не більше {maxLength} символів (зараз {length}).", Field: field);
+
+    public static DomainError TooManyDocuments(int max) =>
+        new("Catalog.ProductGroup.Documents.TooMany", $"У моделі не більше {max} документів.", Field: "Documents");
+
+    public static DomainError DocumentFileRepeated() =>
+        new("Catalog.ProductGroup.Documents.FileRepeated", "Один файл не можна додати двічі.", Field: "Documents");
+
+    public static DomainError DocumentNotFound() =>
+        new("Catalog.ProductGroup.Documents.NotFound", "Документ уже видалено. Оновіть сторінку.", Field: "Documents");
 }

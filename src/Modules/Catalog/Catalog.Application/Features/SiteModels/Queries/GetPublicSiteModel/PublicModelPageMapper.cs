@@ -27,7 +27,11 @@ public static class PublicModelPageMapper
             model.MainProductId is { } mainId && model.Products.Contains(mainId) ? catalog.Products[mainId].Slug : null,
             axes, products, Characteristics(catalog, model, language))
         {
-            IsClosedFromSearch = category.IsClosedFromSearch
+            IsClosedFromSearch = category.IsClosedFromSearch,
+            Documents = model.ModelId is { } modelId
+                ? catalog.Documents[modelId].Select(document => new PublicSiteModelDocumentDto(document.Id,
+                    document.Title(language), document.SizeBytes, document.Url)).ToList()
+                : []
         };
     }
 
