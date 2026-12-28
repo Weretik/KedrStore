@@ -13,7 +13,7 @@ This project is the platform built around 1C:
 | --- | --- |
 | ![Home page](docs/screenshots/site-home.png) | ![Product page](docs/screenshots/site-product.png) |
 
-**Results for the business:** it replaced the company's old desktop app, orders are processed **about 25% faster**, and each manager saves **about an hour a day**.
+**Results for the business:** it replaced the company's previous tablet app, which was unstable, orders are processed **about 25% faster**, and each manager saves **about an hour a day**.
 
 Built in a team with the company's owner, managers, the accounting system developer and an SEO specialist. AI coding assistants (Claude Code, Codex) were used for coding, reviews and documentation.
 
