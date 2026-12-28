@@ -35,12 +35,15 @@ Not in scope: `migrate` (deploy), catalogue attribute imports, `one-c-smoke-writ
 | --- | --- | --- | --- |
 | `outbox` | Досилання повідомлень | outbox of every module, inside the tick | every minute, not editable |
 | `stocks` | Залишки з 1С | `SyncOneCStocksJob` for the three roots, one list rebuild | every day 07:00 and 13:00 |
+| `warehouse-stocks` | Залишки по складах з 1С | `SyncOneCWarehousesJob`, then `SyncOneCWarehouseStocksJob` for the three roots ([catalog/017](../../catalog/017-warehouses-and-stock/README.md)) | every day 07:00 and 13:00 |
+| `warehouses` | Склади з 1С | `SyncOneCWarehousesJob` | Monday 06:30 |
 | `prices` | Ціни з 1С | `SyncOneCPriceTypesJob`, `SyncOneCPricesJob` for the three roots, one list rebuild | Monday 06:00 |
 | `catalog` | Каталог з 1С | categories, product details, attribute recognition, list rebuild | every day 03:00 |
 | `customers` | Клієнти з 1С | `SyncOneCSalesCustomersFullJob` | every day 04:00 |
+| `one-c-employees` | Співробітники з 1С | `SyncOneCEmployeesJob` ([sales/012](../../sales/012-one-c-employees/README.md)) | every day 04:30 |
 | `orders` | Замовлення в 1С | `SyncOneCOrdersJob` (retries and dead letters) | every 10 minutes |
 | `media` | Фото з CDN | `SyncCdnMediaJob`, `LinkProductMediaJob`, `ArrangeProductMediaFoldersJob` | every day 05:00 |
-| `full-sync` | Повне оновлення з 1С | `SyncOneCFullJob` | manual |
+| `full-sync` | Повне оновлення з 1С | `SyncOneCFullJob`, then the warehouses, the stock by warehouse and the employees | manual |
 | `product-list` | Перебудувати список товарів | `IProductListProjectionRebuilder` | manual |
 | `reports-sales-uploads` | Обробка завантажень звітів | `ProcessReportUploadsJob` (Reports, [reports/001](../../reports/001-sales-analysis/README.md) R-13: sales uploads, then the movement uploads of [reports/003](../../reports/003-stock-analysis/README.md) S-2); Reports asks for the run through `IScheduledTaskRunRequests` from its outbox handler | manual, started by each upload |
 

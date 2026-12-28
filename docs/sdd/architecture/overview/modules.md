@@ -6,21 +6,21 @@ Every module has Api, Application, Contracts, Domain, and Infrastructure project
 
 Layers: Catalog.Api, Catalog.Application, Catalog.Contracts, Catalog.Domain, Catalog.Infrastructure.
 
-Aggregates (root → children): `Product` → translations; `ProductCategory`; `ProductGroup` (site model) → axes; `CatalogAttribute` → values; `AttributeAlias` → category values and meanings; `PriceType`. Own records edited on their own: `ProductPrice`, `CategoryContent`, `ProductGroupText`, `ProductGroupMember`, `CategoryAttribute`, `ProductAttributeValue`, `ProductAttributeReview`; append-only log: `SlugHistoryEntry`.
+Aggregates (root → children): `Product` → translations; `ProductCategory`; `ProductGroup` (site model) → axes; `CatalogAttribute` → values; `AttributeAlias` → category values and meanings; `PriceType`; `Warehouse`. Own records edited on their own: `ProductPrice`, `WarehouseStock` (written by the 1C sync), `CategoryContent`, `ProductGroupText`, `ProductGroupMember`, `CategoryAttribute`, `ProductAttributeValue`, `ProductAttributeReview`; append-only log: `SlugHistoryEntry`.
 
 `Catalog.Contracts` offers `ICatalogProductListReader`, `ICatalogSalesReader`, `ICatalogReferenceDataReader`, `ICatalogProductNames` (product codes and names for Reports), pricing options, and API DTOs; Catalog.Infrastructure implements them (`AddCatalogContracts()`).
 
-Owns catalog products, categories, price types, translations, the product-list projection, order-creation integration, 1C synchronization, and public/admin catalog reads.
+Owns catalog products, categories, price types, translations, 1C warehouses with their stock, the product-list projection, order-creation integration, 1C synchronization, and public/admin catalog reads.
 
 ## Sales
 
 Layers: Sales.Api, Sales.Application, Sales.Contracts, Sales.Domain, Sales.Infrastructure.
 
-Aggregates (root → children): `Order` → lines; `OrderDraft` → lines; `Counterparty`. Own records written by the 1C sync: `CounterpartyCategoryPriceType`.
+Aggregates (root → children): `Order` → lines; `OrderDraft` → lines; `Counterparty`; `OneCEmployee`. Own records written by the 1C sync: `CounterpartyCategoryPriceType`.
 
 `Sales.Contracts` offers `ICounterpartyNames` (client codes and names), which Reports uses; Sales.Infrastructure implements it.
 
-Owns sales customers and counterparties, pricing policy, manager and site orders, the order workspace, and sending orders to 1C (outbox lane `one-c-orders`) and Telegram. It consumes Catalog only through `Catalog.Contracts` (products, stock, category parents, and prices through `ICatalogSalesReader`; category and price type names through `ICatalogReferenceDataReader`) and Identity through `Identity.Contracts` (counterparty account provisioning).
+Owns sales customers and counterparties, the copy of the 1C employees, pricing policy, manager and site orders, the order workspace, and sending orders to 1C (outbox lane `one-c-orders`) and Telegram. It consumes Catalog only through `Catalog.Contracts` (products, stock, category parents, and prices through `ICatalogSalesReader`; category and price type names through `ICatalogReferenceDataReader`) and Identity through `Identity.Contracts` (counterparty account provisioning).
 
 ## Content
 

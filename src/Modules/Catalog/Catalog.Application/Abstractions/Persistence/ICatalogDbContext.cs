@@ -5,6 +5,7 @@ using Catalog.Domain.Groups.Documents;
 using Catalog.Domain.Attributes.Aliases;
 using Catalog.Domain.Groups.Members;
 using Catalog.Domain.Attributes.ProductValues;
+using Catalog.Domain.Warehouses;
 
 namespace Catalog.Application.Abstractions.Persistence;
 
@@ -16,6 +17,8 @@ public interface IReadCatalogDbContext
     DbSet<ProductListProjection> ProductListProjections { get; }
     DbSet<ProductCategory> Categories { get; }
     DbSet<PriceType> PriceTypes { get; }
+    DbSet<Warehouse> Warehouses { get; }
+    DbSet<WarehouseStock> WarehouseStocks { get; }
     DbSet<SlugHistoryEntry> SlugHistory { get; }
     DbSet<CategoryContent> CategoryContents { get; }
     DbSet<CatalogAttribute> Attributes { get; }

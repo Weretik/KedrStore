@@ -36,6 +36,18 @@ public static class ScheduledTaskCatalog
             "Якщо вимкнено: залишки не оновлюються й залишаються такими, якими були під час останнього запуску.",
             TaskSchedule.DailyAt(TaskSchedule.EveryDay, new TimeOnly(7, 0), new TimeOnly(13, 0)), JobTaskMaxMinutes,
             EnabledByDefault: false, Group: CatalogGroup),
+        new(K.WarehouseStocks, "Залишки по складах з 1С",
+            "Що робить: завантажує з 1С, скільки кожного товару лежить на кожному складі. Це видно лише в адмінці: у товарах, у картці товару й під час оформлення замовлення.\n" +
+            "Коли: двічі на день, разом із загальними залишками.\n" +
+            "Якщо вимкнено: залишки по складах залишаються такими, якими були під час останнього запуску. Загальний залишок оновлює інша задача.",
+            TaskSchedule.DailyAt(TaskSchedule.EveryDay, new TimeOnly(7, 0), new TimeOnly(13, 0)), JobTaskMaxMinutes,
+            EnabledByDefault: false, Group: CatalogGroup),
+        new(K.Warehouses, "Склади з 1С",
+            "Що робить: завантажує з 1С список складів для сторінки «Склади». Ваш опис складу не змінює.\n" +
+            "Коли: раз на тиждень, бо склади змінюються рідко. Якщо додали склад в 1С, запустіть вручну.\n" +
+            "Якщо вимкнено: нові склади зʼявляться під час оновлення залишків по складах.",
+            TaskSchedule.DailyAt([DayOfWeek.Monday], new TimeOnly(6, 30)), JobTaskMaxMinutes,
+            EnabledByDefault: false, Group: CatalogGroup),
         new(K.Prices, "Ціни з 1С",
             "Що робить: завантажує з 1С типи цін і ціни товарів, за якими бачать ціни клієнти й менеджери.\n" +
             "Коли: раз на тиждень, бо ціни змінюються рідко. Якщо змінили ціни раніше, запустіть вручну.\n" +
@@ -53,6 +65,11 @@ public static class ScheduledTaskCatalog
             "Коли: щоночі.\n" +
             "Якщо вимкнено: нові клієнти з 1С і зміни їхніх типів цін не зʼявляться в Кедрі.",
             TaskSchedule.DailyAt(TaskSchedule.EveryDay, new TimeOnly(4, 0)), JobTaskMaxMinutes, EnabledByDefault: false),
+        new(K.Employees, "Співробітники з 1С",
+            "Що робить: завантажує з 1С список співробітників для сторінки «Співробітники 1С».\n" +
+            "Коли: щоночі.\n" +
+            "Якщо вимкнено: нові співробітники й зміни з 1С не зʼявляться в списку.",
+            TaskSchedule.DailyAt(TaskSchedule.EveryDay, new TimeOnly(4, 30)), JobTaskMaxMinutes, EnabledByDefault: false),
         new(K.Media, "Фото з CDN",
             "Що робить: знаходить на CDN нові фото, додає їх у розділ «Фото», привʼязує до товарів за артикулом і розкладає по папках категорій.\n" +
             "Коли: щоночі, після оновлення каталогу.\n" +
@@ -60,7 +77,7 @@ public static class ScheduledTaskCatalog
             TaskSchedule.DailyAt(TaskSchedule.EveryDay, new TimeOnly(5, 0)), JobTaskMaxMinutes,
             EnabledByDefault: false, Group: CatalogGroup),
         new(K.FullSync, "Повне оновлення з 1С",
-            "Що робить: за один запуск робить усе разом: типи цін, категорії, картки, залишки, ціни, характеристики й список товарів. Довга задача, використовуйте після великих змін в 1С.\n" +
+            "Що робить: за один запуск робить усе разом: типи цін, категорії, картки, залишки, ціни, характеристики, список товарів, склади, залишки по складах і співробітників. Довга задача, використовуйте після великих змін в 1С.\n" +
             "Коли: лише коли натиснули «Запустити зараз», сама не запускається.\n" +
             "Якщо вимкнено: нічого, окремі задачі працюють як завжди.",
             TaskSchedule.Manual, JobTaskMaxMinutes, Group: CatalogGroup),

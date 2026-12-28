@@ -8,9 +8,12 @@ public static class ScheduledTaskKeys
     public const string Outbox = "outbox";
     public const string OneCOrders = OutboxLanes.OneCOrders;
     public const string Stocks = "stocks";
+    public const string WarehouseStocks = "warehouse-stocks";
+    public const string Warehouses = "warehouses";
     public const string Prices = "prices";
     public const string Catalog = "catalog";
     public const string Customers = "customers";
+    public const string Employees = "one-c-employees";
     public const string Media = "media";
     public const string FullSync = "full-sync";
     public const string ProductList = "product-list";

@@ -21,6 +21,7 @@ Until these steps are done the tick answers `404` and nothing changes: the old C
 3. **EN-03.** Create one Cloud Scheduler job `kedr-tick`: every five minutes (`*/5 * * * *`, time zone Europe/Kyiv; the owner chose five minutes over one on 2026-11-14), `POST` to that URL, OIDC token of that account with that audience. Check on the page that «Досилання повідомлень» shows a recent success.
 4. The same day: on the page enable «Залишки з 1С», «Ціни з 1С», «Каталог з 1С», «Клієнти з 1С», «Фото з CDN» (adjust the times if needed) and **pause** the old Cloud Scheduler entries of `onec-*` and `media-cdn-sync`.
 5. Done 2026-11-14: the deploy no longer updates the old jobs `onec-stocks`, `onec-prices`, `onec-category`, `onec-productdetails`, `onec-pricetypes`, `onec-full`, `onec-orders-sync`, `onec-sales-customers-full`, `media-cdn-sync`; the owner deletes them and their paused Cloud Scheduler entries. A one-off run of any Host.Jobs command goes through `kedr-tasks`: `gcloud run jobs execute kedr-tasks --region europe-central2 --args=--job=<command>,...`.
+6. After the release of catalog/017 and sales/012: run «Повне оновлення з 1С» once, then enable «Залишки по складах з 1С», «Склади з 1С» and «Співробітники з 1С».
 
 Rollback: pause `kedr-tick` and resume the old entries; the tasks stay in the database and are ignored.
 

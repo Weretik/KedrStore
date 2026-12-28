@@ -44,6 +44,7 @@ public sealed partial class ReadCacheTests
             "SetPriceTypeCurrencyCommand.cs", // price type currency; the state holds only retail prices, which stay UAH
             "UploadSiteModelDocumentFileCommand.cs", // stores a PDF; the state holds no documents
             "SetSiteModelDocumentsCommand.cs", // documents of a model; the state holds no documents
+            "SetWarehouseDescriptionCommand.cs", // text of a 1C warehouse; the state holds no warehouses
         ];
         var root = RepositoryRoot.Find();
         var features = Path.Combine(root, "src", "Modules", "Catalog", "Catalog.Application", "Features");

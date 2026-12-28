@@ -1,12 +1,12 @@
 # 1C catalog import
 
-**Static code check:** 2026-11-30. **Module:** Catalog.
+**Static code check:** 2026-12-28. **Module:** Catalog.
 
-Background import of categories, product details, prices, price types, and stock.
+Background import of categories, product details, prices, price types, stock, and [warehouses with their stock](warehouses.md).
 
 ## Structure and relationships
 
-[Host.Jobs](../../../../src/Bootstrapper/Host.Jobs/Program.cs) runs the [full job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCFullJob.cs) and individual jobs. The [client contract](../../../../src/Modules/Catalog/Catalog.Application/Abstractions/Integrations/IOneCClient.cs) isolates 1C; [OneCClient](../../../../src/Modules/Catalog/Catalog.Infrastructure/Integrations/OneC/OneCClient.cs) implements access; [CatalogEfRepository](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/CatalogEfRepository.cs) persists data.
+[Host.Jobs](../../../../src/Bootstrapper/Host.Jobs/Program.cs) runs the [full job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCFullJob.cs) and individual jobs; «Повне оновлення з 1С» and `--job=full` add the warehouses, the stock by warehouse and the [employees](../sales/one-c-employees.md) after it. The [client contract](../../../../src/Modules/Catalog/Catalog.Application/Abstractions/Integrations/IOneCClient.cs) isolates 1C; [OneCClient](../../../../src/Modules/Catalog/Catalog.Infrastructure/Integrations/OneC/OneCClient.cs) implements access; [CatalogEfRepository](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/CatalogEfRepository.cs) persists data.
 
 The [category job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCCategoryJob.cs) and [product details job](../../../../src/Modules/Catalog/Catalog.Application/Features/OneCSync/Jobs/SyncOneCProductDetailsJob.cs) load every row of the root once (deleted ones included), compare in memory, and save once:
 

@@ -39,6 +39,7 @@ Out of scope: the Admin page and menu by permissions (stage 2, kedr-web), hiding
 | | Моделі, перевірка, ознаки | `catalog.showcase` | view, edit | `/api/admin/site-models`, `/api/admin/catalog-attributes`, `/api/admin/products/{id}/attributes` |
 | | Категорії | `catalog.categories` | view, edit, delete | `/api/categories` |
 | | Типи цін | `catalog.price-types` | view, edit | `/api/admin/price-types` |
+| | Склади (2026-12-28) | `catalog.warehouses` | view, edit | `/api/admin/warehouses`; `/api/admin/warehouse-stocks` belongs to `catalog.products`, read also by `sales.orders` and this section |
 | | Медіа | `catalog.media` | view, edit, delete | `/api/admin/media/{folders,files}` |
 | Сайт | Головна сторінка | `site.home` | view, edit, delete | `/api/admin/content/home` |
 | | Співпраця | `site.wholesale` | view, edit | `/api/admin/content/wholesale` |
@@ -54,11 +55,12 @@ Out of scope: the Admin page and menu by permissions (stage 2, kedr-web), hiding
 | Звіти | Аналіз продажів | `reports.sales` | view, edit | `/api/admin/reports/sales` |
 | Система | Реквізити | `system.requisites` | view, edit | `/api/admin/content/requisites` |
 | | Користувачі | `system.users` | view, edit | `/api/admin/users` |
+| | Співробітники 1С (2026-12-28) | `system.one-c-employees` | view | `/api/admin/one-c-employees` |
 | | Ролі та доступ | `system.roles` | view, edit, delete | `/api/admin/roles` |
 | | Звіт роботи | `system.work-report` | view, edit | `/api/admin/work` |
 | | Фонові задачі | `system.background-tasks` | view, edit | `/api/admin/scheduling/tasks` |
 
-Special actions: `extra.mobile-app` «Мобільний застосунок «Кедр Менеджер»» (`/api/mobile/sync/*`), `extra.site-structure` «Адреси сторінок і структура каталогу на сайті» (today's `CanManageSiteCatalog`: slugs, site names and visibility, category placement, attribute changes, deleted rows), `extra.retail-prices` «Роздрібні ціни з Excel» (import and unlock under `/api/admin/retail-prices`, together with `catalog.products:edit`). `/api/admin/content/site-refresh` needs `edit` of any `site.*` section. Extra readers (R-5): products are read by `catalog.showcase`, `catalog.categories`; categories by `catalog.products`, `catalog.showcase`; media by `catalog.products`, `catalog.showcase`, `catalog.categories`, `site.articles`, `site.gallery`, `site.home`. Also: product groups by `catalog.showcase`; site models and attributes by `catalog.products`, `catalog.categories`; product attributes by `catalog.products`; customers by `sales.orders`, `sales.history`, `sales.site-orders`; order history by `sales.orders`; the order workspace by `sales.history`; the staff list (`GET /api/admin/users`) by `system.work-report`. The «Огляд» part of the order workspace needs `overview`.
+Special actions: `extra.mobile-app` «Мобільний застосунок «Кедр Менеджер»» (`/api/mobile/sync/*`), `extra.site-structure` «Адреси сторінок і структура каталогу на сайті» (today's `CanManageSiteCatalog`: slugs, site names and visibility, category placement, attribute changes, deleted rows), `extra.retail-prices` «Роздрібні ціни з Excel» (import and unlock under `/api/admin/retail-prices`, together with `catalog.products:edit`), `extra.purchase-prices` «Закупівельна ціна в картці товару» (2026-12-28, the purchase price in `/api/admin/products/{id}/prices`; no role but the locked ones has it by default). `/api/admin/content/site-refresh` needs `edit` of any `site.*` section. Extra readers (R-5): products are read by `catalog.showcase`, `catalog.categories`; categories by `catalog.products`, `catalog.showcase`; media by `catalog.products`, `catalog.showcase`, `catalog.categories`, `site.articles`, `site.gallery`, `site.home`. Also: product groups by `catalog.showcase`; site models and attributes by `catalog.products`, `catalog.categories`; product attributes by `catalog.products`; customers by `sales.orders`, `sales.history`, `sales.site-orders`; order history by `sales.orders`; the order workspace by `sales.history`; the staff list (`GET /api/admin/users`) by `system.work-report`. The «Огляд» part of the order workspace needs `overview`.
 
 Not by section: `/api/profile` (any staff role; own email and password stay Admin only), `/api/sales/{lang}/catalog` and the public site API (unchanged).
 

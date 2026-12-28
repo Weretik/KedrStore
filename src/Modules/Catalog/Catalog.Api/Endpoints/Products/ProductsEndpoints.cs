@@ -10,6 +10,7 @@ using Catalog.Api.Endpoints.Products.GetAdminProducts;
 using Catalog.Api.Endpoints.Products.GetProducts;
 using Catalog.Api.Endpoints.Products.GetProductBySlug;
 using Catalog.Api.Endpoints.Products.GetAdminProductBySlug;
+using Catalog.Api.Endpoints.Products.GetAdminProductPrices;
 using Catalog.Api.Endpoints.Products.GetAdminProductGroupOfProduct;
 using Catalog.Api.Endpoints.Products.ChangeAdminProductSlug;
 using Catalog.Api.Endpoints.Products.SetAdminProductGroupOfProduct;
@@ -32,6 +33,7 @@ public static class ProductsEndpoints
         GetAllAdminProductsEndpoint.Map(adminProducts);
         ExportAdminProductsEndpoint.Map(adminProducts);
         GetAdminProductBySlugEndpoint.Map(adminProducts);
+        GetAdminProductPricesEndpoint.Map(adminProducts);
         ChangeAdminProductSlugEndpoint.Map(adminProducts);
         GetAdminProductMediaEndpoint.Map(adminProducts);
         SetAdminProductMediaEndpoint.Map(adminProducts);

@@ -3016,6 +3016,73 @@
         }
       }
     },
+    "/api/admin/products/{productId}/prices": {
+      "get": {
+        "tags": [
+          "AdminProducts"
+        ],
+        "summary": "Get every price of a product",
+        "description": "Spec catalog/017 WS-08. One row for each price type that has a price, by type code, each in its own currency. The purchase price (`Catalog:Pricing:PurchasePriceTypeId`) is left out unless the caller has `extra.purchase-prices`.",
+        "operationId": "getAdminProductPrices",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminProductPriceDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/products/{id}/slug": {
       "put": {
         "tags": [
@@ -5491,6 +5558,159 @@
           },
           "503": {
             "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/admin/warehouses": {
+      "get": {
+        "tags": [
+          "AdminWarehouses"
+        ],
+        "summary": "List the 1C warehouses with our descriptions",
+        "description": "Spec catalog/017. The warehouses 1C has now, by name, with the description staff wrote and the number of products each holds; about twenty rows, no paging.",
+        "operationId": "getAdminWarehouses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWarehouseListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/warehouses/{warehouseId}/description": {
+      "put": {
+        "tags": [
+          "AdminWarehouses"
+        ],
+        "summary": "Set or clear a warehouse's description",
+        "description": "Spec catalog/017 WS-02. The description is ours: the 1C sync never changes it. 404 for a warehouse 1C no longer sends.",
+        "operationId": "setAdminWarehouseDescription",
+        "parameters": [
+          {
+            "name": "warehouseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAdminWarehouseDescriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/warehouse-stocks": {
+      "get": {
+        "tags": [
+          "AdminWarehouses"
+        ],
+        "summary": "Get the stock by warehouse of the given products",
+        "description": "Spec catalog/017 WS-06. `productIds` repeats, up to 200. Each asked product comes back once, with only the warehouses that hold it, the largest quantity first.",
+        "operationId": "getAdminProductWarehouseStocks",
+        "parameters": [
+          {
+            "name": "productIds",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductWarehouseStocksDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -10883,6 +11103,38 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/one-c-employees": {
+      "get": {
+        "tags": [
+          "AdminOneCEmployees"
+        ],
+        "summary": "List the 1C employees",
+        "description": "Spec sales/012. The employees 1C last sent, by name; some dozens of rows, no paging. They are not admin users.",
+        "operationId": "getAdminOneCEmployees",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OneCEmployeeListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -16951,6 +17203,35 @@
           }
         }
       },
+      "AdminProductPriceDto": {
+        "required": [
+          "priceTypeId",
+          "priceTypeName",
+          "amount",
+          "currency",
+          "isSitePrice"
+        ],
+        "type": "object",
+        "properties": {
+          "priceTypeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "priceTypeName": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "isSitePrice": {
+            "type": "boolean"
+          }
+        }
+      },
       "AdminProductReviewDto": {
         "required": [
           "state",
@@ -17219,6 +17500,55 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdminCodeMeaningDto"
+            }
+          }
+        }
+      },
+      "AdminWarehouseDto": {
+        "required": [
+          "id",
+          "name",
+          "description",
+          "productCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "productCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AdminWarehouseListDto": {
+        "required": [
+          "syncedAt",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "syncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminWarehouseDto"
             }
           }
         }
@@ -21297,6 +21627,57 @@
           }
         }
       },
+      "OneCEmployeeItemDto": {
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OneCEmployeeListDto": {
+        "required": [
+          "syncedAt",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "syncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OneCEmployeeItemDto"
+            }
+          }
+        }
+      },
       "OverboughtRowDto": {
         "required": [
           "code",
@@ -22261,6 +22642,47 @@
           "AvailabilityThenName"
         ],
         "type": "string"
+      },
+      "ProductWarehouseStockDto": {
+        "required": [
+          "productId",
+          "warehouses"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "warehouses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseQuantityDto"
+            }
+          }
+        }
+      },
+      "ProductWarehouseStocksDto": {
+        "required": [
+          "syncedAt",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "syncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductWarehouseStockDto"
+            }
+          }
+        }
       },
       "ProfileResponse": {
         "required": [
@@ -24879,6 +25301,20 @@
             "type": [
               "null",
               "boolean"
+            ]
+          }
+        }
+      },
+      "SetAdminWarehouseDescriptionRequest": {
+        "required": [
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
@@ -28143,6 +28579,26 @@
         ],
         "type": "integer"
       },
+      "WarehouseQuantityDto": {
+        "required": [
+          "warehouseId",
+          "warehouseName",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string"
+          },
+          "warehouseName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "WholesaleFaqPayload": {
         "required": [
           "question",
@@ -29745,6 +30201,9 @@
       "name": "AdminSiteModelDocuments"
     },
     {
+      "name": "AdminWarehouses"
+    },
+    {
       "name": "AdminArticles"
     },
     {
@@ -29845,6 +30304,9 @@
     },
     {
       "name": "AdminCustomers"
+    },
+    {
+      "name": "AdminOneCEmployees"
     },
     {
       "name": "AdminOrders"

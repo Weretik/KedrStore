@@ -1,4 +1,5 @@
 using Catalog.Application.Features.OneCSync.Jobs;
+using Catalog.Application.Features.OneCSync.Jobs.Warehouses;
 using Catalog.Application.Features.OneCSync.Sync;
 using Catalog.Application.Features.Attributes.Jobs;
 using Catalog.Application.Features.Slugs.Jobs;
@@ -18,6 +19,8 @@ public static class CatalogJobsExtensions
         services.AddScoped<ProductTranslationImporter>();
         services.AddScoped<SyncOneCStocksJob>();
         services.AddScoped<SyncOneCPricesJob>();
+        services.AddScoped<SyncOneCWarehousesJob>();
+        services.AddScoped<SyncOneCWarehouseStocksJob>();
         services.AddScoped<MigrateLegacySlugsJob>();
         services.AddScoped<ImportCatalogAttributesJob>();
 

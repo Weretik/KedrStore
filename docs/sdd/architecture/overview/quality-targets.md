@@ -47,7 +47,7 @@ A cold start of a new Cloud Run instance falls into P99. Measured on 2026-11-19:
 | Target | Value | Status | Current | Measured by |
 | --- | --- | --- | --- | --- |
 | Orders reach 1C | An order is sent to 1C within 15 minutes of being placed | confirmed | Not measured | Sales outbox «Відправка замовлень в 1С» and its DeadLetter Telegram alert |
-| Stock from 1C | Never older than the last scheduled run of «Залишки з 1С» (07:00 and 13:00 Kyiv, so at most about 18 hours overnight) | proposed | Task enabled: to check | Last success of the task on «Фонові задачі» |
+| Stock from 1C | Never older than the last scheduled run of «Залишки з 1С» and «Залишки по складах з 1С» (07:00 and 13:00 Kyiv, so at most about 18 hours overnight) | proposed | Task enabled: to check | Last success of the task on «Фонові задачі» |
 | Prices from 1C | Never older than 7 days (Monday 06:00 run); after a price change in 1C a manager runs «Ціни з 1С» by hand | proposed | Task enabled: to check | Same |
 | Catalogue, customers and photos from 1C and the CDN | Never older than 24 hours (nightly runs at 03:00, 04:00, 05:00) | proposed | Tasks enabled: to check | Same |
 
