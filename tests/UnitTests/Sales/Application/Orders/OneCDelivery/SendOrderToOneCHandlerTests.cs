@@ -33,7 +33,7 @@ public sealed class SendOrderToOneCHandlerTests
 
     /// <summary>Spec sales/011, SC-02 and SC-03.</summary>
     [Theory]
-    [InlineData(" 00029 ", "00029")]
+    [InlineData(" Магазин ", "Магазин")]
     [InlineData("", null)]
     public async Task TheOrder_GoesWithItsDeliveryDateAndTheConfiguredEmployee(string configured, string? sent)
     {
@@ -55,6 +55,10 @@ public sealed class SendOrderToOneCHandlerTests
         Assert.Equal(OutboxHandlingResult.Delivered, result);
         Assert.Equal("Немаєціни", order.OneCRejection);
     }
+
+    [Fact]
+    public void WithoutConfiguration_TheBaseEmployeeIsTheShop()
+        => Assert.Equal("Магазин", new OneCOrderEmployeeOptions().EmployeeIdOrNull);
 
     [Fact]
     public async Task TransportError_IsAFailedAttempt()

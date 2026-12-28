@@ -48,14 +48,14 @@ public sealed class SalesOneCWriteClientTests
         var client = CreateClient(sender, loggerProvider);
 
         await client.SendOrderAsync(
-            CreateRequest() with { DeliveryDate = new DateOnly(2026, 12, 30), EmployeeId = "00029" }, CancellationToken.None);
+            CreateRequest() with { DeliveryDate = new DateOnly(2026, 12, 30), EmployeeId = "Магазин" }, CancellationToken.None);
         var full = Elements(sender.Request!);
         await client.SendOrderAsync(CreateRequest(), CancellationToken.None);
         var bare = Elements(sender.Request!);
 
         Assert.Equal(["CounterpartyId", "Comment", "OrderId", "Date", "Items", "DeliveryDate", "EmployeeId"],
             full.Select(element => element.Name.LocalName));
-        Assert.Equal(["2026-12-30", "00029"], full.TakeLast(2).Select(element => element.Value));
+        Assert.Equal(["2026-12-30", "Магазин"], full.TakeLast(2).Select(element => element.Value));
         Assert.Equal(full.Select(element => element.Name), bare.Select(element => element.Name));
         Assert.Equal("true", bare[^2].Attribute(XName.Get("nil", XmlSchema.InstanceNamespace))?.Value);
         Assert.Equal(string.Empty, bare[^1].Value);

@@ -7,8 +7,8 @@ public sealed class OneCOrderEmployeeOptions
 {
     public const string SectionName = "Sales:OneCOrderEmployee";
 
-    /// <summary>The employee's ID in 1C, for example «00029»; while it is empty 1C refuses the orders.</summary>
-    public string DefaultEmployeeId { get; init; } = string.Empty;
+    /// <summary>The employee's ID in 1C, a text code; when it is empty 1C refuses the orders.</summary>
+    public string DefaultEmployeeId { get; init; } = "Магазин";
 
     public string? EmployeeIdOrNull => string.IsNullOrWhiteSpace(DefaultEmployeeId) ? null : DefaultEmployeeId.Trim();
 }
