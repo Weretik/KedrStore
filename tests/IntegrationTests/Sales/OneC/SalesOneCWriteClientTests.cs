@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
 using System.ServiceModel;
+using System.Xml.Linq;
+using System.Xml.Schema;
+using System.Xml.Serialization;
 using BuildingBlocks.Integrations.OneC.Generated;
 using Microsoft.Extensions.Logging;
 using Sales.Application.Abstractions.Integrations.OneC;
@@ -34,6 +37,35 @@ public sealed class SalesOneCWriteClientTests
         Assert.Equal("000008190", item.ProductId);
         Assert.Equal("2", item.Quantity);
         Assert.Equal(12500.50m, item.Amount);
+    }
+
+    /// <summary>Spec sales/011, SC-02 and SC-03: the new fields go last, the date without a time; the 1C schema requires both even when empty.</summary>
+    [Fact]
+    public async Task SendOrderAsync_WritesTheDeliveryDateAndEmployeeAfterTheItems_EvenWhenEmpty()
+    {
+        var sender = new FakeSiteRequestSender(_ => new RequestDataOut { DocId = "1C-123" });
+        using var loggerProvider = new LogCollector();
+        var client = CreateClient(sender, loggerProvider);
+
+        await client.SendOrderAsync(
+            CreateRequest() with { DeliveryDate = new DateOnly(2026, 12, 30), EmployeeId = "00029" }, CancellationToken.None);
+        var full = Elements(sender.Request!);
+        await client.SendOrderAsync(CreateRequest(), CancellationToken.None);
+        var bare = Elements(sender.Request!);
+
+        Assert.Equal(["CounterpartyId", "Comment", "OrderId", "Date", "Items", "DeliveryDate", "EmployeeId"],
+            full.Select(element => element.Name.LocalName));
+        Assert.Equal(["2026-12-30", "00029"], full.TakeLast(2).Select(element => element.Value));
+        Assert.Equal(full.Select(element => element.Name), bare.Select(element => element.Name));
+        Assert.Equal("true", bare[^2].Attribute(XName.Get("nil", XmlSchema.InstanceNamespace))?.Value);
+        Assert.Equal(string.Empty, bare[^1].Value);
+    }
+
+    private static List<XElement> Elements(RequestData request)
+    {
+        using var writer = new StringWriter();
+        new XmlSerializer(typeof(RequestData)).Serialize(writer, request);
+        return [.. XDocument.Parse(writer.ToString()).Root!.Elements()];
     }
 
     [Fact]

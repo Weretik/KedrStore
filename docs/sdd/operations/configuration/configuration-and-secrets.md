@@ -15,6 +15,7 @@ Use double underscores in environment variable keys: for example, `ConnectionStr
 | `OneCSoap:Endpoint`, `Username`, `Password` | 1C SOAP integration | Endpoint is environment-specific; credentials are secret |
 | `Telegram:BotToken`, `ChatId` | Telegram integration | Yes |
 | `Sales:OneCOrderSync` | Kyiv sending window for orders to 1C (`SendingWindowStart`, `SendingWindowEnd`; defaults 07:00 and 20:00), read by `Host.Api` for the outbox tick | No |
+| `Sales:OneCOrderEmployee:DefaultEmployeeId` | The 1C employee (its 1C code, for example `00029`) every order is made for ([spec sales/011](../../specs/sales/011-order-delivery-date-and-employee/README.md)); while it is empty 1C refuses the orders | No |
 | `Sales:SiteOrders:CounterpartyId` | The 1C counterparty every site order is placed on (default `000001588`, «РОЗНИЦА ХАЛТУРИНА»); must exist in the synced customers, or the site order's 1C attempt fails and retries | No |
 | `Cors:AllowedOrigins` / `AllowedOriginsCsv` | Allowed browser origins for the API | No, but environment-specific |
 | `Identity:SessionCookies` | Cookie names, paths, lifetime, `Secure`, SameSite, and the CSRF cookie domain (`CsrfCookieDomain`, set in `appsettings.Production.json`) | No |

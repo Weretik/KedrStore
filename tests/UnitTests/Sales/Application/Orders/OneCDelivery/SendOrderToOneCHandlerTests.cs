@@ -1,4 +1,5 @@
 using BuildingBlocks.Domain.Identifiers;
+using BuildingBlocks.Domain.Monetary;
 using BuildingBlocks.Application.Outbox;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -8,6 +9,7 @@ using Sales.Application.Abstractions.Orders;
 using Sales.Application.Features.Orders.OneCDelivery.Messages;
 using Sales.Application.Features.Orders.OneCDelivery.Send;
 using Sales.Domain.Orders;
+using Sales.Domain.Orders.ValueObjects;
 
 namespace UnitTests.Sales.Application.Orders.OneCDelivery;
 
@@ -27,6 +29,20 @@ public sealed class SendOrderToOneCHandlerTests
         Assert.Equal(OutboxHandlingResult.Delivered, result);
         Assert.Equal("DOC-7", order.OneCDocumentNumber);
         Assert.Equal("SO-7", oneC.Sent.Single().OrderNumber);
+    }
+
+    /// <summary>Spec sales/011, SC-02 and SC-03.</summary>
+    [Theory]
+    [InlineData(" 00029 ", "00029")]
+    [InlineData("", null)]
+    public async Task TheOrder_GoesWithItsDeliveryDateAndTheConfiguredEmployee(string configured, string? sent)
+    {
+        var day = new DateOnly(2026, 11, 20);
+        var (handler, _, oneC) = Create(OneCOrderDeliveryResult.Accepted("DOC-7", null), employeeId: configured, deliveryDate: day);
+
+        await handler.HandleAsync(new OrderPlaced(7), Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal((day, sent), (oneC.Sent.Single().DeliveryDate, oneC.Sent.Single().EmployeeId));
     }
 
     [Fact]
@@ -79,12 +95,17 @@ public sealed class SendOrderToOneCHandlerTests
 
     private static (SendOrderToOneCHandler Handler, Order Order, FakeOneC OneC) Create(
         OneCOrderDeliveryResult answer,
-        DateTimeOffset? now = null)
+        DateTimeOffset? now = null,
+        string employeeId = "",
+        DateOnly? deliveryDate = null)
     {
-        var order = Order.Create("SO-7", "customer-1", null, [OrderLine.Create(ProductId.Create(1), "Ручка", 2, 20m).Value], Noon).Value;
+        var order = Order.CreateFromCheckout("SO-7", "customer-1", null, CurrencyCode.Uah, Guid.NewGuid(),
+            [OrderLine.Create(ProductId.Create(1), "Ручка", 2, 20m).Value], Noon,
+            deliveryDate is { } day ? DeliveryDate.FromStorage(day) : null).Value;
         var oneC = new FakeOneC(answer);
         var handler = new SendOrderToOneCHandler(new FakeStore(order), oneC,
             new OneCSendingWindow(Options.Create(new OneCSendingWindowOptions())),
+            Options.Create(new OneCOrderEmployeeOptions { DefaultEmployeeId = employeeId }),
             new FixedClock(now ?? Noon), NullLogger<SendOrderToOneCHandler>.Instance);
         return (handler, order, oneC);
     }

@@ -39,9 +39,9 @@ This command performs a real `CreateSiteRequest` write. Use only a test 1C endpo
 
 ```powershell
 $env:DOTNET_ENVIRONMENT = 'Development'
-dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj -- --job=one-c-smoke-write --counterpartyId=000000298 --productId=8190 --quantity=10 --amount=1000 --orderNumber=TEST-SO-20260818-001 --comment='TEST: manual SOAP verification.'
+dotnet run --project src/Bootstrapper/Host.Jobs/Host.Jobs.csproj -- --job=one-c-smoke-write --counterpartyId=000000298 --productId=8190 --quantity=10 --amount=1000 --orderNumber=TEST-SO-20260818-001 --comment='TEST: manual SOAP verification.' --employeeId=00029 --deliveryDate=2026-12-30
 ```
 
-Numeric product IDs are left-padded with zeroes to nine characters: `8190` is sent as `000008190`. A confirmed 1C document ID yields exit code `0`; a business rejection yields code `3`.
+1C refuses an order without an employee, so pass `--employeeId`; `--deliveryDate` is optional. Numeric product IDs are left-padded with zeroes to nine characters: `8190` is sent as `000008190`. A confirmed 1C document ID yields exit code `0`; a business rejection yields code `3`.
 
 The feature specification's [1C write smoke test](../../specs/sales/001-admin-order-one-c-sync/tasks/test/06.3-one-c-write-smoke-test.md) keeps the recorded live-test evidence, response interpretation, and code map.

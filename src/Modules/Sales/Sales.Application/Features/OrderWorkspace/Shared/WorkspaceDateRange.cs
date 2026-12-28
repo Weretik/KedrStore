@@ -25,7 +25,11 @@ public readonly record struct WorkspaceDateRange(DateTimeOffset? FromUtc, DateTi
 
     /// <summary>Start of the current Kyiv day, as the date filters count days.</summary>
     public static DateTimeOffset TodayStartUtc(DateTimeOffset now)
-        => AtKyivMidnightUtc(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, Kyiv).DateTime));
+        => AtKyivMidnightUtc(Today(now));
+
+    /// <summary>The current calendar day in Kyiv.</summary>
+    public static DateOnly Today(DateTimeOffset now)
+        => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, Kyiv).DateTime);
 
     private static bool TryParseDate(string? value, out DateOnly? date)
     {

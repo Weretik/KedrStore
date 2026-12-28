@@ -11,6 +11,7 @@ public static class OrderErrors
     public static DomainError QuantityInvalid() => new("sales.order.quantity_invalid", "Кількість має бути більшою за 0.", Field: "Quantity");
     public static DomainError AmountInvalid() => new("sales.order.amount_invalid", "Сума рядка не може бути від'ємною.", Field: "Amount");
     public static DomainError CommentTooLong(int maxLength = Order.CommentMaxLength) => new("sales.order.comment_too_long", $"Коментар — не більше {maxLength} символів.", Field: "Comment");
+    public static DomainError DeliveryDateInPast() => new("sales.order.delivery_date_in_past", "Дата доставки не може бути в минулому.", Field: "DeliveryDate");
     public static DomainError CheckoutIdRequired() => new("sales.order.checkout_id_required", "Потрібен ідентифікатор оформлення.");
     public static DomainError NotFromCheckout() => new("sales.order.not_from_checkout", "Замовлення створене не з оформлення в робочому місці.");
     public static DomainError OrderNumberRequired() => new("sales.order.order_number_required", "Потрібен номер замовлення.", Field: "OrderNumber");

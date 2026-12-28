@@ -443,6 +443,10 @@ namespace BuildingBlocks.Integrations.OneC.Generated
         
         private Item[] itemsField;
         
+        private string deliveryDateField;
+        
+        private string employeeIdField;
+        
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order=0)]
         public string CounterpartyId
@@ -510,6 +514,34 @@ namespace BuildingBlocks.Integrations.OneC.Generated
             set
             {
                 this.itemsField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(IsNullable=true, Order=5)]
+        public string DeliveryDate
+        {
+            get
+            {
+                return this.deliveryDateField;
+            }
+            set
+            {
+                this.deliveryDateField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=6)]
+        public string EmployeeId
+        {
+            get
+            {
+                return this.employeeIdField;
+            }
+            set
+            {
+                this.employeeIdField = value;
             }
         }
     }
