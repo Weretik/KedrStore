@@ -47,3 +47,9 @@ src/Modules/Sales/
 ├── Sales.Infrastructure/Integrations/OneC/SalesOneCWriteClient.cs                  # wire format
 └── Sales.Infrastructure/Migrations/20261228122037_AddOrderDeliveryDate.cs
 ```
+
+## Audit (2026-12-28)
+
+- **Checked, no finding:** the date is a value object with a factory returning a result, and only the `Order` root sets it; one `SaveChanges` transaction per checkout as before; a replay is answered before the date check, so a retry after midnight still returns the first result; no new query, index or cross-module reference; folder limits (`ArchitectureTests`).
+- **AF-01, open, owner's decision:** the base employee's 1C code is not known yet, so `DefaultEmployeeId` is empty and 1C refuses orders by its specification. Do not release before the setting has a value.
+- **AF-02, accepted:** the wire format follows the WSDL of 2026-12-28, where `DeliveryDate` is a required nillable string, not the optional `xs:date` of the specification v4.0. If 1C changes it, `RequestData` and the nil handling change with it. Not verified against a live 1C.
