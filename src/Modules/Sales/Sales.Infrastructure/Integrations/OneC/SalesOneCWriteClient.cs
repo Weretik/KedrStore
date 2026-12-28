@@ -76,7 +76,10 @@ public sealed class SalesOneCWriteClient(
                 ProductId = NormalizeProductId(line.ProductId),
                 Quantity = line.Quantity.ToString(CultureInfo.InvariantCulture),
                 Amount = line.Amount
-            }).ToArray()
+            }).ToArray(),
+            // The 1C schema requires both elements: no date goes as xsi:nil, no employee as an empty string.
+            DeliveryDate = request.DeliveryDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            EmployeeId = request.EmployeeId ?? string.Empty
         };
 
     private static string NormalizeProductId(string productId)

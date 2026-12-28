@@ -1,5 +1,6 @@
 using BuildingBlocks.Application.Outbox;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Sales.Application.Abstractions.Integrations.OneC;
 using Sales.Application.Abstractions.Orders;
 using Sales.Application.Features.Orders.OneCDelivery.Messages;
@@ -16,6 +17,7 @@ public sealed class SendOrderToOneCHandler(
     IOrderOneCDeliveryStore store,
     ISalesOneCWriteClient oneC,
     OneCSendingWindow window,
+    IOptions<OneCOrderEmployeeOptions> employee,
     TimeProvider clock,
     ILogger<SendOrderToOneCHandler> logger) : IOutboxMessageHandler<OrderPlaced>
 {
@@ -59,12 +61,14 @@ public sealed class SendOrderToOneCHandler(
         }
     }
 
-    private static OneCOrderDeliveryRequest BuildRequest(Order order) => new(
+    private OneCOrderDeliveryRequest BuildRequest(Order order) => new(
         order.CounterpartyId.Value,
         order.OrderNumber,
         order.CreatedAt,
         order.Comment,
-        [.. order.Lines.Select(line => new OneCOrderDeliveryLineDto(line.ProductId.ToString(), line.Quantity, line.Amount))]);
+        [.. order.Lines.Select(line => new OneCOrderDeliveryLineDto(line.ProductId.ToString(), line.Quantity, line.Amount))],
+        order.DeliveryDate?.Value,
+        employee.Value.EmployeeIdOrNull);
 
     private static string? Clean(string? diagnostic)
     {

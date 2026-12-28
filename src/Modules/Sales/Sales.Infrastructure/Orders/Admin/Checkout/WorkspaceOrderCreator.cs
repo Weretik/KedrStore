@@ -2,7 +2,9 @@ using System.Globalization;
 using System.Text.Json;
 using BuildingBlocks.Domain.Monetary;
 using Sales.Application.Abstractions.Persistence;
+using Sales.Application.Features.OrderWorkspace.Shared;
 using Sales.Domain.Orders;
+using Sales.Domain.Orders.ValueObjects;
 using static Sales.Infrastructure.Orders.WorkspaceIdempotency;
 using Sales.Application.Abstractions.Orders;
 using Sales.Application.Abstractions.Workspace.Orders;
@@ -29,7 +31,7 @@ internal sealed class WorkspaceOrderCreator(SalesDbContext db, AdminWorkspacePri
             lines = request.Lines?.Select(x => new { product = x.ProductId.Trim(), x.Quantity, adjustment = x.PriceAdjustment.ToString("0.00", CultureInfo.InvariantCulture) }).ToArray(),
             fingerprint = request.QuoteFingerprint,
             comment = request.Comment?.Trim()
-        }));
+        }) + DeliveryDateMark(request.DeliveryDate));
         var key = idempotencyKey.ToString("D");
         var existing = await orderStore.FindIdempotencyRecordAsync(OrderOperation, key, ct);
         if (existing is not null)
@@ -43,8 +45,17 @@ internal sealed class WorkspaceOrderCreator(SalesDbContext db, AdminWorkspacePri
             return (null!, false, new WorkspaceOrderConflict("quote_changed", quote));
 
         var now = DateTimeOffset.UtcNow;
+        DeliveryDate? deliveryDate = null;
+        if (request.DeliveryDate is { } day)
+        {
+            var promised = DeliveryDate.Create(day, WorkspaceDateRange.Today(now));
+            if (promised.IsFailure)
+                return promised.Error!;
+            deliveryDate = promised.Value;
+        }
+
         var checkoutId = Guid.CreateVersion7(now);
-        var built = await BuildOrdersAsync(quote, request.Comment, checkoutId, now, ct);
+        var built = await BuildOrdersAsync(quote, request.Comment, deliveryDate, checkoutId, now, ct);
         if (built.IsFailure)
             return built.Error!;
         var orders = built.Value;
@@ -64,9 +75,16 @@ internal sealed class WorkspaceOrderCreator(SalesDbContext db, AdminWorkspacePri
         return (Answer(checkoutId, created), false, null);
     }
 
+    /// <summary>
+    /// The date's part of the request hash. Nothing without a date, so a key saved before spec sales/011 (a mobile retry)
+    /// still matches its request.
+    /// </summary>
+    private static string DeliveryDateMark(DateOnly? date)
+        => date is { } day ? day.ToString("'|delivery='yyyy-MM-dd", CultureInfo.InvariantCulture) : string.Empty;
+
     /// <summary>One order per currency of the quote, hryvnias first, each with the lines of its currency.</summary>
     private async Task<DomainResult<IReadOnlyList<Order>>> BuildOrdersAsync(WorkspaceQuote quote, string? comment,
-        Guid checkoutId, DateTimeOffset now, CancellationToken ct)
+        DeliveryDate? deliveryDate, Guid checkoutId, DateTimeOffset now, CancellationToken ct)
     {
         var orders = new List<Order>(2);
         foreach (var group in quote.Lines.GroupBy(line => CurrencyCode.FromStorage(line.Currency))
@@ -83,7 +101,7 @@ internal sealed class WorkspaceOrderCreator(SalesDbContext db, AdminWorkspacePri
             }
 
             var created = Order.CreateFromCheckout(await numberGenerator.GenerateAsync(now, ct), quote.CounterpartyId,
-                comment, group.Key, checkoutId, lines, now);
+                comment, group.Key, checkoutId, lines, now, deliveryDate);
             if (created.IsFailure)
                 return created.Error!;
             orders.Add(created.Value);

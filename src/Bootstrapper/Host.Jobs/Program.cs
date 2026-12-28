@@ -250,8 +250,18 @@ static OneCOrderDeliveryRequest CreateOneCSmokeRequest(string[] args)
         orderNumber,
         DateTimeOffset.UtcNow,
         comment,
-        [new OneCOrderDeliveryLineDto(productId, quantity, amount)]);
+        [new OneCOrderDeliveryLineDto(productId, quantity, amount)],
+        ParseOptionalDate(GetArg(args, "--deliveryDate"), "--deliveryDate"),
+        GetArg(args, "--employeeId"));
 }
+
+static DateOnly? ParseOptionalDate(string? value, string name)
+    => value is null
+        ? null
+        : DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var parsed)
+            ? parsed
+            : throw new ArgumentException($"{name} must be a date like 2026-12-30.");
 
 static string RequireArg(string[] args, string name)
     => GetArg(args, name) is { Length: > 0 } value

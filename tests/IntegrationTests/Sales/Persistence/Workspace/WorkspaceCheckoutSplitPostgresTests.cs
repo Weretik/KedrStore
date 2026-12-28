@@ -107,16 +107,40 @@ public sealed class WorkspaceCheckoutSplitPostgresTests(SalesPostgresFixture pos
         Assert.Equal(mixed.CheckoutId, list.Value[0].CheckoutId);
     }
 
+    /// <summary>Spec sales/011, SC-01 and SC-04.</summary>
+    [SkippableFact]
+    public async Task ADeliveryDate_IsKeptOnEveryOrderOfTheCheckout_AndIsPartOfTheRequest()
+    {
+        postgres.SkipIfUnavailable();
+        await SeedAsync();
+        await using var provider = Provider();
+        var key = Guid.NewGuid();
+        var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3);
+
+        var (created, _, _) = await CreateAsync(provider, key, Mixed, null, day);
+        var (_, replay, _) = await CreateAsync(provider, key, Mixed, null, day);
+        var (_, _, conflict) = await CreateAsync(provider, key, Mixed, null, day.AddDays(1));
+
+        await using var scope = provider.CreateAsyncScope();
+        var reader = scope.ServiceProvider.GetRequiredService<IWorkspaceOrderReader>();
+        foreach (var order in created.Orders)
+            Assert.Equal(day, (await reader.GetOrderAsync(order.OrderId, CancellationToken.None))!.DeliveryDate);
+        Assert.Equal(2, created.Orders.Count);
+        Assert.True(replay);
+        Assert.Equal("idempotency_conflict", conflict?.Code);
+    }
+
     private static readonly WorkspaceInputLine[] Mixed = [new("105", 2), new("101", 2)];
 
     private async Task<(WorkspaceCreatedOrder Order, bool Replay, WorkspaceOrderConflict? Conflict)> CreateAsync(
-        ServiceProvider provider, Guid key, IReadOnlyList<WorkspaceInputLine> lines, string? comment)
+        ServiceProvider provider, Guid key, IReadOnlyList<WorkspaceInputLine> lines, string? comment,
+        DateOnly? deliveryDate = null)
     {
         await using var scope = provider.CreateAsyncScope();
         var quote = (await scope.ServiceProvider.GetRequiredService<IWorkspacePricing>()
             .QuoteAsync(new WorkspaceQuoteRequest(CustomerId, lines), CancellationToken.None)).Value;
         var created = await scope.ServiceProvider.GetRequiredService<IWorkspaceOrderCreator>().CreateOrderAsync(
-            new WorkspaceCreateOrderRequest(CustomerId, lines, quote.QuoteFingerprint, comment), key, CancellationToken.None);
+            new WorkspaceCreateOrderRequest(CustomerId, lines, quote.QuoteFingerprint, comment, deliveryDate), key, CancellationToken.None);
         return created.Value;
     }
 
