@@ -15,6 +15,9 @@ This project is the platform built around 1C:
 
 **Results for the business:** it replaced the company's previous tablet app, which was unstable, orders are processed **about 25% faster**, and each manager saves **about an hour a day**.
 
+- About 100 orders a week
+- Site: Google PageSpeed 100 on phone and desktop, loads in under 2 seconds
+
 Built in a team with the company's owner, managers, the accounting system developer and an SEO specialist. AI coding assistants (Claude Code, Codex) were used for coding, reviews and documentation.
 
 ## Key features
