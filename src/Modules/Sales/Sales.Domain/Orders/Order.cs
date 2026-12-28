@@ -26,6 +26,9 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
     /// <summary>The workspace checkout that made this order with the orders of its other currency; null before spec sales/010.</summary>
     public Guid? CheckoutId { get; private set; }
 
+    /// <summary>When to deliver, as the manager chose at checkout; null leaves the date to 1C staff (spec sales/011 R-01).</summary>
+    public DeliveryDate? DeliveryDate { get; private set; }
+
     /// <summary>The outbox message that delivers the order to 1C (platform spec 006, R-010); stable across retries.</summary>
     public Guid OneCMessageId { get; private set; }
 
@@ -42,14 +45,15 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
     /// <summary>A hryvnia order outside the workspace checkout: a site order or the old «createAdminOrder».</summary>
     public static DomainResult<Order> Create(string orderNumber, string counterpartyId, string? comment,
         IEnumerable<OrderLine> lines, DateTimeOffset createdAt)
-        => Create(orderNumber, counterpartyId, comment, lines, createdAt, CurrencyCode.Uah, null);
+        => Create(orderNumber, counterpartyId, comment, lines, createdAt, CurrencyCode.Uah, null, null);
 
     /// <summary>
     /// One order of a workspace checkout: all its lines are in <paramref name="currency"/>, and the comment gets the
     /// currency label for 1C (spec sales/010 R-04, R-05).
     /// </summary>
     public static DomainResult<Order> CreateFromCheckout(string orderNumber, string counterpartyId, string? managerComment,
-        CurrencyCode currency, Guid checkoutId, IEnumerable<OrderLine> lines, DateTimeOffset createdAt)
+        CurrencyCode currency, Guid checkoutId, IEnumerable<OrderLine> lines, DateTimeOffset createdAt,
+        DeliveryDate? deliveryDate = null)
     {
         if (!currency.IsDefined)
             return MoneyErrors.CurrencyRequired();
@@ -59,7 +63,7 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
             return OrderErrors.CommentTooLong(OrderCheckoutComment.ManagerCommentMaxLength);
 
         return Create(orderNumber, counterpartyId, OrderCheckoutComment.Compose(managerComment, currency), lines,
-            createdAt, currency, checkoutId);
+            createdAt, currency, checkoutId, deliveryDate);
     }
 
     /// <summary>
@@ -80,7 +84,8 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
     }
 
     private static DomainResult<Order> Create(string orderNumber, string counterpartyId, string? comment,
-        IEnumerable<OrderLine> lines, DateTimeOffset createdAt, CurrencyCode currency, Guid? checkoutId)
+        IEnumerable<OrderLine> lines, DateTimeOffset createdAt, CurrencyCode currency, Guid? checkoutId,
+        DeliveryDate? deliveryDate)
     {
         if (string.IsNullOrWhiteSpace(orderNumber))
             return OrderErrors.OrderNumberRequired();
@@ -103,6 +108,7 @@ public sealed class Order : BaseAuditableEntity<OrderId>, IAggregateRoot, IAudit
             OneCMessageId = Guid.CreateVersion7(createdAt),
             Currency = currency,
             CheckoutId = checkoutId,
+            DeliveryDate = deliveryDate,
         };
         order._lines.AddRange(orderLines);
         order.MarkAsCreated(createdAt);

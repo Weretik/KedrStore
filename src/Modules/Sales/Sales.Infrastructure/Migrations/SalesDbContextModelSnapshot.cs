@@ -213,6 +213,9 @@ namespace Sales.Infrastructure.Migrations
                         .HasColumnType("character(3)")
                         .IsFixedLength();
 
+                    b.Property<DateOnly?>("DeliveryDate")
+                        .HasColumnType("date");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 

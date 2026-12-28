@@ -17,4 +17,12 @@ internal static class OneCSendingWindowRegistrationExtensions
         services.AddSingleton<OneCSendingWindow>();
         return services;
     }
+
+    /// <summary>The 1C employee orders are made for (spec sales/011, R-02).</summary>
+    public static IServiceCollection AddOneCOrderEmployee(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<OneCOrderEmployeeOptions>()
+            .Bind(configuration.GetSection(OneCOrderEmployeeOptions.SectionName));
+        return services;
+    }
 }

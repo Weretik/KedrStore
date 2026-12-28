@@ -48,6 +48,11 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .HasDatabaseName("IX_Orders_CheckoutId")
             .HasFilter("\"CheckoutId\" IS NOT NULL");
 
+        // Spec sales/011 R-01: a calendar day without a time.
+        builder.Property(order => order.DeliveryDate)
+            .HasConversion(date => date!.Value.Value, value => DeliveryDate.FromStorage(value))
+            .HasColumnType("date");
+
         // Platform spec 006, R-010 and R-011: the key of the order's 1C outbox message and the 1C answer.
         builder.Property(order => order.OneCMessageId).IsRequired();
         builder.HasIndex(order => order.OneCMessageId).IsUnique();

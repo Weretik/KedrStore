@@ -1,6 +1,7 @@
 using BuildingBlocks.Domain.Identifiers;
 using BuildingBlocks.Domain.Monetary;
 using Sales.Domain.Orders;
+using Sales.Domain.Orders.ValueObjects;
 using UnitTests.BuildingBlocks.Results;
 
 namespace UnitTests.Sales.Domain;
@@ -53,6 +54,24 @@ public sealed class OrderCheckoutTests
         Assert.Equal((CurrencyCode.Uah, (Guid?)null), (order.Currency, order.CheckoutId));
         Assert.Equal("sales.order.not_from_checkout", DomainAssert.Fails(order.LinkCheckoutPair("SO-2")).Code);
     }
+
+    [Fact]
+    public void ACheckoutOrder_KeepsTheChosenDeliveryDate()
+    {
+        var today = new DateOnly(2026, 11, 30);
+        var date = DomainAssert.Succeeds(DeliveryDate.Create(today, today));
+
+        var order = DomainAssert.Succeeds(
+            Order.CreateFromCheckout("SO-1", "customer-1", null, CurrencyCode.Uah, Checkout, [Line()], Now, date));
+
+        Assert.Equal(today, order.DeliveryDate?.Value);
+        Assert.Null(DomainAssert.Succeeds(CheckoutOrder(null, CurrencyCode.Uah)).DeliveryDate);
+    }
+
+    [Fact]
+    public void ADeliveryDate_CannotBeInThePast()
+        => Assert.Equal("sales.order.delivery_date_in_past",
+            DomainAssert.Fails(DeliveryDate.Create(new DateOnly(2026, 11, 29), new DateOnly(2026, 11, 30))).Code);
 
     [Fact]
     public void ACheckoutOrder_NeedsACurrencyAndACheckout()

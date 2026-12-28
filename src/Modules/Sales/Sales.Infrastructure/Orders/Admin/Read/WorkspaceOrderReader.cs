@@ -92,7 +92,8 @@ internal sealed class WorkspaceOrderReader(SalesDbContext db) : IWorkspaceOrderR
             stored.Sum(x => x.Amount), oneC.Status.ToString(), row.order.OneCDocumentNumber,
             oneC.Error, oneC.Attempts, oneC.LastAttemptAtUtc, oneC.NextAttemptAtUtc,
             row.siteOrderId?.Value, SiteOrderNumber(row.siteOrderId), row.order.Currency.Value, row.order.CheckoutId,
-            linked.Select(x => new WorkspaceLinkedOrder(x.OrderId, x.OrderNumber, x.Currency)).ToArray());
+            linked.Select(x => new WorkspaceLinkedOrder(x.OrderId, x.OrderNumber, x.Currency)).ToArray(),
+            row.order.DeliveryDate?.Value);
     }
 
     private static string? SiteOrderNumber(QuickOrderId? siteOrderId) =>

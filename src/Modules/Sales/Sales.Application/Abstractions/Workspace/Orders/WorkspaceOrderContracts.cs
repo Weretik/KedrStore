@@ -1,6 +1,8 @@
 namespace Sales.Application.Abstractions.Workspace.Orders;
 
-public sealed record WorkspaceCreateOrderRequest(string CounterpartyId, IReadOnlyList<WorkspaceInputLine> Lines, string QuoteFingerprint, string? Comment);
+/// <param name="DeliveryDate">When to deliver, for every order of the checkout; null or missing leaves it to 1C staff (spec sales/011 R-01).</param>
+public sealed record WorkspaceCreateOrderRequest(string CounterpartyId, IReadOnlyList<WorkspaceInputLine> Lines, string QuoteFingerprint, string? Comment,
+    DateOnly? DeliveryDate = null);
 /// <summary>
 /// What a checkout made (spec sales/010 R-04): one order per currency, hryvnias first. The top-level fields describe the
 /// first order and stay for the mobile app.
@@ -23,10 +25,12 @@ public sealed record WorkspaceOrderListItem(long OrderId, string OrderNumber, st
     Guid? SiteOrderId, string? SiteOrderNumber, string Currency, Guid? CheckoutId);
 /// <param name="SyncError">See <see cref="WorkspaceOrderListItem"/>.</param>
 /// <param name="SiteOrderId">See <see cref="WorkspaceOrderListItem"/>.</param>
+/// <param name="DeliveryDate">The delivery day chosen at checkout; null when none was (spec sales/011 R-01).</param>
 /// <param name="LinkedOrders">The other orders of the same checkout (spec sales/010 R-04); empty when there are none.</param>
 public sealed record WorkspaceOrderDetail(long OrderId, string OrderNumber, string CounterpartyId, string CounterpartyName, DateTimeOffset CreatedAtUtc, string? Comment, IReadOnlyList<WorkspaceStoredLine> Lines, decimal TotalAmount, string SyncStatus, string? OneCDocumentNumber,
     string? SyncError, int SyncAttempts, DateTimeOffset? SyncLastAttemptAtUtc, DateTimeOffset? SyncNextAttemptAtUtc,
-    Guid? SiteOrderId, string? SiteOrderNumber, string Currency, Guid? CheckoutId, IReadOnlyList<WorkspaceLinkedOrder> LinkedOrders);
+    Guid? SiteOrderId, string? SiteOrderNumber, string Currency, Guid? CheckoutId, IReadOnlyList<WorkspaceLinkedOrder> LinkedOrders,
+    DateOnly? DeliveryDate);
 public sealed record WorkspaceStoredLine(string ProductId, string ProductName, int Quantity, decimal Amount, decimal PriceAdjustment);
 /// <summary>Another order of the same checkout, in its own currency.</summary>
 public sealed record WorkspaceLinkedOrder(long OrderId, string OrderNumber, string Currency);

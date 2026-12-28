@@ -41,6 +41,7 @@ public static class SalesInfrastructure
             configuration.GetSection(CatalogPricingOptions.SectionName));
 
         services.AddOneCSendingWindow(configuration);
+        services.AddOneCOrderEmployee(configuration);
 
         services.AddDbContext<SalesDbContext>(options => options.UseNpgsql(connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", SalesDbContext.Schema)));
