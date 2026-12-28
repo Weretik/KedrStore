@@ -18,6 +18,13 @@ This project is the platform built around 1C:
 - About 100 orders a week
 - Site: Google PageSpeed 100 on phone and desktop, loads in under 2 seconds
 
+**Integration with 1C.** The system works every day and is actively growing.
+
+- More than 5 warehouses and the stock on each come from 1C; managers see stock by warehouse before placing an order
+- 15 price types in UAH and USD; every client gets their own prices, and some product groups can use a different price type
+- The manager adds a discount or markup per piece and a delivery date; the order goes to 1C automatically
+- 2,373 products are grouped into about 1,158 cards on the site (sizes and colours joined into one model)
+
 Built in a team with the company's owner, managers, the accounting system developer and an SEO specialist. AI coding assistants (Claude Code, Codex) were used for coding, reviews and documentation.
 
 ## Key features
