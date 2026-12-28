@@ -15,7 +15,7 @@ This project is the platform built around 1C:
 
 **Results for the business:** it replaced the company's old desktop app, orders are processed **about 25% faster**, and each manager saves **about an hour a day**.
 
-The whole system was designed and built by one developer: backend, web, mobile, CI/CD and cloud setup. AI coding assistants (Claude Code, Codex) were used for coding, reviews and documentation.
+Built in a team with the company's owner, managers, the accounting system developer and an SEO specialist. AI coding assistants (Claude Code, Codex) were used for coding, reviews and documentation.
 
 ## Key features
 
