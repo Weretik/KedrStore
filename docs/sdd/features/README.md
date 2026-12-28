@@ -14,6 +14,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 - [Product photos and schemes](catalog/product-media.md) — photos in order and a scheme linked from the media library, auto-link in the CDN sync run.
 - [1C catalog import](catalog/one-c-import.md) — background import of categories, product details, prices, price types, and stock.
 - [Price types and their currency](catalog/price-types.md) — admin «Типи цін»: the 1C price types with the currency staff set (`UAH` or `USD`), re-stamping the type's prices (spec sales/010).
+- [Warehouses and stock by warehouse](catalog/warehouses.md) — admin «Склади» with our descriptions, and what each 1C warehouse holds of a product (spec 017).
 - [Retail prices from an Excel file](catalog/retail-price-file.md) — the owner's 1C price list sets the site's retail price type (11) by code, optionally locked from the 1C price sync (spec 010).
 - [Catalog attributes](catalog/attributes.md) — attribute dictionary, product attribute values, review state, the CSV import, and variant groups with their admin API, and the site models (spec 007) with theirs.
 - [Product and stock projection](catalog/stock-projection.md) — separate read model for product lists and its updates.
@@ -24,6 +25,7 @@ See the feature card's “Code structure” section for actual file paths and ro
 - [Admin order workspace](sales/admin-order-workspace.md) — separate protected operations for search, customer prices, server-side quoting with per-unit discounts and markups, checkout, and saved drafts in React Admin.
 - [Site quick order](sales/quick-order.md) — public `POST /api/orders`, kept in `sales."QuickOrders"` and sent to the managers' Telegram chat as an Excel file, and turned into an order to 1C on the retail counterparty; Admin «Замовлення з сайту»: list, detail, Telegram delivery state and resend (`/api/admin/quick-orders`).
 - [Customers and counterparties](sales/customers.md) — Admin counterparty list and details, local synchronization with 1C.
+- [1C employees](sales/one-c-employees.md) — admin «Співробітники 1С»: a nightly copy of the 1C employee list (spec 012).
 - [Manager catalog](sales/manager-catalog.md) — authorized sales product list.
 
 ## Content

@@ -17,6 +17,7 @@ public static class PermissionCodes
         public const string CatalogShowcase = "catalog.showcase";
         public const string CatalogCategories = "catalog.categories";
         public const string CatalogPriceTypes = "catalog.price-types";
+        public const string CatalogWarehouses = "catalog.warehouses";
         public const string CatalogMedia = "catalog.media";
         public const string SiteHome = "site.home";
         public const string SiteWholesale = "site.wholesale";
@@ -32,6 +33,7 @@ public static class PermissionCodes
         public const string ReportsSales = "reports.sales";
         public const string SystemRequisites = "system.requisites";
         public const string SystemUsers = "system.users";
+        public const string SystemOneCEmployees = "system.one-c-employees";
         public const string SystemRoles = "system.roles";
         public const string SystemWorkReport = "system.work-report";
         public const string SystemBackgroundTasks = "system.background-tasks";
@@ -44,5 +46,7 @@ public static class PermissionCodes
         /// <summary>SEO texts, page addresses and search settings; only the role «SEO-адмін» holds it (spec identity/004).</summary>
         public const string Seo = "extra.seo";
         public const string RetailPrices = "extra.retail-prices";
+        /// <summary>The purchase price on the product page (spec catalog/017 WS-09).</summary>
+        public const string PurchasePrices = "extra.purchase-prices";
     }
 }

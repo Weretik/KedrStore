@@ -19,6 +19,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Catalog.Application.Features.OneCSync.Source.Prices;
+using Catalog.Application.Features.OneCSync.Source.Warehouses;
 using Catalog.Application.Features.OneCSync.Sync.Translations;
 
 namespace IntegrationTests.Catalog.Import;
@@ -71,6 +72,8 @@ internal static class CatalogImportTestSupport
         public List<OneCCategoryDto> Categories { get; set; } = [];
         public List<OneCProductDto> Products { get; set; } = [];
         public List<OneCPriceDto> Prices { get; set; } = [];
+        public List<OneCWarehouseDto> Warehouses { get; set; } = [];
+        public List<OneCWarehouseStockDto> WarehouseStocks { get; set; } = [];
 
         public Task<IReadOnlyList<OneCCategoryDto>> GetCategoriesAsync(string rootCategoryId, CancellationToken cancellationToken)
             => Task.FromResult<IReadOnlyList<OneCCategoryDto>>(Categories);
@@ -83,6 +86,13 @@ internal static class CatalogImportTestSupport
 
         public Task<IReadOnlyList<OneCPriceDto>> GetProductPricesAsync(string rootCategoryId, CancellationToken cancellationToken)
             => Task.FromResult<IReadOnlyList<OneCPriceDto>>(Prices);
+
+        public Task<IReadOnlyList<OneCWarehouseDto>> GetWarehousesAsync(CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyList<OneCWarehouseDto>>(Warehouses);
+
+        public Task<IReadOnlyList<OneCWarehouseStockDto>> GetProductStocksByWarehouseAsync(string rootCategoryId,
+            CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyList<OneCWarehouseStockDto>>(WarehouseStocks);
 
         public Task<IReadOnlyList<OneCPriceTypeDto>> GetPriceTypesAsync(CancellationToken cancellationToken)
             => throw new NotSupportedException();

@@ -11,6 +11,10 @@
 | `GetProductDetailsAsync(rootId)` | `GetProductDetailsAsync` | `SyncOneCProductDetailsJob` |
 | `GetProductStocksAsync(rootId)` | `GetProductStocksAsync` | `SyncOneCStocksJob` |
 | `GetProductPricesAsync(rootId)` | `GetProductPricesAsync` | `SyncOneCPricesJob` |
+| `GetWarehousesAsync()` | `GetWarehousesAsync` | `SyncOneCWarehousesJob` |
+| `GetProductStocksByWarehouseAsync(rootId)` | `GetProductStocksByWarehouseAsync` | `SyncOneCWarehouseStocksJob` |
+
+Sales has its own ports: `IOneCEmployeeSource` calls `GetEmployeesAsync` for `SyncOneCEmployeesJob`. The WSDL declares the wrong type for that answer; `Generated/Reference.cs` holds the real one ([sales/012](../../../specs/sales/012-one-c-employees/README.md) EM-04), so keep it when the file is generated again.
 
 `rootId` preserves the source 1C string ID, including leading zeroes.
 

@@ -1,4 +1,5 @@
 using Host.Jobs.Tasks.Catalog;
+using Host.Jobs.Tasks.Catalog.Warehouses;
 using Host.Jobs.Tasks.Sales;
 using Host.Jobs.Tasks.Site;
 
@@ -10,9 +11,12 @@ public static class ScheduledTaskRunners
     public static IReadOnlyList<IScheduledTaskRunner> All { get; } =
     [
         new StocksTaskRunner(),
+        new WarehouseStocksTaskRunner(),
+        new WarehousesTaskRunner(),
         new PricesTaskRunner(),
         new CatalogTaskRunner(),
         new CustomersTaskRunner(),
+        new EmployeesTaskRunner(),
         new MediaTaskRunner(),
         new FullSyncTaskRunner(),
         new ProductListTaskRunner(),

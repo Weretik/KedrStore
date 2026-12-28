@@ -1,6 +1,6 @@
 # Admin products
 
-**Static code check:** 2026-11-04. **Module:** Catalog.
+**Static code check:** 2026-12-28. **Module:** Catalog.
 
 Paged and full product lists, the Excel export, Admin product details by slug, deleted products, slug edit, and «Показувати на сайті». Photos and schemes are a separate card: [product photos and schemes](product-media.md).
 
@@ -15,6 +15,8 @@ Soft-deleted products leave the projection, so ordinary lists never show them. W
 «Показувати на сайті» ([spec 014](../../specs/catalog/014-manual-site-visibility/README.md)): `Product.ExportToSiteOneC` keeps what 1C sends, `Product.SiteVisibility` the admin's choice (`AsOneC`, `Shown`, `Hidden`), and `Product.ExportToSite` is the result that every reader (public catalogue, models, sitemap, Merchant feed, admin counts and filters) uses; only the root computes it ([Product.SiteVisibility.cs](../../../../src/Modules/Catalog/Catalog.Domain/Products/Product.SiteVisibility.cs)). The 1C sync writes only the 1C value. `PUT /api/admin/products/{id}/site-visibility` (`CanManageSiteCatalog`) goes through the [command handler](../../../../src/Modules/Catalog/Catalog.Application/Features/Products/Commands/SetProductSiteVisibility/SetProductSiteVisibilityHandler.cs), which rebuilds the list projection and the site models when the result changes. Details return `exportToSiteOneC` and `siteVisibility`; site model product rows return `siteVisibility`.
 
 Excel export ([spec 015](../../specs/catalog/015-product-excel-export/README.md)): `GET /api/admin/products/export` (`HeavyOperation`) returns an `.xlsx` file with the ID, the Ukrainian name, «На сайті» (the result, a manual choice wins over 1C), «Новинка» and «Акція», for every product or for the `categoryIds` with their subcategories; an unknown category answers 400. The [handler](../../../../src/Modules/Catalog/Catalog.Application/Features/Products/Queries/ExportAdminProducts/ExportAdminProductsHandler.cs) reads the list projection, and the [writer](../../../../src/Modules/Catalog/Catalog.Infrastructure/Integrations/Excel/ClosedXmlProductExportWriter.cs) builds the workbook behind `IProductExportWriter`.
+
+Every price of a product ([spec 017](../../specs/catalog/017-warehouses-and-stock/README.md) WS-08, WS-09): `GET /api/admin/products/{id}/prices` returns each price type with its amount and currency ([handler](../../../../src/Modules/Catalog/Catalog.Application/Features/Products/Queries/GetAdminProductPrices/GetAdminProductPricesHandler.cs)); the purchase price needs `extra.purchase-prices`. Stock by warehouse is [its own card](warehouses.md).
 
 ## Code structure
 

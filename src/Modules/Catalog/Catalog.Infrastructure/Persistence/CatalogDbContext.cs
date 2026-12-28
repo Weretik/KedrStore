@@ -14,6 +14,8 @@ using Catalog.Domain.Groups.Documents;
 using Catalog.Domain.Attributes.ProductValues;
 using Catalog.Domain.Groups.Members;
 using Catalog.Domain.Attributes.Aliases;
+using Catalog.Domain.Warehouses;
+using Catalog.Infrastructure.Persistence.Warehouses;
 
 namespace Catalog.Infrastructure.Persistence;
 
@@ -29,6 +31,8 @@ public class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<ProductTranslation> ProductTranslations => Set<ProductTranslation>();
     public DbSet<ProductListProjection> ProductListProjections => Set<ProductListProjection>();
     public DbSet<PriceType> PriceTypes => Set<PriceType>();
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+    public DbSet<WarehouseStock> WarehouseStocks => Set<WarehouseStock>();
     public DbSet<SlugHistoryEntry> SlugHistory => Set<SlugHistoryEntry>();
     public DbSet<CategoryContent> CategoryContents => Set<CategoryContent>();
     public DbSet<CatalogAttribute> Attributes => Set<CatalogAttribute>();
@@ -51,6 +55,7 @@ public class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         configurationBuilder.AddKernelIds();
         configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
         configurationBuilder.Properties<string>().HaveMaxLength(255);
+        configurationBuilder.Properties<WarehouseId>().HaveConversion<WarehouseIdConverter>().HaveMaxLength(WarehouseId.MaxLength);
         configurationBuilder.Properties<Uri>().HaveConversion<UriToStringConverter>().HaveMaxLength(2048);
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)

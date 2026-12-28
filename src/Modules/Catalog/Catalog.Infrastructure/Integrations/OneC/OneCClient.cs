@@ -2,6 +2,7 @@ using BuildingBlocks.Integrations.OneC.Factory;
 using Catalog.Application.Abstractions.Integrations;
 using Catalog.Application.Features.OneCSync.Source;
 using Catalog.Application.Features.OneCSync.Source.Prices;
+using Catalog.Application.Features.OneCSync.Source.Warehouses;
 
 namespace Catalog.Infrastructure.Integrations.OneC;
 
@@ -89,6 +90,29 @@ public class OneCClient(OneCSoapClientFactory factory) : IOneCClient
                 PriceTypeId: AsId(x.PriceTypeId),
                 Price: AsDecimal(x.Price))
         ).ToArray();
+    }
+
+    public async Task<IReadOnlyList<OneCWarehouseDto>> GetWarehousesAsync(CancellationToken cancellationToken)
+    {
+        var client = factory.Create();
+        var resp = await client.GetWarehousesAsync();
+
+        return (resp?.@return ?? [])
+            .Select(x => new OneCWarehouseDto(Id: AsString(x.WarehouseId), Name: AsString(x.WarehouseName)))
+            .ToArray();
+    }
+
+    public async Task<IReadOnlyList<OneCWarehouseStockDto>> GetProductStocksByWarehouseAsync(string rootCategoryId, CancellationToken cancellationToken)
+    {
+        var client = factory.Create();
+        var resp = await client.GetProductStocksByWarehouseAsync(rootCategoryId);
+
+        return (resp?.@return ?? [])
+            .Select(x => new OneCWarehouseStockDto(
+                ProductId: AsId(x.id),
+                WarehouseId: AsString(x.WarehouseId),
+                Stock: AsStockQuantity(x.Stock)))
+            .ToArray();
     }
 
     private static int AsId(object? value)

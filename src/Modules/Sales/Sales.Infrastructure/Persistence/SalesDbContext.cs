@@ -1,5 +1,7 @@
 using BuildingBlocks.Infrastructure.Persistence;
+using Sales.Domain.Employees;
 using Sales.Infrastructure.Persistence.Customers;
+using Sales.Infrastructure.Persistence.Employees;
 using BuildingBlocks.Infrastructure.Outbox.Persistence;
 using Sales.Infrastructure.Persistence.Orders.SyncRetries;
 using Sales.Infrastructure.Persistence.Orders.Idempotency;
@@ -15,6 +17,7 @@ public sealed class SalesDbContext(DbContextOptions<SalesDbContext> options)
     public DbSet<Counterparty> Counterparties => Set<Counterparty>();
     public DbSet<CounterpartyCategoryPriceType> CounterpartyCategoryPriceTypes =>
         Set<CounterpartyCategoryPriceType>();
+    public DbSet<OneCEmployee> OneCEmployees => Set<OneCEmployee>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderLine> OrderLines => Set<OrderLine>();
     public DbSet<OrderDraft> OrderDrafts => Set<OrderDraft>();
@@ -28,6 +31,7 @@ public sealed class SalesDbContext(DbContextOptions<SalesDbContext> options)
         configurationBuilder.AddKernelIds();
         configurationBuilder.Properties<string>().HaveMaxLength(255);
         configurationBuilder.Properties<CounterpartyId>().HaveConversion<CounterpartyIdConverter>().HaveMaxLength(255);
+        configurationBuilder.Properties<OneCEmployeeId>().HaveConversion<OneCEmployeeIdConverter>().HaveMaxLength(OneCEmployeeId.MaxLength);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,6 +1,6 @@
 # Catalog — products and prices: data
 
-**Source:** [Catalog snapshot](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs) and [configurations](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Products/), checked 2026-12-02. [Back to database map](README.md) · [public products](../../features/catalog/public-products.md) · [1C import](../../features/catalog/one-c-import.md).
+**Source:** [Catalog snapshot](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Migrations/CatalogDbContextModelSnapshot.cs) and [configurations](../../../../src/Modules/Catalog/Catalog.Infrastructure/Persistence/Products/), checked 2026-12-28. [Back to database map](README.md) · [public products](../../features/catalog/public-products.md) · [1C import](../../features/catalog/one-c-import.md).
 
 | Table | PK | Purpose and important fields |
 | --- | --- | --- |
@@ -9,6 +9,8 @@
 | `ProductPrices` | `Id` | Price: `ProductId` (FK), `PriceTypeId`, `Amount`, `CurrencyIso` (always the currency of its price type), `ProductTypeIdOneC`; `LockedFromOneCAt` (set while the owner's price file keeps the price from the 1C sync, [spec 010](../../specs/catalog/010-retail-prices-from-file/README.md)); `xmin` row version against a race with the sync. Unique (`ProductId`, `PriceTypeId`). |
 | `ProductTranslations` | `Id` | Translation: `ProductId` (FK), `Language`, `Name`. |
 | `PriceType` | `Id` | Price type lookup: `PriceTypeName`, `Currency` (`char(3)`, `UAH` or `USD`; set by staff, the 1C sync never changes it, [spec sales/010](../../specs/sales/010-price-type-currency-split-orders/README.md)); physical table name is singular. |
+| `Warehouses` | `Id` (1C code) | Warehouse: `Name` (1C), `Description` (staff, up to 500, the sync never changes it), `IsActive` (false while 1C does not send it), `SyncedAt`, `StocksSyncedAt` ([spec 017](../../specs/catalog/017-warehouses-and-stock/README.md)). |
+| `WarehouseStocks` | `ProductId`, `WarehouseId` | `Quantity` (numeric 18,2, above zero) of a product in a warehouse; both FK with cascade. Index on `WarehouseId`. |
 | `CatalogAttributes` | `Id` (identity) | Attribute: `Code` (unique), `NameUk`, `Kind` (1 list, 2 number, 3 size), `Unit`, `Slug` (unique, filter URL part), `IsFilterable`, `IsVariantAxis`, `SortOrder`, `IsEditedManually`. |
 | `CatalogAttributeValues` | `Id` (identity) | Value of an attribute: `AttributeId` (FK), `Code` and `Slug` (both unique per attribute), `NameUk`, `SwatchHex`, `SwatchMediaFileId` (media-library texture, no FK across modules), `IsEditedManually`. |
 | `CatalogAttributeAliases` | `Id` (identity) | Spelling in 1C names: `AttributeId` (FK), `Scope`, `RawValue` (unique together), `ValueId` (FK, empty for an undecoded code), `IsConfirmed`. |
@@ -29,6 +31,8 @@ erDiagram
     ProductCategories ||--o{ Products : "CategoryId FK"
     Products ||--o{ ProductPrices : "ProductId FK"
     Products ||--o{ ProductTranslations : "ProductId FK"
+    Products ||--o{ WarehouseStocks : "ProductId FK, cascade"
+    Warehouses ||--o{ WarehouseStocks : "WarehouseId FK, cascade"
     Products ||--o{ ProductMedia : "ProductId FK, cascade"
     Products ||--o{ CatalogProductAttributeValues : "ProductId FK, cascade"
     Products ||--o| CatalogProductAttributeReviews : "ProductId FK, cascade"

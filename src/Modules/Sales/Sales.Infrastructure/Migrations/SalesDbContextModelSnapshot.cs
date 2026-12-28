@@ -156,6 +156,33 @@ namespace Sales.Infrastructure.Migrations
                     b.ToTable("CounterpartyCategoryPriceTypes", "sales");
                 });
 
+            modelBuilder.Entity("Sales.Domain.Employees.OneCEmployee", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTimeOffset>("SyncedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OneCEmployees", "sales");
+                });
+
             modelBuilder.Entity("Sales.Domain.Orders.Order", b =>
                 {
                     b.Property<long>("Id")

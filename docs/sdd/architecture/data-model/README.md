@@ -7,7 +7,7 @@ Every module keeps its tables and its migration history in its own schema; nothi
 ```text
 KedrStore PostgreSQL
 └── schema catalog
-    └── Catalog / CatalogDbContext — 24 tables
+    └── Catalog / CatalogDbContext — 26 tables
         ├── Categories
         │   ├── ProductCategories          # category tree, slug, names, site names, search mark, soft delete
         │   ├── CategoryContents           # SEO text per category and language
@@ -17,6 +17,8 @@ KedrStore PostgreSQL
         │   ├── Products                   # product and CategoryId, photo/scheme cache
         │   ├── ProductMedia               # photo and scheme links to media files
         │   ├── ProductPrices              # product prices
+        │   ├── Warehouses                 # 1C warehouses with our description
+        │   ├── WarehouseStocks            # quantity of a product in a warehouse
         │   ├── ProductTranslations        # localized names
         │   └── PriceType                  # price types
         ├── Attributes
@@ -39,7 +41,7 @@ KedrStore PostgreSQL
         │   └── ProductListProjections     # denormalized product reads
         └── __EFMigrationsHistory          # Catalog migration history
 └── schema sales
-    └── Sales / SalesDbContext — 12 tables
+    └── Sales / SalesDbContext — 13 tables
         ├── Customers
         │   ├── Counterparties             # counterparties
         │   └── CounterpartyCategoryPriceTypes # price type by category
@@ -54,6 +56,7 @@ KedrStore PostgreSQL
         ├── Site orders
         │   ├── QuickOrders                # orders from the site and their Telegram delivery state
         │   └── QuickOrderItems            # their cart lines
+        ├── OneCEmployees                  # copy of the 1C employee list
         ├── OutboxMessages                 # messages sent after the commit: orders to 1C, Telegram, Identity deletions (platform spec 006)
         └── __EFMigrationsHistory          # Sales migration history
 └── schema identity

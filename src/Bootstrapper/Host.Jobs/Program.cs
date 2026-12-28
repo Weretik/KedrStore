@@ -5,6 +5,7 @@ using Catalog.Application.Features.Attributes.Jobs;
 using Catalog.Application.Features.Slugs.Jobs;
 using Host.Jobs;
 using Host.Jobs.Tasks;
+using Host.Jobs.Tasks.Catalog;
 using Media.Application.Features.Files.Jobs.SyncCdnMedia;
 using Sales.Application.Abstractions.Integrations.OneC;
 using Microsoft.Extensions.Configuration;
@@ -81,7 +82,7 @@ try
             break;
 
         case "full":
-            await scopeServiceProvider.GetRequiredService<SyncOneCFullJob>().RunAsync(cancellationToken);
+            Console.WriteLine($"[RESULT] {await new FullSyncTaskRunner().RunAsync(scopeServiceProvider, cancellationToken)}");
             break;
 
         case "pricetypes":

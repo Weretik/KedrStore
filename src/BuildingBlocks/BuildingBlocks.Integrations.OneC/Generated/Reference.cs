@@ -48,6 +48,18 @@ namespace BuildingBlocks.Integrations.OneC.Generated
         [System.ServiceModel.OperationContractAttribute(Action="http://www.sample-package.org#Kontra1:GetCounterpartyCategoryPriceTypes", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetCounterpartyCategoryPriceTypesResponse> GetCounterpartyCategoryPriceTypesAsync(BuildingBlocks.Integrations.OneC.Generated.GetCounterpartyCategoryPriceTypesRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://www.sample-package.org#Kontra1:GetWarehouses", ReplyAction="*")]
+        [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
+        System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetWarehousesResponse> GetWarehousesAsync(BuildingBlocks.Integrations.OneC.Generated.GetWarehousesRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://www.sample-package.org#Kontra1:GetProductStocksByWarehouse", ReplyAction="*")]
+        [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
+        System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetProductStocksByWarehouseResponse> GetProductStocksByWarehouseAsync(BuildingBlocks.Integrations.OneC.Generated.GetProductStocksByWarehouseRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://www.sample-package.org#Kontra1:GetEmployees", ReplyAction="*")]
+        [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
+        System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetEmployeesResponse> GetEmployeesAsync(BuildingBlocks.Integrations.OneC.Generated.GetEmployeesRequest request);
     }
     
     /// <remarks/>
@@ -754,6 +766,174 @@ namespace BuildingBlocks.Integrations.OneC.Generated
         }
     }
     
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.sample-package.org")]
+    public partial class Warehouse
+    {
+        
+        private string warehouseIdField;
+        
+        private string warehouseNameField;
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=0)]
+        public string WarehouseId
+        {
+            get
+            {
+                return this.warehouseIdField;
+            }
+            set
+            {
+                this.warehouseIdField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=1)]
+        public string WarehouseName
+        {
+            get
+            {
+                return this.warehouseNameField;
+            }
+            set
+            {
+                this.warehouseNameField = value;
+            }
+        }
+    }
+    
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.sample-package.org")]
+    public partial class ProductStocksByWarehouse
+    {
+        
+        private object idField;
+        
+        private string warehouseIdField;
+        
+        private object stockField;
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=0)]
+        public object id
+        {
+            get
+            {
+                return this.idField;
+            }
+            set
+            {
+                this.idField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=1)]
+        public string WarehouseId
+        {
+            get
+            {
+                return this.warehouseIdField;
+            }
+            set
+            {
+                this.warehouseIdField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=2)]
+        public object Stock
+        {
+            get
+            {
+                return this.stockField;
+            }
+            set
+            {
+                this.stockField = value;
+            }
+        }
+    }
+    
+    /// <remarks/>
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://www.sample-package.org")]
+    public partial class Employee
+    {
+        
+        private string employeeIdField;
+        
+        private string employeeNameField;
+        
+        private string emailField;
+        
+        private string phoneField;
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=0)]
+        public string EmployeeId
+        {
+            get
+            {
+                return this.employeeIdField;
+            }
+            set
+            {
+                this.employeeIdField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=1)]
+        public string EmployeeName
+        {
+            get
+            {
+                return this.employeeNameField;
+            }
+            set
+            {
+                this.employeeNameField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=2)]
+        public string Email
+        {
+            get
+            {
+                return this.emailField;
+            }
+            set
+            {
+                this.emailField = value;
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Order=3)]
+        public string Phone
+        {
+            get
+            {
+                return this.phoneField;
+            }
+            set
+            {
+                this.phoneField = value;
+            }
+        }
+    }
+    
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
@@ -1021,6 +1201,116 @@ namespace BuildingBlocks.Integrations.OneC.Generated
         }
     }
     
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(WrapperName="GetWarehouses", WrapperNamespace="http://www.sample-package.org", IsWrapped=true)]
+    public partial class GetWarehousesRequest
+    {
+        
+        public GetWarehousesRequest()
+        {
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(WrapperName="GetWarehousesResponse", WrapperNamespace="http://www.sample-package.org", IsWrapped=true)]
+    public partial class GetWarehousesResponse
+    {
+        
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.sample-package.org", Order=0)]
+        [System.Xml.Serialization.XmlArrayItemAttribute("Warehouses", IsNullable=false)]
+        public BuildingBlocks.Integrations.OneC.Generated.Warehouse[] @return;
+        
+        public GetWarehousesResponse()
+        {
+        }
+        
+        public GetWarehousesResponse(BuildingBlocks.Integrations.OneC.Generated.Warehouse[] @return)
+        {
+            this.@return = @return;
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(WrapperName="GetProductStocksByWarehouse", WrapperNamespace="http://www.sample-package.org", IsWrapped=true)]
+    public partial class GetProductStocksByWarehouseRequest
+    {
+        
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.sample-package.org", Order=0)]
+        [System.Xml.Serialization.XmlElementAttribute(IsNullable=true)]
+        public string RootCategoryId;
+        
+        public GetProductStocksByWarehouseRequest()
+        {
+        }
+        
+        public GetProductStocksByWarehouseRequest(string RootCategoryId)
+        {
+            this.RootCategoryId = RootCategoryId;
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(WrapperName="GetProductStocksByWarehouseResponse", WrapperNamespace="http://www.sample-package.org", IsWrapped=true)]
+    public partial class GetProductStocksByWarehouseResponse
+    {
+        
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.sample-package.org", Order=0)]
+        [System.Xml.Serialization.XmlArrayItemAttribute("ProductStocksByWarehouses", IsNullable=false)]
+        public BuildingBlocks.Integrations.OneC.Generated.ProductStocksByWarehouse[] @return;
+        
+        public GetProductStocksByWarehouseResponse()
+        {
+        }
+        
+        public GetProductStocksByWarehouseResponse(BuildingBlocks.Integrations.OneC.Generated.ProductStocksByWarehouse[] @return)
+        {
+            this.@return = @return;
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(WrapperName="GetEmployees", WrapperNamespace="http://www.sample-package.org", IsWrapped=true)]
+    public partial class GetEmployeesRequest
+    {
+        
+        public GetEmployeesRequest()
+        {
+        }
+    }
+    
+    // The 1C WSDL declares this answer as Counterpartiess, but 1C sends sEmployees (xsi:type on the element). The array
+    // below matches the real answer; keep it when the file is generated again until 1C corrects the WSDL.
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+    [System.ServiceModel.MessageContractAttribute(WrapperName="GetEmployeesResponse", WrapperNamespace="http://www.sample-package.org", IsWrapped=true)]
+    public partial class GetEmployeesResponse
+    {
+        
+        [System.ServiceModel.MessageBodyMemberAttribute(Namespace="http://www.sample-package.org", Order=0)]
+        [System.Xml.Serialization.XmlArrayItemAttribute("Employees", IsNullable=false)]
+        public BuildingBlocks.Integrations.OneC.Generated.Employee[] @return;
+        
+        public GetEmployeesResponse()
+        {
+        }
+        
+        public GetEmployeesResponse(BuildingBlocks.Integrations.OneC.Generated.Employee[] @return)
+        {
+            this.@return = @return;
+        }
+    }
+    
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     public interface Kontra1PortTypeChannel : BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType, System.ServiceModel.IClientChannel
     {
@@ -1155,6 +1445,43 @@ namespace BuildingBlocks.Integrations.OneC.Generated
         {
             BuildingBlocks.Integrations.OneC.Generated.GetCounterpartyCategoryPriceTypesRequest inValue = new BuildingBlocks.Integrations.OneC.Generated.GetCounterpartyCategoryPriceTypesRequest();
             return ((BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType)(this)).GetCounterpartyCategoryPriceTypesAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetWarehousesResponse> BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType.GetWarehousesAsync(BuildingBlocks.Integrations.OneC.Generated.GetWarehousesRequest request)
+        {
+            return base.Channel.GetWarehousesAsync(request);
+        }
+        
+        public System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetWarehousesResponse> GetWarehousesAsync()
+        {
+            BuildingBlocks.Integrations.OneC.Generated.GetWarehousesRequest inValue = new BuildingBlocks.Integrations.OneC.Generated.GetWarehousesRequest();
+            return ((BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType)(this)).GetWarehousesAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetProductStocksByWarehouseResponse> BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType.GetProductStocksByWarehouseAsync(BuildingBlocks.Integrations.OneC.Generated.GetProductStocksByWarehouseRequest request)
+        {
+            return base.Channel.GetProductStocksByWarehouseAsync(request);
+        }
+        
+        public System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetProductStocksByWarehouseResponse> GetProductStocksByWarehouseAsync(string RootCategoryId)
+        {
+            BuildingBlocks.Integrations.OneC.Generated.GetProductStocksByWarehouseRequest inValue = new BuildingBlocks.Integrations.OneC.Generated.GetProductStocksByWarehouseRequest();
+            inValue.RootCategoryId = RootCategoryId;
+            return ((BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType)(this)).GetProductStocksByWarehouseAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetEmployeesResponse> BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType.GetEmployeesAsync(BuildingBlocks.Integrations.OneC.Generated.GetEmployeesRequest request)
+        {
+            return base.Channel.GetEmployeesAsync(request);
+        }
+        
+        public System.Threading.Tasks.Task<BuildingBlocks.Integrations.OneC.Generated.GetEmployeesResponse> GetEmployeesAsync()
+        {
+            BuildingBlocks.Integrations.OneC.Generated.GetEmployeesRequest inValue = new BuildingBlocks.Integrations.OneC.Generated.GetEmployeesRequest();
+            return ((BuildingBlocks.Integrations.OneC.Generated.Kontra1PortType)(this)).GetEmployeesAsync(inValue);
         }
         
         public virtual System.Threading.Tasks.Task OpenAsync()

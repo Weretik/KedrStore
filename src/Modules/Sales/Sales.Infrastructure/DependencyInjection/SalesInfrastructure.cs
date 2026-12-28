@@ -1,6 +1,8 @@
 using Sales.Contracts.Names;
 using BuildingBlocks.Application.Outbox;
 using Sales.Application.Abstractions.Customers;
+using Sales.Application.Abstractions.Employees;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sales.Application.Abstractions.Orders;
 using Sales.Application.Abstractions.Integrations.OneC;
 using Sales.Infrastructure.Customers;
@@ -90,6 +92,9 @@ public static class SalesInfrastructure
         services.AddScoped<SyncOneCCounterpartiesJob>();
         services.AddScoped<SyncOneCCounterpartyCategoryPriceTypesJob>();
         services.AddScoped<SyncOneCSalesCustomersFullJob>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<IOneCEmployeeSource, OneCEmployeeSource>();
+        services.AddScoped<SyncOneCEmployeesJob>();
         if (includeCatalogReadServices)
         {
             services.AddScoped<IPricePolicyProvider, DefaultPricePolicyProvider>();

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sales.Api.Endpoints.Catalog;
 using Sales.Api.Endpoints.Customers;
+using Sales.Api.Endpoints.Employees;
 using Sales.Api.Endpoints.MobileSync;
 using Sales.Api.Endpoints.Orders;
 using Sales.Api.Endpoints.OrderWorkspace;
@@ -28,6 +29,7 @@ public static class SalesModule
         endpoints.MapCatalogEndpoints();
         endpoints.MapMobileSyncEndpoints();
         endpoints.MapCustomersEndpoints();
+        endpoints.MapEmployeesEndpoints();
         endpoints.MapOrdersEndpoints();
         endpoints.MapOrderWorkspaceEndpoints();
         endpoints.MapQuickOrdersEndpoints();

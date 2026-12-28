@@ -20,6 +20,9 @@ A permission is `<section>:<action>` or a special action `extra.<name>`. The act
 | Catalog: site models, attributes, product attributes | `/api/admin/site-models`, `/api/admin/catalog-attributes`, product attribute routes | `catalog.showcase`; attribute and filter changes also need `extra.site-structure`; a changed SEO title or description of a model needs `extra.seo` |
 | Catalog: categories | `/api/categories` | `catalog.categories` (readers «Товари», «Моделі»); site names, visibility, placement and `deleted=true` need `extra.site-structure`; slug, content and search settings need `extra.seo` |
 | Catalog: price types | `/api/admin/price-types` | `catalog.price-types` |
+| Catalog: warehouses | `/api/admin/warehouses` | `catalog.warehouses` |
+| Catalog: stock by warehouse | `/api/admin/warehouse-stocks` | `catalog.products` (readers «Замовлення», «Склади») |
+| Catalog: every price of a product | `GET /api/admin/products/{id}/prices` | as the products; the purchase price also needs `extra.purchase-prices` |
 | Catalog: retail price file | `/api/admin/retail-prices` | `catalog.products`; import and unlock also `extra.retail-prices` |
 | Media library | `/api/admin/media/folders`, `/api/admin/media/files` | `catalog.media` (readers: the pages that pick pictures) |
 | Site content | `/api/admin/content/home`, `…/wholesale`, `/api/admin/articles`, `…/contacts`, `…/documents`, `…/gallery`, `…/page-seo`, `…/seo-settings`, `…/redirects` | `site.home`, `site.wholesale`, `site.articles`, `site.contacts`, `site.documents`, `site.gallery`, `site.page-seo`, `site.seo-settings`, `site.redirects`; edits of the last three belong to «SEO-адмін» only; a changed address or SEO text of an article needs `extra.seo` |
@@ -29,6 +32,7 @@ A permission is `<section>:<action>` or a special action `extra.<name>`. The act
 | Reports | `/api/admin/reports/**` | `reports.sales` |
 | Requisites | `/api/admin/content/requisites` | `system.requisites` |
 | Staff accounts | `/api/admin/users` | `system.users`; the list `GET` also `system.work-report` |
+| 1C employees | `/api/admin/one-c-employees` | `system.one-c-employees` |
 | Roles and permissions | `/api/admin/roles` | `system.roles` (reader «Користувачі», which offers the roles) |
 | Work report and tasks for others | `/api/admin/work` | `system.work-report` |
 | Background tasks | `/api/admin/scheduling/tasks` | `system.background-tasks` |

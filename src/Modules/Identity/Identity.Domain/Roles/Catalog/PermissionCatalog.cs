@@ -21,6 +21,7 @@ public static class PermissionCatalog
         new("catalog.showcase", "Каталог", "Моделі, перевірка, ознаки", ViewEdit),
         new("catalog.categories", "Каталог", "Категорії", All),
         new("catalog.price-types", "Каталог", "Типи цін", ViewEdit),
+        new("catalog.warehouses", "Каталог", "Склади", ViewEdit),
         new("catalog.media", "Каталог", "Медіа", All),
         new("site.home", "Сайт", "Головна сторінка", All),
         new("site.wholesale", "Сайт", "Співпраця", ViewEdit),
@@ -36,6 +37,7 @@ public static class PermissionCatalog
         new("reports.sales", "Звіти", "Аналіз продажів", ViewEdit),
         new("system.requisites", "Система", "Реквізити", ViewEdit),
         new("system.users", "Система", "Користувачі", ViewEdit),
+        new("system.one-c-employees", "Система", "Співробітники 1С", ViewOnly),
         new("system.roles", "Система", "Ролі та доступ", All),
         new("system.work-report", "Система", "Звіт роботи", ViewEdit),
         new("system.background-tasks", "Система", "Фонові задачі", ViewEdit),
@@ -47,6 +49,7 @@ public static class PermissionCatalog
         new("extra.site-structure", "Структура каталогу на сайті"),
         new("extra.seo", "Редагування SEO"),
         new("extra.retail-prices", "Роздрібні ціни з Excel"),
+        new("extra.purchase-prices", "Закупівельна ціна в картці товару"),
     ];
 
     /// <summary>Every code, in catalog order: each section's actions, then the special actions.</summary>
