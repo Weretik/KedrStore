@@ -16,7 +16,7 @@ This project is the platform built around 1C:
 **Results for the business:** it replaced the company's previous tablet app, which was unstable, orders are processed **about 25% faster**, and each manager saves **about an hour a day**.
 
 - About 100 orders a week
-- Site: Google PageSpeed 100 on phone and desktop, loads in under 2 seconds
+- Site: Google PageSpeed 100 on phone and desktop, loads in under 2 seconds: Next.js prerendered and cached pages, optimized images
 
 **Integration with 1C.** The system works every day and is actively growing.
 
