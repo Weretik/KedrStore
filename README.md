@@ -1,6 +1,6 @@
 # Kedr: B2B commerce platform on top of 1C
 
-Kedr is a door hardware company in Kharkiv, Ukraine. It sells wholesale to about a hundred active trade customers and takes retail orders too. Products, prices, stock, customers and orders live in **1C**, the accounting system.
+Kedr is a door hardware company in Kharkiv, Ukraine. It sells wholesale to 100 active trade customers and takes retail orders too. Products, prices, stock, customers and orders live in **1C**, the accounting system.
 
 This project is the platform built around 1C:
 
@@ -13,9 +13,9 @@ This project is the platform built around 1C:
 | --- | --- |
 | ![Home page](docs/screenshots/site-home.png) | ![Product page](docs/screenshots/site-product.png) |
 
-**Results for the business:** it replaced the company's previous tablet app, which was unstable, orders are processed **about 25% faster**, and each manager saves **about an hour a day**.
+**Results for the business:** it replaced the company's previous tablet app, which was unstable, orders are processed **25% faster**, and each manager saves **an hour a day**.
 
-- About 100 orders a week
+- 100 orders a week
 - Site: Google PageSpeed 100 on phone and desktop, loads in under 2 seconds: Next.js prerendered and cached pages, optimized images
 
 **Integration with 1C.** The system works every day and is actively growing.
@@ -23,7 +23,7 @@ This project is the platform built around 1C:
 - More than 5 warehouses and the stock on each come from 1C; managers see stock by warehouse before placing an order
 - 15 price types in UAH and USD; every client gets their own prices, and some product groups can use a different price type
 - The manager adds a discount or markup per piece and a delivery date; the order goes to 1C automatically
-- 2,373 products are grouped into about 1,158 cards on the site (sizes and colours joined into one model)
+- 2,373 products are grouped into 1,158 cards on the site (sizes and colours joined into one model)
 
 Built in a team with the company's owner, managers, the accounting system developer and an SEO specialist. AI coding assistants (Claude Code, Codex) were used for coding, reviews and documentation.
 
